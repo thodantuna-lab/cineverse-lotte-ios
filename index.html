@@ -10033,6 +10033,159 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       transform: translateY(-1px);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 12px 28px rgba(245, 197, 24, 0.48) !important;
     }
+
+    /* ===================================================================== */
+    /* 10. TỦ VÉ NFT — CINEMA COLLECTOR'S VAULT (VELVET BURGUNDY & GOLD)     */
+    /* ===================================================================== */
+    #memory-capsule-modal > .cv-nft-vault-shell {
+      width: min(1080px, calc(100vw - 40px)) !important;
+      max-width: 1080px !important;
+      max-height: 91dvh !important;
+      background:
+        radial-gradient(ellipse 86% 52% at 50% 0%, rgba(136, 19, 39, 0.30) 0%, rgba(14, 9, 13, 0.98) 54%),
+        #0b0607 !important;
+      border: 1px solid rgba(245, 197, 24, 0.34) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 244, 204, 0.22),
+        0 30px 90px rgba(0, 0, 0, 0.95) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    @media (min-width: 1024px) {
+      #memory-capsule-modal {
+        padding: 18px clamp(24px, 4vw, 64px) !important;
+      }
+      #memory-capsule-modal > .cv-nft-vault-shell {
+        width: min(1080px, calc(100vw - 88px)) !important;
+      }
+    }
+    .cv-nft-vault-header {
+      padding: 16px 22px;
+      background: linear-gradient(180deg, rgba(28, 12, 18, 0.94) 0%, rgba(15, 9, 13, 0.96) 100%);
+      border-bottom: 1px solid rgba(245, 197, 24, 0.18);
+    }
+    .cv-nft-vault-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, rgba(245, 197, 24, 0.18) 0%, rgba(136, 19, 39, 0.34) 100%);
+      border: 1px solid rgba(245, 197, 24, 0.45);
+      color: #F5C518;
+      box-shadow: inset 0 1px 0 rgba(255, 244, 204, 0.28), 0 8px 20px rgba(0, 0, 0, 0.55);
+      flex-shrink: 0;
+    }
+    .cv-nft-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(11, 6, 7, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      color: #D4D4D8;
+    }
+    .cv-nft-mint-panel {
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(32, 13, 20, 0.72) 0%, rgba(14, 9, 13, 0.94) 100%);
+      border: 1px solid rgba(245, 197, 24, 0.28);
+      padding: 14px 16px;
+    }
+    .cv-nft-mint-panel summary {
+      list-style: none;
+    }
+    .cv-nft-mint-panel summary::-webkit-details-marker {
+      display: none;
+    }
+    .cv-nft-mint-panel[open] .cv-nft-mint-chevron {
+      transform: rotate(180deg);
+    }
+    .cv-nft-ticket-card {
+      position: relative;
+      border-radius: 20px !important;
+      padding: 16px !important;
+      background:
+        radial-gradient(ellipse 90% 60% at 88% 0%, rgba(136, 19, 39, 0.28) 0%, rgba(16, 10, 14, 0.97) 58%),
+        #0e090c !important;
+      border: 1px solid rgba(245, 197, 24, 0.30) !important;
+      border-top-color: rgba(255, 244, 204, 0.44) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 18px 40px -12px rgba(0, 0, 0, 0.88) !important;
+      overflow: hidden;
+    }
+    .cv-nft-ticket-card:hover {
+      border-color: rgba(245, 197, 24, 0.62) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 244, 204, 0.26),
+        0 24px 52px -12px rgba(0, 0, 0, 0.94),
+        0 0 28px -8px rgba(245, 197, 24, 0.22) !important;
+    }
+    .cv-nft-ticket-perf {
+      position: relative;
+      border-top: 1px dashed rgba(245, 197, 24, 0.26);
+      margin: 10px -16px 0;
+      padding: 10px 16px 0;
+    }
+    .cv-nft-ticket-perf::before,
+    .cv-nft-ticket-perf::after {
+      content: "";
+      position: absolute;
+      top: -7px;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #0b0607;
+      border: 1px solid rgba(245, 197, 24, 0.30);
+    }
+    .cv-nft-ticket-perf::before { left: -8px; }
+    .cv-nft-ticket-perf::after { right: -8px; }
+    .cv-nft-quote-box {
+      background: rgba(11, 6, 7, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-left: 2.5px solid #F5C518;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .cv-nft-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      color: #E4E4E7;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+    .cv-nft-action-btn:hover {
+      background: rgba(245, 197, 24, 0.16);
+      border-color: rgba(245, 197, 24, 0.55);
+      color: #F5C518;
+    }
+    .cv-nft-action-btn.is-primary {
+      background: rgba(245, 197, 24, 0.14);
+      border-color: rgba(245, 197, 24, 0.44);
+      color: #FDE68A;
+    }
+    .cv-nft-action-btn.is-primary:hover {
+      background: #F5C518;
+      border-color: #FFE270;
+      color: #0B0B0F;
+    }
+    .cv-nft-action-btn.is-danger:hover {
+      background: rgba(229, 9, 20, 0.22);
+      border-color: rgba(229, 9, 20, 0.65);
+      color: #FDA4AF;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-rose-500 selection:text-white">
@@ -13723,85 +13876,92 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
   </div>
 
   <!-- ========================================================================= -->
-  <!-- MODAL 4: 🎴 TỦ VÉ KỶ NIỆM & HỒ SƠ ĐIỆN ẢNH -->
+  <!-- MODAL 4: TỦ VÉ NFT & HỒ SƠ ĐIỆN ẢNH (CINEMA COLLECTOR'S VAULT)            -->
   <!-- ========================================================================= -->
   <div id="memory-capsule-modal" role="dialog" aria-modal="true" aria-labelledby="memory-capsule-title"
     onclick="if(event.target===this){window.appActions.closeMemoryCapsuleModal();}"
     class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-stone-950 border border-purple-500/45 rounded-3xl max-w-6xl w-full max-h-[93vh] flex flex-col overflow-hidden shadow-[0_25px_90px_rgba(0,0,0,0.98)]">
-      <!-- Header Hồ sơ điện ảnh -->
-      <div class="px-5 py-4 bg-gradient-to-r from-[#180e29] via-stone-950 to-[#240e1a] border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 via-rose-500 to-amber-400 flex items-center justify-center text-white text-2xl font-black shadow-lg">
-            🎴
+    <div class="cv-nft-vault-shell rounded-3xl w-full flex flex-col overflow-hidden">
+      <!-- Header Tủ Vé NFT -->
+      <div class="cv-nft-vault-header flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="cv-nft-vault-emblem" aria-hidden="true">
+            <i class="fa-solid fa-ticket text-lg"></i>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h3 id="memory-capsule-title" class="text-base sm:text-xl font-black text-white">Tủ Vé Kỷ Niệm &amp; Hồ Sơ Điện Ảnh</h3>
-              <span id="profile-capsule-rank" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black uppercase">
-                ★ Nhà Sưu Tập Điện Ảnh VIP
+              <h3 id="memory-capsule-title" class="cv-serif text-lg sm:text-2xl font-bold text-white leading-tight">Tủ Vé NFT</h3>
+              <span id="profile-capsule-rank" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider"
+                style="background:rgba(245,197,24,0.14);border:1px solid rgba(245,197,24,0.46);color:#F5C518;">
+                Nhà Sưu Tập Ký Ức VIP
               </span>
             </div>
-            <p class="text-xs text-slate-300 mt-0.5">
-              Hộp thời gian ký ức vé điện tử vĩnh viễn của <strong id="profile-capsule-username" class="text-amber-300">Khán giả</strong> • Lưu giữ Tên + Số ghế + Câu chat tâm đắc + Bài hát đang phát
+            <p class="text-xs text-slate-400 mt-0.5 truncate">
+              Bộ sưu tập vé kỷ niệm điện ảnh của <strong id="profile-capsule-username" class="text-amber-200">Khán giả</strong>
             </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <div class="hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded-2xl bg-stone-900/90 border border-white/10 text-xs">
-            <span>Bộ sưu tập: <strong id="profile-capsule-total" class="text-amber-400">1</strong> vé</span>
-            <span class="text-white/20">|</span>
-            <span>Ghế yêu thích: <strong id="profile-capsule-fav-seat" class="text-rose-400">F4</strong></span>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="hidden sm:inline-flex cv-nft-stat-pill">
+            <span>Bộ sưu tập <strong id="profile-capsule-total" class="text-amber-300 tabular-nums ml-0.5">0</strong> vé</span>
+            <span class="text-white/15">|</span>
+            <span>Ghế quen <strong id="profile-capsule-fav-seat" class="text-white ml-0.5">F4</strong></span>
           </div>
           <button type="button" onclick="window.appActions.closeMemoryCapsuleModal()"
-            aria-label="Đóng tủ vé kỷ niệm"
-            class="w-9 h-9 rounded-full bg-stone-800 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center transition cursor-pointer">
+            aria-label="Đóng tủ vé NFT"
+            class="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-amber-400 hover:text-black border border-white/15 text-slate-200 flex items-center justify-center transition cursor-pointer">
             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
         </div>
       </div>
 
-      <!-- Body: Lưu giữ Vé Kỷ Niệm + Tủ Trưng Bày Vé -->
-      <div class="p-4 sm:p-6 overflow-y-auto space-y-5 text-xs">
+      <!-- Body: Thanh lưu khoảnh khắc thu gọn + Tủ trưng bày vé -->
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-5 text-xs flex-1">
 
-        <!-- Thanh Lưu Vé Kỷ Niệm Độc Bản -->
-        <div class="rounded-2xl bg-gradient-to-r from-purple-950/45 via-stone-900 to-rose-950/45 border border-purple-400/35 p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-wand-magic-sparkles text-amber-400 text-sm"></i>
-              <span class="font-black text-white text-xs sm:text-sm">Lưu Giữ Khoảnh Khắc Hiện Tại Thành Vé Kỷ Niệm Độc Bản</span>
+        <!-- Thanh Lưu Vé Kỷ Niệm (Thu gọn gọn gàng mặc định, bấm để mở) -->
+        <details id="nft-mint-drawer" class="cv-nft-mint-panel">
+          <summary class="flex items-center justify-between gap-2 cursor-pointer select-none">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-amber-300 shrink-0"
+                style="background:rgba(245,197,24,0.14);border:1px solid rgba(245,197,24,0.34);">
+                <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+              </span>
+              <div>
+                <span class="font-bold text-white text-xs sm:text-sm block">Lưu khoảnh khắc hiện tại thành Vé Kỷ Niệm</span>
+                <span class="text-[11px] text-slate-400">Ghi lại câu nói tâm đắc, bản nhạc đang phát &amp; mã xác thực độc bản</span>
+              </div>
             </div>
-            <span class="text-[11px] text-purple-200">Tự động gắn mã xác thực độc bản cho từng tấm vé</span>
-          </div>
+            <i class="fa-solid fa-chevron-down cv-nft-mint-chevron text-xs text-amber-300/80 transition-transform duration-200" aria-hidden="true"></i>
+          </summary>
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-            <div class="sm:col-span-5 space-y-1">
-              <label class="text-[10px] font-extrabold uppercase text-amber-300 block">💬 Khoảnh khắc câu chat của bạn:</label>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end pt-3.5 mt-3.5 border-t border-white/10">
+            <div class="sm:col-span-5 space-y-1.5">
+              <label for="capsule-custom-quote" class="text-[10px] font-bold uppercase tracking-wider text-amber-200/90 block">Câu cảm xúc lưu trên vé</label>
               <input id="capsule-custom-quote" type="text" maxlength="100" value="Phim hay quá! Góc nhìn từ ghế F4 đỉnh thật sự!"
                 placeholder="VD: Phim hay quá..."
-                class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-white/15 text-white font-semibold text-xs focus:outline-none focus:border-amber-400" />
+                class="w-full px-3 py-2.5 rounded-xl bg-[#0b0607] border border-white/15 text-white font-semibold text-xs focus:outline-none focus:border-amber-400" />
             </div>
 
-            <div class="sm:col-span-4 space-y-1">
-              <label class="text-[10px] font-extrabold uppercase text-sky-300 block">🎵 Bài hát / Bản nhạc đang phát:</label>
+            <div class="sm:col-span-4 space-y-1.5">
+              <label for="capsule-custom-song" class="text-[10px] font-bold uppercase tracking-wider text-slate-300 block">Bản nhạc / trích đoạn đang phát</label>
               <input id="capsule-custom-song" type="text" maxlength="90"
-                placeholder="Để trống sẽ tự bắt bài hát/thoại đang phát..."
-                class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-white/15 text-white font-semibold text-xs focus:outline-none focus:border-sky-400" />
+                placeholder="Để trống để tự bắt nhạc đang phát..."
+                class="w-full px-3 py-2.5 rounded-xl bg-[#0b0607] border border-white/15 text-white font-semibold text-xs focus:outline-none focus:border-amber-400" />
             </div>
 
             <div class="sm:col-span-3">
               <button type="button" onclick="window.appActions.mintCurrentMomentCapsule(true)"
-                class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-400 via-rose-500 to-purple-600 hover:from-amber-300 hover:to-purple-500 text-slate-950 font-black text-xs shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-stamp"></i>
+                class="cv-detail-cta-gold w-full min-h-[40px] py-2 px-3 rounded-xl font-black text-xs cursor-pointer flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-stamp" aria-hidden="true"></i>
                 <span>Lưu Vé Kỷ Niệm</span>
               </button>
             </div>
           </div>
-        </div>
+        </details>
 
-        <!-- Lưới Tủ Trưng Bày Các Thẻ Ký Ức Điện Ảnh -->
-        <div id="memory-capsules-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <!-- Lưới Tủ Trưng Bày Vé Sưu Tầm NFT -->
+        <div id="memory-capsules-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
       </div>
     </div>
   </div>
@@ -35755,96 +35915,93 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
 
     function buildCapsuleCardHTML(c, isCompactLobby = false) {
       return `
-        <div data-nft-holo-card class="nft-holo-card rounded-3xl p-4 flex flex-col justify-between space-y-3 text-left">
-          <!-- Header thẻ NFT: Poster + Mã bảo mật độc bản -->
-          <div class="flex items-start gap-3">
-            <div class="relative w-16 h-20 rounded-2xl overflow-hidden bg-black shrink-0 border border-amber-400/40 shadow-lg">
-              <img src="${escapeHTML(c.poster)}" alt="${escapeHTML(c.movieTitle)}"
-                   onerror="this.src='https://placehold.co/300x400/1c1917/fbbf24?text=NFT'"
-                   class="w-full h-full object-cover" />
-              <span class="absolute bottom-1 inset-x-1 py-0.5 rounded bg-rose-600/95 text-[8px] font-black text-white text-center">
-                ${escapeHTML(c.roomNumber || "Phòng 01")}
-              </span>
+        <div data-nft-holo-card class="nft-holo-card cv-nft-ticket-card flex flex-col justify-between text-left">
+          <div class="space-y-3">
+            <!-- Mặt trên vé: Poster 2:3 + Tên phim Serif + Ghế & Mã vé -->
+            <div class="flex items-start gap-3">
+              <div class="relative w-16 aspect-[2/3] rounded-xl overflow-hidden bg-black shrink-0 border border-amber-400/45 shadow-lg">
+                <img src="${escapeHTML(c.poster || 'assets/web-logo.png')}" alt="${escapeHTML(c.movieTitle)}"
+                     onerror="this.onerror=null;this.src='assets/web-logo.png';"
+                     class="w-full h-full object-cover object-top" />
+                <span class="absolute bottom-1 inset-x-1 py-0.5 rounded bg-black/85 border border-amber-400/40 text-[8px] font-black text-amber-300 text-center">
+                  ${escapeHTML(c.roomNumber || "Phòng 01")}
+                </span>
+              </div>
+
+              <div class="flex-1 min-w-0 space-y-1.5">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold truncate"
+                    style="background:rgba(245,197,24,0.12);border:1px solid rgba(245,197,24,0.38);color:#F5C518;">
+                    ${escapeHTML(c.securityCode)}
+                  </span>
+                  <span class="text-[10px] text-slate-400 font-mono shrink-0">${escapeHTML(c.timeLabel || "Hôm nay")}</span>
+                </div>
+
+                <h4 class="cv-serif text-sm sm:text-base font-bold text-white leading-snug line-clamp-2" title="${escapeHTML(c.movieTitle)}">
+                  ${escapeHTML(c.movieTitle)}
+                </h4>
+
+                <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold text-slate-200"
+                    style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);">
+                    ${escapeHTML(c.userName)}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-black"
+                    style="background:#F5C518;color:#0B0B0F;">
+                    Ghế ${escapeHTML(c.seatId)}
+                  </span>
+                </div>
+              </div>
             </div>
 
-            <div class="flex-1 min-w-0 space-y-1">
-              <div class="flex items-center justify-between gap-1">
-                <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[9px] font-mono font-black truncate">
-                  <i class="fa-solid fa-shield-halved mr-1"></i>${escapeHTML(c.securityCode)}
-                </span>
-                <span class="text-[9px] text-slate-400 font-mono shrink-0">${escapeHTML(c.timeLabel || "Hôm nay")}</span>
-              </div>
-
-              <h4 class="text-xs sm:text-sm font-black text-white line-clamp-1" title="${escapeHTML(c.movieTitle)}">
-                ${escapeHTML(c.movieTitle)}
-              </h4>
-
-              <!-- Tên bạn + Số ghế -->
-              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-                <span class="px-2 py-0.5 rounded-lg bg-stone-900/90 border border-white/10 text-[10px] font-bold text-slate-200">
-                  <i class="fa-solid fa-user-astronaut text-amber-400 mr-1"></i>${escapeHTML(c.userName)}
-                </span>
-                <span class="px-2 py-0.5 rounded-lg bg-gradient-to-r from-rose-600 to-amber-500 text-slate-950 text-[10px] font-black shadow">
-                  🪑 Ghế ${escapeHTML(c.seatId)}
-                </span>
-                <span class="text-xs" title="Combo Bắp Nước">${escapeHTML(c.snack || "🍿🥤")}</span>
-              </div>
+            <!-- Ký ức cảm xúc & Âm thanh -->
+            <div class="cv-nft-quote-box space-y-1.5">
+              <p class="text-[11.5px] font-semibold text-amber-100/95 italic leading-relaxed line-clamp-2">
+                “${escapeHTML(c.chatQuote || "Phim hay quá!")}”
+              </p>
+              <p class="text-[10.5px] text-slate-400 truncate flex items-center gap-1.5" title="${escapeHTML(c.songPlaying)}">
+                <i class="fa-solid fa-music text-[9px] text-amber-300/80 shrink-0" aria-hidden="true"></i>
+                <span class="truncate">${escapeHTML(c.songPlaying || "Âm thanh rạp CineVerse")}</span>
+              </p>
             </div>
           </div>
 
-          <!-- Khoảnh khắc câu chat + Bài hát đang phát -->
-          <div class="bg-black/55 border border-white/10 rounded-2xl p-3 space-y-2">
-            <div class="flex items-start gap-2">
-              <i class="fa-solid fa-quote-left text-amber-400 text-xs mt-0.5 shrink-0"></i>
-              <div class="min-w-0 flex-1">
-                <p class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Khoảnh khắc câu chat tại ghế ${escapeHTML(c.seatId)}</p>
-                <p class="text-xs font-extrabold text-amber-200 italic line-clamp-2">"${escapeHTML(c.chatQuote || "Phim hay quá")}"</p>
-              </div>
-            </div>
-
-            <div class="flex items-start gap-2 pt-1.5 border-t border-white/10">
-              <i class="fa-solid fa-compact-disc fa-spin text-purple-400 text-xs mt-0.5 shrink-0" style="animation-duration:6s"></i>
-              <div class="min-w-0 flex-1">
-                <p class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Bài hát / Bản nhạc đang phát</p>
-                <p class="text-[11px] font-bold text-purple-200 line-clamp-1" title="${escapeHTML(c.songPlaying)}">
-                  🎵 ${escapeHTML(c.songPlaying)}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mã băm bảo mật & Cụm nút tương tác mạng xã hội -->
-          <div class="pt-1 flex items-center justify-between gap-2 border-t border-white/10">
+          <!-- Cuống vé có đường xé răng cưa & cụm nút thao tác đồng bộ -->
+          <div class="cv-nft-ticket-perf flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <p class="text-[8px] text-slate-500 uppercase font-bold">Chữ ký bảo mật SHA-256</p>
-              <p class="text-[9px] font-mono text-emerald-400 font-bold truncate">${escapeHTML(c.hashFingerprint || "0x8F92A1C4E7B0")}</p>
+              <span class="text-[8px] uppercase tracking-wider text-slate-500 font-bold block">Mã xác thực</span>
+              <span class="text-[9.5px] font-mono text-amber-200/80 font-semibold truncate block">${escapeHTML(c.hashFingerprint || "0x8F92A1C4E7B0")}</span>
             </div>
 
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button"
                 onclick="window.appActions.shareCapsuleToSocial('${c.id}')"
-                class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-400/40 text-[10px] font-black transition cursor-pointer"
-                title="Sao chép & Khoe lên Mạng xã hội">
-                <i class="fa-solid fa-share-nodes mr-1"></i>Khoe MXH
+                class="cv-nft-action-btn is-primary"
+                title="Sao chép &amp; Chia sẻ vé">
+                <i class="fa-solid fa-share-nodes text-[10px]" aria-hidden="true"></i>
+                <span>Chia sẻ</span>
               </button>
               <button type="button"
                 onclick="window.appActions.downloadCapsuleCardPNG('${c.id}')"
-                class="px-2.5 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500 text-purple-200 hover:text-white border border-purple-400/40 text-[10px] font-black transition cursor-pointer"
+                class="cv-nft-action-btn"
+                aria-label="Tải ảnh vé PNG"
                 title="Tải ảnh Thẻ Ký Ức NFT (.PNG)">
-                <i class="fa-solid fa-download"></i>
+                <i class="fa-solid fa-download text-[10px]" aria-hidden="true"></i>
               </button>
               ${!isCompactLobby ? `
                 <button type="button"
                   onclick="window.appActions.shareCapsuleToRoomChat('${c.id}')"
-                  class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-400/40 text-[10px] font-black transition cursor-pointer"
+                  class="cv-nft-action-btn"
+                  aria-label="Gửi lên chat phòng"
                   title="Khoe thẻ lên Kênh Chat Phòng">
-                  <i class="fa-solid fa-comments"></i>
+                  <i class="fa-solid fa-comments text-[10px]" aria-hidden="true"></i>
                 </button>
                 <button type="button"
                   onclick="window.appActions.deleteMemoryCapsule('${c.id}')"
-                  class="px-2 py-1.5 rounded-xl bg-stone-800 hover:bg-rose-600 text-slate-400 hover:text-white text-[10px] font-bold transition cursor-pointer"
+                  class="cv-nft-action-btn is-danger"
+                  aria-label="Xóa thẻ này"
                   title="Xóa thẻ này">
-                  <i class="fa-solid fa-trash-can"></i>
+                  <i class="fa-solid fa-trash-can text-[10px]" aria-hidden="true"></i>
                 </button>
               ` : ""}
             </div>
@@ -35924,10 +36081,14 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       if (modalGrid) {
         if (list.length === 0) {
           modalGrid.innerHTML = `
-            <div class="col-span-full py-12 text-center bg-stone-900/50 border border-white/10 rounded-3xl">
-              <i class="fa-solid fa-gem text-3xl text-amber-400 mb-2"></i>
-              <p class="text-sm font-bold text-white">Tủ trưng bày Thẻ Ký Ức NFT của bạn đang trống</p>
-              <p class="text-xs text-slate-400 mt-1">Hãy bấm "Đúc Thẻ Ký Ức NFT" hoặc chọn một ghế trong phòng chiếu và gửi câu chat "Phim hay quá"!</p>
+            <div class="col-span-full py-12 px-5 text-center rounded-2xl space-y-2.5"
+              style="background:rgba(255,255,255,0.02);border:1px dashed rgba(245,197,24,0.28);">
+              <div class="w-12 h-12 mx-auto rounded-2xl flex items-center justify-center text-amber-300"
+                style="background:rgba(245,197,24,0.12);border:1px solid rgba(245,197,24,0.35);">
+                <i class="fa-solid fa-ticket text-lg" aria-hidden="true"></i>
+              </div>
+              <p class="cv-serif text-base font-bold text-white">Tủ Vé NFT của bạn chưa có tấm vé nào</p>
+              <p class="text-xs text-slate-400 max-w-md mx-auto">Đặt vé vào phòng chiếu hoặc mở mục <strong class="text-amber-300">Lưu khoảnh khắc hiện tại</strong> ở trên để lưu tấm vé kỷ niệm đầu tiên.</p>
             </div>
           `;
         } else {
