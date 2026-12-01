@@ -9889,6 +9889,67 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
     #wp-history-details {
       border-color: rgba(255, 255, 255, 0.15) !important;
     }
+
+    /* ===================================================================== */
+    /* 8. CÂN ĐỐI TỈ LỆ MODAL ĐẶT VÉ & CHỪA KHOẢNG TRỐNG 2 BÊN MÀN HÌNH     */
+    /* ===================================================================== */
+    @media (min-width: 1024px) {
+      #booking-modal {
+        padding: 18px clamp(28px, 5vw, 72px) !important;
+      }
+      #booking-modal-panel {
+        width: min(1020px, calc(100vw - 88px)) !important;
+        max-width: 1020px !important;
+        max-height: 92dvh !important;
+      }
+      #booking-scroll-body {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 332px !important;
+        gap: 16px !important;
+        padding: 14px 18px !important;
+        align-items: start !important;
+      }
+      #booking-scroll-body > div:first-child {
+        grid-column: 1 / 2 !important;
+      }
+      #booking-summary-card {
+        grid-column: 2 / 3 !important;
+        width: 100% !important;
+        padding: 14px !important;
+      }
+      #booking-summary-view {
+        gap: 10px !important;
+      }
+      #booking-summary-view > div:first-child {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      #booking-summary-view .space-y-3 > * + * {
+        margin-top: 0 !important;
+      }
+      #booking-preview-movie-card {
+        padding-bottom: 10px !important;
+        gap: 10px !important;
+      }
+      #booking-pov-preview {
+        padding: 10px 12px !important;
+      }
+      .cv-booking-3d-viewport {
+        height: 158px !important;
+      }
+      #booking-seat-grid:not(.is-compact-grid) .booking-mini-seat {
+        height: 32px !important;
+      }
+    }
+    @media (min-width: 1280px) and (min-height: 920px) {
+      .cv-booking-3d-viewport {
+        height: 184px !important;
+      }
+      #booking-seat-grid:not(.is-compact-grid) .booking-mini-seat {
+        height: 34px !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-rose-500 selection:text-white">
