@@ -10186,6 +10186,106 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       border-color: rgba(229, 9, 20, 0.65);
       color: #FDA4AF;
     }
+
+    /* ===================================================================== */
+    /* 11. TỐI ƯU ĐỘ MƯỢT 60FPS — GIẢM REPAINT, GPU BLUR & LAYOUT THRASHING */
+    /* ===================================================================== */
+
+    /* 11A. Gỡ backdrop-filter lồng nhau trên Header (nguyên nhân chính gây khựng khi cuộn) */
+    #ios-liquid-nav-bar {
+      backdrop-filter: blur(10px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
+      background: rgba(12, 9, 13, 0.86) !important;
+      contain: layout style;
+    }
+    #ios-liquid-nav-bar.rophim-scrolled {
+      backdrop-filter: blur(10px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
+      background: rgba(11, 6, 7, 0.94) !important;
+    }
+    #ios-liquid-nav-bar .cv-nav-links,
+    #ios-liquid-nav-bar .cv-nav-icon-btn,
+    #ios-liquid-nav-bar .cv-nav-account-pill {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    /* 11B. Thay blur nền toàn màn hình trên các modal & hover popup bằng scrim tối siêu mượt */
+    #hero-detail-modal,
+    #memory-capsule-modal,
+    #booking-modal,
+    #watch-party-create-modal,
+    #watch-party-invite-modal,
+    #cinema-guide-modal,
+    #video-vault-modal,
+    #concession-modal,
+    #ticket-modal,
+    #name-modal {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: rgba(5, 4, 7, 0.88) !important;
+    }
+    #cv-discover-hover-popup {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: linear-gradient(162deg, rgba(24, 15, 20, 0.98) 0%, rgba(12, 8, 12, 0.99) 100%) !important;
+      will-change: transform, opacity;
+    }
+
+    /* 11C. Content-visibility & CSS Containment bỏ qua layout/paint cho các khối ngoài màn hình */
+    #lobby-watch-party-section,
+    #lobby-top10-section,
+    #lobby-continue-watching,
+    #lobby-special-section {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 340px;
+    }
+    .cv-discover-card,
+    .cv-top-runner-card,
+    .cv-nft-ticket-card,
+    #desktop-rooms-list .cv-room-row,
+    .hn-cinema-card {
+      contain: layout style paint;
+    }
+
+    /* 11D. Chỉ cấp lớp GPU will-change khi tương tác, tránh chiếm VRAM cho 20+ thẻ tĩnh */
+    #lobby-view .cv-focus-carousel > [data-carousel-card],
+    .nft-holo-card,
+    .cv-wp-ticket,
+    .cv-wp-invite-card {
+      will-change: auto !important;
+    }
+    #lobby-view .cv-focus-carousel > [data-carousel-card]:hover,
+    .nft-holo-card:hover,
+    .nft-holo-card.is-tilting,
+    .cv-wp-ticket:hover,
+    .cv-wp-ticket.is-tilting {
+      will-change: transform !important;
+    }
+
+    /* 11E. Tạm dừng repaint background-position (cvHoloFoilSweep) khi thẻ vé đứng yên, chỉ chạy khi hover */
+    .nft-holo-card::before,
+    .cv-wp-ticket::before {
+      animation-play-state: paused !important;
+      opacity: 0.20 !important;
+    }
+    .nft-holo-card:hover::before,
+    .nft-holo-card.is-tilting::before,
+    .cv-wp-ticket:hover::before,
+    .cv-wp-ticket.is-tilting::before {
+      animation-play-state: running !important;
+      opacity: calc(0.42 + var(--holo-opacity, 0) * 0.58) !important;
+    }
+
+    /* 11F. Chuyển chấm trạng thái Stream sang 100% GPU (transform + opacity, không animate box-shadow) */
+    @keyframes cvStreamLivePulseGpu {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.22); opacity: 0.72; }
+    }
+    .cv-stream-live-dot {
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.55) !important;
+      animation: cvStreamLivePulseGpu 2.2s ease-in-out infinite !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-rose-500 selection:text-white">
@@ -46102,6 +46202,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           loopSpanPx > 40 &&
           !dragging;
 
+        let lastWrittenScroll = -1;
         const stepLoop = (now) => {
           rafId = 0;
           if (!track.isConnected || !shouldAutoRun()) {
@@ -46113,7 +46214,8 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           lastMs = now;
 
           const manualActive = Math.abs(manualDeltaRemaining) > 0.35;
-          const paused = pointerHover || focusHeld || isPopupHovered() || now < manualHoldUntil;
+          const popupOpen = isPopupHovered();
+          const paused = pointerHover || focusHeld || popupOpen || now < manualHoldUntil;
           const targetVel = (paused || manualActive) ? 0 : BASE_PX_PER_SEC;
           curVel += (targetVel - curVel) * (1 - Math.exp(-8 * dt));
 
@@ -46127,7 +46229,16 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           if (loopSpanPx > 40) {
             virtualScroll = ((virtualScroll % loopSpanPx) + loopSpanPx) % loopSpanPx;
           }
-          track.scrollLeft = virtualScroll;
+          if (Math.abs(virtualScroll - lastWrittenScroll) >= 0.25) {
+            track.scrollLeft = virtualScroll;
+            lastWrittenScroll = virtualScroll;
+          }
+
+          if ((pointerHover || focusHeld) && !popupOpen && !manualActive && Math.abs(curVel) < 0.08 && now >= manualHoldUntil) {
+            curVel = 0;
+            lastMs = 0;
+            return;
+          }
 
           rafId = requestAnimationFrame(stepLoop);
         };
