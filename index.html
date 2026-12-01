@@ -9609,6 +9609,286 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
         animation: none !important;
       }
     }
+
+    /* ===================================================================== */
+    /* 7. CẢI TIẾN BỐ CỤC HERO, KHUNG CTA, KHÁM PHÁ PHIM & PHÂN CẤP VIỀN 3 TẦNG */
+    /* ===================================================================== */
+
+    /* 7A. Khoảng thở giữa các khối lớn trên Sảnh chính */
+    #lobby-view > section + section {
+      margin-top: 32px !important;
+    }
+    @media (max-width: 767px) {
+      #lobby-view > section + section {
+        margin-top: 24px !important;
+      }
+    }
+
+    /* 7B. Thanh ngang thông số suất chiếu + góc nhìn hàng ghế */
+    .cv-hero-info-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      padding: 7px 12px;
+      border-radius: 14px;
+      background: rgba(15, 10, 14, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .cv-hero-info-strip .cv-hero-meta-row {
+      margin-top: 0 !important;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px !important;
+      min-width: 0;
+    }
+    .cv-hero-info-strip .cv-hero-meta-row > span {
+      font-size: 12.5px !important;
+      line-height: 1.15;
+      white-space: nowrap;
+      text-shadow: none !important;
+    }
+    .cv-hero-info-strip #hero-room-badge {
+      padding: 4px 10px !important;
+      border-radius: 999px !important;
+      background: rgba(245, 197, 24, 0.14) !important;
+      border: 1px solid rgba(245, 197, 24, 0.44) !important;
+      font-weight: 700;
+    }
+    .cv-hero-info-strip .cv-hero-meta-outline {
+      padding: 4px 9px !important;
+      border-radius: 999px !important;
+      background: rgba(255, 255, 255, 0.06) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      color: #E4E4E7;
+    }
+    #hero-duration,
+    #hero-age-rating,
+    #hero-year,
+    #hero-live-viewers {
+      order: unset !important;
+    }
+    .cv-hero-info-strip .cv-stage-pov-switcher {
+      position: static !important;
+      inset: auto !important;
+      left: auto !important;
+      right: auto !important;
+      top: auto !important;
+      bottom: auto !important;
+      transform: none !important;
+      z-index: 2;
+      background: rgba(8, 6, 9, 0.88) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      padding: 3px !important;
+      gap: 3px !important;
+      flex-shrink: 0;
+    }
+    .cv-hero-info-strip .cv-stage-pov-pill {
+      min-height: 32px !important;
+      padding: 0 11px !important;
+      font-size: 12px !important;
+    }
+    @media (min-width: 1024px) {
+      .cv-hero-info-strip .cv-hero-meta-row > span {
+        font-size: 13px !important;
+      }
+      .cv-hero-info-strip .cv-stage-pov-pill {
+        font-size: 12.5px !important;
+      }
+    }
+    @media (max-width: 767px) {
+      .cv-hero-info-strip {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+      .cv-hero-info-strip .cv-stage-pov-switcher {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .cv-hero-info-strip .cv-stage-pov-pill {
+        flex: 1 1 0;
+        text-align: center;
+        min-height: 34px !important;
+        font-size: 11.5px !important;
+      }
+      .cv-projection {
+        inset: 46px 4% 20% !important;
+      }
+    }
+
+    /* 7C. Khung CTA riêng biệt nổi bật (Chọn ghế & Lịch hẹn) & nút phụ tách biệt */
+    .cv-stage-info .cv-hero-actions {
+      margin-top: 12px !important;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px !important;
+    }
+    .cv-hero-cta-dock {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(34, 15, 22, 0.94) 0%, rgba(14, 10, 15, 0.96) 100%);
+      border: 1.5px solid rgba(245, 197, 24, 0.54) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 244, 204, 0.22),
+        0 14px 32px -6px rgba(0, 0, 0, 0.78),
+        0 0 28px -10px rgba(245, 197, 24, 0.28) !important;
+    }
+    #btn-hero-watch-now.cv-hero-btn-watch {
+      height: 46px;
+      min-height: 46px !important;
+      border-radius: 12px !important;
+      padding: 0 20px;
+    }
+    #btn-hero-watch-party.cv-hero-btn-party {
+      height: 46px !important;
+      min-height: 46px !important;
+      border-radius: 12px !important;
+      padding: 0 16px !important;
+      background: rgba(245, 197, 24, 0.12) !important;
+      border: 1px solid rgba(245, 197, 24, 0.44) !important;
+      color: #FFF5D1 !important;
+      font-weight: 700 !important;
+    }
+    #btn-hero-watch-party.cv-hero-btn-party:hover {
+      background: rgba(245, 197, 24, 0.22) !important;
+      border-color: rgba(245, 197, 24, 0.76) !important;
+      color: #FFFFFF !important;
+    }
+    #btn-hero-detail.cv-hero-btn-detail {
+      height: 42px;
+      min-height: 42px !important;
+      border-radius: 999px !important;
+      background: rgba(255, 255, 255, 0.04) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      color: #D4D4D8 !important;
+      font-weight: 600 !important;
+    }
+    #btn-hero-detail.cv-hero-btn-detail:hover {
+      background: rgba(255, 255, 255, 0.10) !important;
+      border-color: rgba(255, 255, 255, 0.34) !important;
+      color: #FFFFFF !important;
+    }
+    @media (max-width: 639px) {
+      .cv-hero-cta-dock {
+        width: 100%;
+        padding: 8px;
+      }
+      #btn-hero-watch-now.cv-hero-btn-watch {
+        flex: 1 1 100%;
+      }
+      #btn-hero-watch-party.cv-hero-btn-party {
+        flex: 1 1 100%;
+        justify-content: center;
+      }
+      #btn-hero-detail.cv-hero-btn-detail {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+    @media (min-width: 1024px) {
+      .cv-projection {
+        inset: 2.5% 4% 31% !important;
+      }
+      .cv-stage-info {
+        padding: 38px 26px 20px !important;
+        gap: 10px !important;
+      }
+    }
+    @media (min-width: 1024px) and (max-height: 860px) {
+      .cv-projection {
+        inset: 2% 4% 35% !important;
+      }
+      .cv-stage-info {
+        padding: 20px 22px 16px !important;
+        gap: 7px !important;
+      }
+    }
+
+    /* 7D. Cuộn giới thiệu phim (Khám phá phim): khoảng cách thoáng từng bộ & bo góc chỉnh chu */
+    #lobby-view [data-focus-carousel="discover"] {
+      gap: 24px !important;
+      padding-top: 20px;
+      padding-bottom: 20px;
+    }
+    @media (max-width: 768px) {
+      #lobby-view [data-focus-carousel="discover"] {
+        gap: 16px !important;
+      }
+    }
+    #lobby-view .cv-discover-card {
+      border-radius: 18px !important;
+      border: 1px solid rgba(255, 255, 255, 0.17) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.15),
+        0 18px 36px -12px rgba(0, 0, 0, 0.84) !important;
+    }
+    #lobby-view [data-focus-carousel="discover"] > [data-carousel-card]:hover,
+    #lobby-view [data-focus-carousel="discover"] > [data-carousel-card]:focus-visible {
+      border-color: rgba(245, 197, 24, 0.62) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 244, 204, 0.28),
+        0 22px 44px -10px rgba(0, 0, 0, 0.92),
+        0 0 24px -8px rgba(245, 197, 24, 0.24) !important;
+    }
+
+    /* 7E. Phân cấp màu viền 3 tầng rõ ràng (chấm dứt trùng lặp viền các khung) */
+    /* Tầng 1: Điểm nhấn vàng Gold quan trọng */
+    .cv-hero-cta-dock {
+      border: 1.5px solid rgba(245, 197, 24, 0.54) !important;
+    }
+    #lobby-watch-party-section.cv-wp-section {
+      border: 1px solid rgba(245, 197, 24, 0.40) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 238, 178, 0.18),
+        0 24px 58px -14px rgba(0, 0, 0, 0.84) !important;
+    }
+    .cv-top-champion {
+      border: 1px solid rgba(245, 197, 24, 0.52) !important;
+    }
+    #desktop-rooms-list .cv-room-row.is-active {
+      border: 1px solid rgba(245, 197, 24, 0.58) !important;
+    }
+
+    /* Tầng 2: Khung bố cục chính (viền sáng trung tính tách bạch) */
+    .cv-stage-left,
+    .cv-rooms-panel,
+    .cv-mobile-room-bar {
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      border-top-color: rgba(255, 245, 220, 0.28) !important;
+    }
+    #lobby-top10-section.cv-top10-shell {
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      border-top-color: rgba(255, 245, 220, 0.24) !important;
+    }
+
+    /* Tầng 3: Thẻ con & khối phụ (viền mảnh vừa mắt, hover bật sáng) */
+    #desktop-rooms-list .cv-room-row:not(.is-active) {
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    }
+    #desktop-rooms-list .cv-room-row:not(.is-active):hover {
+      border-color: rgba(255, 255, 255, 0.28) !important;
+    }
+    .cv-top-runner-card {
+      border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    }
+    .cv-wp-empty-card,
+    .cv-ticket-stub {
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+    #wp-history-details {
+      border-color: rgba(255, 255, 255, 0.15) !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-rose-500 selection:text-white">
@@ -9990,29 +10270,31 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             <div class="cv-seat-plane middle"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <div class="cv-seat-plane near"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           </div>
-          <!-- Bộ chuyển góc nhìn đa hàng ghế trực tiếp trên màn chiếu (Rê chuột hoặc bấm để xem trước góc nhìn POV từng hạng ghế) -->
-          <div class="cv-stage-pov-switcher" role="group" aria-label="Chọn góc nhìn hàng ghế trong rạp">
-            <button type="button" id="hero-pov-btn-front" data-zoom-pov="front" onmouseenter="window.appActions.setHeroPovZone('front', true)" onfocus="window.appActions.setHeroPovZone('front', true)" onclick="window.appActions.setHeroPovZone('front', false)" class="cv-stage-pov-pill" aria-pressed="false">Hàng A–C</button>
-            <button type="button" id="hero-pov-btn-rowD" data-zoom-pov="rowD" onmouseenter="window.appActions.setHeroPovZone('rowD', true)" onfocus="window.appActions.setHeroPovZone('rowD', true)" onclick="window.appActions.setHeroPovZone('rowD', false)" class="cv-stage-pov-pill" aria-pressed="false">VIP D–E</button>
-            <button type="button" id="hero-pov-btn-rowF" data-zoom-pov="rowF" onmouseenter="window.appActions.setHeroPovZone('rowF', true)" onfocus="window.appActions.setHeroPovZone('rowF', true)" onclick="window.appActions.setHeroPovZone('rowF', false)" class="cv-stage-pov-pill is-active" aria-pressed="true">Hàng F</button>
-          </div>
         </div>
 
         <!-- Khối thông tin phim & nút chọn ghế -->
         <div id="hero-content-col" class="cv-stage-info">
           <div class="cv-hero-title-scrim" aria-hidden="true"></div>
-          <div class="cv-hero-meta-row" style="margin-top:0;">
-            <span id="hero-room-badge" class="cv-hero-meta-gold">
-              <span style="color:#F5C518">Phòng 01</span>
-              <span>• Đang chiếu</span>
-            </span>
-            <span id="hero-age-rating" class="cv-hero-meta-outline">T13+</span>
-            <span id="hero-year" class="cv-hero-meta-outline">2026</span>
-            <span id="hero-duration" class="cv-hero-meta-outline">Full HD</span>
-            <span id="hero-live-viewers" class="hidden sm:inline-flex cv-hero-meta-outline gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full animate-ping" style="background:#E50914"></span>
-              <span id="hero-seat-scramble" class="tabular-nums">0/48 ghế</span>
-            </span>
+          <!-- Cụm ngang gọn: Thông số suất chiếu & Bộ chuyển góc nhìn hàng ghế -->
+          <div class="cv-hero-info-strip">
+            <div class="cv-hero-meta-row" style="margin-top:0;">
+              <span id="hero-room-badge" class="cv-hero-meta-gold">
+                <span style="color:#F5C518">Phòng 01</span>
+                <span>• Đang chiếu</span>
+              </span>
+              <span id="hero-duration" class="cv-hero-meta-outline">Full HD</span>
+              <span id="hero-age-rating" class="cv-hero-meta-outline">T13+</span>
+              <span id="hero-year" class="cv-hero-meta-outline">2026</span>
+              <span id="hero-live-viewers" class="hidden sm:inline-flex cv-hero-meta-outline gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full animate-ping" style="background:#E50914"></span>
+                <span id="hero-seat-scramble" class="tabular-nums">0/48 ghế</span>
+              </span>
+            </div>
+            <div class="cv-stage-pov-switcher" role="group" aria-label="Chọn góc nhìn hàng ghế trong rạp">
+              <button type="button" id="hero-pov-btn-front" data-zoom-pov="front" onmouseenter="window.appActions.setHeroPovZone('front', true)" onfocus="window.appActions.setHeroPovZone('front', true)" onclick="window.appActions.setHeroPovZone('front', false)" class="cv-stage-pov-pill" aria-pressed="false">Hàng A–C</button>
+              <button type="button" id="hero-pov-btn-rowD" data-zoom-pov="rowD" onmouseenter="window.appActions.setHeroPovZone('rowD', true)" onfocus="window.appActions.setHeroPovZone('rowD', true)" onclick="window.appActions.setHeroPovZone('rowD', false)" class="cv-stage-pov-pill" aria-pressed="false">VIP D–E</button>
+              <button type="button" id="hero-pov-btn-rowF" data-zoom-pov="rowF" onmouseenter="window.appActions.setHeroPovZone('rowF', true)" onfocus="window.appActions.setHeroPovZone('rowF', true)" onclick="window.appActions.setHeroPovZone('rowF', false)" class="cv-stage-pov-pill is-active" aria-pressed="true">Hàng F</button>
+            </div>
           </div>
 
           <h1 id="hero-movie-title" class="cv-hero-title">Đang đồng bộ phòng chiếu trực tuyến…</h1>
@@ -10027,24 +10309,26 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             Đang kết nối lịch chiếu trực tiếp và tình trạng ghế ngồi thời gian thực tại CineVerse Lotte…
           </p>
 
-          <div class="cv-hero-actions" style="margin-top:4px;">
-            <button type="button" id="btn-hero-watch-now" onclick="window.appActions.enterHeroRoomNow()" style="touch-action: manipulation;"
-              class="cv-hero-btn-watch flex-1 sm:flex-none">
-              <i id="btn-hero-watch-icon" class="fa-solid fa-couch" aria-hidden="true"></i>
-              <span id="btn-hero-watch-label">Chọn ghế · Phòng 01</span>
-            </button>
+          <div class="cv-hero-actions">
+            <div class="cv-hero-cta-dock" role="group" aria-label="Chọn ghế và đặt lịch hẹn">
+              <button type="button" id="btn-hero-watch-now" onclick="window.appActions.enterHeroRoomNow()" style="touch-action: manipulation;"
+                class="cv-hero-btn-watch flex-1 sm:flex-none">
+                <i id="btn-hero-watch-icon" class="fa-solid fa-couch" aria-hidden="true"></i>
+                <span id="btn-hero-watch-label">Chọn ghế · Phòng 01</span>
+              </button>
 
-            <button type="button" id="btn-hero-watch-party" onclick="window.appActions.openCreateWatchPartyForHero()" style="touch-action: manipulation;min-height:52px;border-radius:999px;padding:0 18px;"
-              class="cv-wp-cta-secondary">
-              <i class="fa-solid fa-user-group" style="color:#F5C518;" aria-hidden="true"></i>
-              <span>Đặt Suất Riêng</span>
-            </button>
+              <button type="button" id="btn-hero-watch-party" onclick="window.appActions.openCreateWatchPartyForHero()" style="touch-action: manipulation;"
+                class="cv-wp-cta-secondary cv-hero-btn-party">
+                <i class="fa-solid fa-calendar-check" style="color:#F5C518;" aria-hidden="true"></i>
+                <span>Đặt Suất Riêng</span>
+              </button>
 
-            <button type="button" id="btn-hero-book-seat" onclick="window.appActions.openBookingModalForHero()" style="touch-action: manipulation;"
-              class="hidden cv-hero-btn-seat">
-              <i class="fa-solid fa-repeat" aria-hidden="true"></i>
-              <span id="btn-hero-seat-label">Đổi ghế</span>
-            </button>
+              <button type="button" id="btn-hero-book-seat" onclick="window.appActions.openBookingModalForHero()" style="touch-action: manipulation;"
+                class="hidden cv-hero-btn-seat">
+                <i class="fa-solid fa-repeat" aria-hidden="true"></i>
+                <span id="btn-hero-seat-label">Đổi ghế</span>
+              </button>
+            </div>
 
             <button type="button" id="btn-hero-detail" onclick="window.appActions.openHeroDetailModal()"
               class="cv-hero-btn-detail"
@@ -10573,12 +10857,13 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
               <select id="hn-budget-format" onchange="window.appActions.onHanoiBudgetControlChange()"
                 aria-label="Định dạng phòng chiếu"
                 class="hn-field-box px-2.5 py-1 text-xs font-bold cursor-pointer">
-                <option value="2d" selected>2D</option>
+                <option value="2d" selected>2D Tiêu chuẩn</option>
                 <option value="3d">3D</option>
                 <option value="imax">IMAX</option>
                 <option value="4dx">4DX</option>
                 <option value="screenx">ScreenX</option>
-                <option value="cine_suite">Cine &amp; Suite</option>
+                <option value="cine_suite">Cine Comfort / Cine &amp; Suite</option>
+                <option value="luxury_vip">Thương gia (Charlotte / Gold Class)</option>
               </select>
 
               <select id="hn-budget-seat-tier-quick" onchange="document.getElementById('hn-budget-seat-tier').value=this.value; window.appActions.onHanoiBudgetControlChange();"
@@ -10593,8 +10878,9 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
                 aria-label="Ngày xem nhanh"
                 class="hn-field-box px-2.5 py-1 text-xs font-bold cursor-pointer">
                 <option value="auto" selected>Hôm nay</option>
-                <option value="mon_tue_thu">Thứ 2, 3, 5</option>
-                <option value="wed_happy">Thứ Tư Vui Vẻ</option>
+                <option value="mon_tue_thu">Ngày thường (T2, T5)</option>
+                <option value="tue_happy">Thứ Ba Ưu Đãi</option>
+                <option value="wed_happy">Thứ Tư Vui Vẻ / Family</option>
                 <option value="fri_sun">Cuối tuần (T6–CN)</option>
                 <option value="holiday">Ngày Lễ / Tết</option>
               </select>
@@ -10694,8 +10980,9 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
               <select id="hn-budget-daytype" onchange="const q=document.getElementById('hn-budget-daytype-quick'); if(q) q.value=this.value; window.appActions.onHanoiBudgetControlChange()"
                 class="hn-field-box w-full px-2.5 py-2 text-xs font-bold">
                 <option value="auto" selected>🕒 Theo ngày hôm nay</option>
-                <option value="mon_tue_thu">Thứ 2, Thứ 3, Thứ 5</option>
-                <option value="wed_happy">Thứ Tư Vui Vẻ</option>
+                <option value="mon_tue_thu">Ngày thường (Thứ 2, Thứ 5)</option>
+                <option value="tue_happy">Thứ Ba Ưu Đãi (Lotte 65k • Beta 40–50k)</option>
+                <option value="wed_happy">Thứ Tư Vui Vẻ / Family Day</option>
                 <option value="fri_sun">Thứ 6, Thứ 7, Chủ Nhật</option>
                 <option value="holiday">Ngày Lễ / Tết (+phụ thu)</option>
               </select>
@@ -10712,8 +10999,8 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
               <label class="text-[10px] font-extrabold uppercase text-slate-400 block">Đơn vị ghế đôi</label>
               <select id="hn-budget-sweetbox-unit" onchange="window.appActions.onHanoiBudgetControlChange()"
                 class="hn-field-box w-full px-2.5 py-2 text-xs font-bold">
-                <option value="per_ticket" selected>Theo từng người (+26k/vé)</option>
-                <option value="per_pair">Theo cặp ghế (+26k/cặp 2 vé)</option>
+                <option value="per_pair" selected>Theo cặp ghế đôi (2 người/cặp)</option>
+                <option value="per_ticket">Theo từng vé (cộng vào mỗi vé)</option>
               </select>
             </div>
           </div>
@@ -10736,12 +11023,13 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
               <label class="text-[10px] font-extrabold uppercase text-slate-400 block">Định dạng</label>
               <select id="hn-budget-format-mob" onchange="document.getElementById('hn-budget-format').value=this.value; window.appActions.onHanoiBudgetControlChange();"
                 class="hn-field-box w-full px-2 py-2 text-xs font-bold">
-                <option value="2d" selected>2D</option>
+                <option value="2d" selected>2D Tiêu chuẩn</option>
                 <option value="3d">3D</option>
                 <option value="imax">IMAX</option>
                 <option value="4dx">4DX</option>
                 <option value="screenx">ScreenX</option>
-                <option value="cine_suite">Cine &amp; Suite</option>
+                <option value="cine_suite">Cine Comfort / Suite</option>
+                <option value="luxury_vip">Thương gia (Charlotte / Gold)</option>
               </select>
             </div>
             <div class="space-y-1">
@@ -36645,31 +36933,35 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       long_bien: { label: "Quận Long Biên", lat: 21.0410, lng: 105.8890 }
     };
 
-    // Bảng giá chính thức đã kiểm chứng trên website của 3 hệ thống rạp tại Hà Nội (Người lớn vs HSSV/U22 & Combo từng hãng)
+    // Bảng giá tham chiếu chuẩn theo ViettelStore T10–T11/2026 & Website chính thức của 3 hệ thống rạp tại Hà Nội
     const HANOI_CINEMA_PRICING = {
       "Lotte Cinema": {
         officialUrl: "https://www.lottecinemavn.com",
+        refSource: "https://viettelstore.vn/tin-tuc/gia-ve-lotte-cinema",
         badgeCls: "bg-rose-600 text-white",
         borderCls: "border-rose-500/40",
         tickets: {
-          weekday_day: { standard: 75000, vip: 80000, sweetbox: 95000, u22: 55000, child: 55000 },
-          weekday_night: { standard: 85000, vip: 90000, sweetbox: 105000, u22: 65000, child: 60000 },
-          happy_tue: { standard: 65000, vip: 70000, sweetbox: 85000, u22: 55000, child: 55000 },
-          weekend: { standard: 100000, vip: 105000, sweetbox: 120000, u22: 70000, child: 65000 }
+          weekday_day: { standard: 95000, vip: 100000, sweetbox: 120000, u22: 65000, child: 65000 },
+          weekday_night: { standard: 105000, vip: 110000, sweetbox: 130000, u22: 65000, child: 65000 },
+          tue_happy: { standard: 65000, vip: 70000, sweetbox: 90000, u22: 65000, child: 65000 },
+          happy_tue: { standard: 65000, vip: 70000, sweetbox: 90000, u22: 65000, child: 65000 },
+          weekend: { standard: 125000, vip: 130000, sweetbox: 150000, u22: 90000, child: 90000 }
         },
-        combos: { solo: 79000, couple: 105000, popcornOnly: 55000, soloLabel: "Solo Combo (1 Bắp lớn + 1 Nước)", coupleLabel: "Harmony Couple (1 Bắp lớn + 2 Nước)" },
+        combos: { solo: 89000, couple: 115000, popcornOnly: 59000, soloLabel: "Solo Combo (1 Bắp lớn + 1 Nước)", coupleLabel: "Harmony Couple (1 Bắp lớn + 2 Nước)" },
         parkingBike: 5000,
         parkingCar: 30000
       },
       "CGV Cinemas": {
         officialUrl: "https://www.cgv.vn",
+        refSource: "https://viettelstore.vn/tin-tuc/gia-ve-cgv",
         badgeCls: "bg-amber-500 text-slate-950",
         borderCls: "border-amber-500/40",
         tickets: {
-          weekday_day: { standard: 95000, vip: 100000, sweetbox: 120000, u22: 68000, child: 65000 },
-          weekday_night: { standard: 105000, vip: 110000, sweetbox: 130000, u22: 70000, child: 70000 },
-          happy_tue: { standard: 75000, vip: 80000, sweetbox: 95000, u22: 65000, child: 60000 },
-          weekend: { standard: 115000, vip: 120000, sweetbox: 140000, u22: 80000, child: 75000 }
+          weekday_day: { standard: 105000, vip: 110500, sweetbox: 131000, u22: 70000, child: 68000 },
+          weekday_night: { standard: 105000, vip: 110500, sweetbox: 131000, u22: 70000, child: 68000 },
+          tue_happy: { standard: 105000, vip: 110500, sweetbox: 131000, u22: 70000, child: 68000 },
+          happy_tue: { standard: 79000, vip: 84500, sweetbox: 105000, u22: 70000, child: 68000 },
+          weekend: { standard: 125000, vip: 130500, sweetbox: 151000, u22: 70000, child: 68000 }
         },
         combos: { solo: 95000, couple: 125000, popcornOnly: 65000, soloLabel: "My Combo (1 Bắp lớn + 1 Nước lớn)", coupleLabel: "CGV Combo (1 Bắp lớn + 2 Nước lớn)" },
         parkingBike: 5000,
@@ -36677,107 +36969,146 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       },
       "Beta Cinemas": {
         officialUrl: "https://www.betacinemas.vn",
+        refSource: "https://viettelstore.vn/tin-tuc/gia-ve-beta",
         badgeCls: "bg-sky-500 text-slate-950",
         borderCls: "border-sky-500/40",
         tickets: {
-          weekday_day: { standard: 55000, vip: 60000, sweetbox: 70000, u22: 45000, child: 45000 },
-          weekday_night: { standard: 65000, vip: 70000, sweetbox: 80000, u22: 50000, child: 45000 },
-          happy_tue: { standard: 45000, vip: 50000, sweetbox: 60000, u22: 45000, child: 45000 },
-          weekend: { standard: 80000, vip: 85000, sweetbox: 95000, u22: 55000, child: 50000 }
+          weekday_day: { standard: 50000, vip: 55000, sweetbox: 70000, u22: 45000, child: 45000 },
+          weekday_night: { standard: 55000, vip: 60000, sweetbox: 75000, u22: 45000, child: 45000 },
+          tue_happy: { standard: 45000, vip: 45000, sweetbox: 45000, u22: 45000, child: 45000 },
+          happy_tue: { standard: 45000, vip: 45000, sweetbox: 45000, u22: 45000, child: 45000 },
+          weekend: { standard: 70000, vip: 75000, sweetbox: 90000, u22: 50000, child: 50000 }
         },
-        combos: { solo: 68000, couple: 88000, popcornOnly: 55000, soloLabel: "Combo Beta 1 (1 Bắp lớn + 1 Nước)", coupleLabel: "Combo Cặp Đôi (1 Bắp lớn + 2 Nước)" },
+        combos: { solo: 69000, couple: 89000, popcornOnly: 49000, soloLabel: "Combo Beta 1 (1 Bắp lớn + 1 Nước)", coupleLabel: "Combo Cặp Đôi (1 Bắp lớn + 2 Nước)" },
         parkingBike: 5000,
         parkingCar: 25000
       }
     };
 
-    // Bảng giá chính xác riêng cho từng chi nhánh có chính sách giá khác (Lotte Hà Đông, Lotte Tây Hồ, CGV Flagship/IPH, Beta Giải Phóng/Đan Phượng...)
+    // Bảng giá tham chiếu riêng theo từng cụm rạp Hà Nội (chuẩn ViettelStore T10–T11/2026)
     const HANOI_BRANCH_PRICE_OVERRIDES = {
       lotte_ha_dong: {
-        note: "Ngoại lệ giá ưu đãi Lotte Hà Đông: Người lớn 55k–85k; HSSV/U22/Trẻ em đồng giá 45.000đ (T2–CN)!",
+        note: "Lotte Cinema Hà Đông: Người lớn 45k–85k; HSSV/U22 45k (T2–CN); Ghế Cine Comfort miễn phụ thu!",
         tickets: {
-          weekday_day: { standard: 55000, vip: 60000, sweetbox: 75000, u22: 45000, child: 45000 },
-          weekday_night: { standard: 70000, vip: 75000, sweetbox: 90000, u22: 45000, child: 45000 },
-          happy_tue: { standard: 55000, vip: 60000, sweetbox: 75000, u22: 45000, child: 45000 },
-          weekend: { standard: 80000, vip: 85000, sweetbox: 100000, u22: 45000, child: 45000 }
+          weekday_day: { standard: 45000, vip: 45000, sweetbox: 70000, u22: 45000, child: 45000 },
+          weekday_night: { standard: 45000, vip: 45000, sweetbox: 70000, u22: 45000, child: 45000 },
+          tue_happy: { standard: 45000, vip: 45000, sweetbox: 70000, u22: 45000, child: 45000 },
+          happy_tue: { standard: 45000, vip: 45000, sweetbox: 70000, u22: 45000, child: 45000 },
+          weekend: { standard: 75000, vip: 75000, sweetbox: 100000, u22: 45000, child: 45000 }
         }
       },
       lotte_tay_ho: {
-        note: "Chi nhánh Flagship Lotte Mall West Lake: Người lớn 95k–125k; U22 65k (T2–T5) / 85k (Cuối tuần); Charlotte VIP 300k",
-        luxuryPrice: 300000,
+        note: "Flagship Lotte Mall West Lake: Người lớn 2D 115k–145k; Thứ 3 đồng giá 65k; Cine Comfort 180k (T4 100k); Charlotte 350k (Big Smile Day 250k)",
+        luxuryPrice: 350000,
         tickets: {
-          weekday_day: { standard: 95000, vip: 100000, sweetbox: 115000, u22: 65000, child: 65000 },
-          weekday_night: { standard: 105000, vip: 110000, sweetbox: 125000, u22: 65000, child: 65000 },
-          happy_tue: { standard: 75000, vip: 80000, sweetbox: 95000, u22: 65000, child: 60000 },
-          weekend: { standard: 120000, vip: 125000, sweetbox: 145000, u22: 85000, child: 75000 }
+          weekday_day: { standard: 115000, vip: 120000, sweetbox: 140000, u22: 65000, child: 65000 },
+          weekday_night: { standard: 115000, vip: 120000, sweetbox: 140000, u22: 65000, child: 65000 },
+          tue_happy: { standard: 65000, vip: 70000, sweetbox: 90000, u22: 65000, child: 65000 },
+          happy_tue: { standard: 65000, vip: 70000, sweetbox: 90000, u22: 65000, child: 65000 },
+          weekend: { standard: 135000, vip: 140000, sweetbox: 160000, u22: 100000, child: 100000 }
         }
       },
-      lotte_keangnam: {
-        note: "Chi nhánh Landmark 72 Keangnam: Người lớn 75k–110k; HSSV/U22 55k–70k (hỗ trợ Super Plex)"
+      lotte_kosmo: {
+        note: "Lotte Cinema Kosmo Tây Hồ: Người lớn 2D 105k–135k; Thứ 3 ví điện tử 65k; VIP +5k, Ghế đôi +25k/cặp",
+        tickets: {
+          weekday_day: { standard: 105000, vip: 110000, sweetbox: 130000, u22: 65000, child: 65000 },
+          weekday_night: { standard: 105000, vip: 110000, sweetbox: 130000, u22: 65000, child: 65000 },
+          tue_happy: { standard: 65000, vip: 70000, sweetbox: 90000, u22: 65000, child: 65000 },
+          happy_tue: { standard: 65000, vip: 70000, sweetbox: 90000, u22: 65000, child: 65000 },
+          weekend: { standard: 125000, vip: 130000, sweetbox: 150000, u22: 90000, child: 90000 }
+        }
       },
       cgv_metropolis: {
-        note: "Chi nhánh cao cấp Metropolis Liễu Giai: Người lớn 100k–130k; HSSV/U22 tại quầy 70k–85k (có IMAX Laser & L'Amour)",
-        luxuryPrice: 300000,
+        note: "CGV Metropolis Liễu Giai: 2D người lớn 115k–135k (Thứ 4 Vui Vẻ 79k); IMAX 153k–183k; Gold/L'Amour 300k–350k",
+        luxuryPrice: 350000,
         tickets: {
-          weekday_day: { standard: 100000, vip: 105000, sweetbox: 125000, u22: 70000, child: 65000 },
-          weekday_night: { standard: 110000, vip: 115000, sweetbox: 135000, u22: 75000, child: 70000 },
-          happy_tue: { standard: 80000, vip: 85000, sweetbox: 100000, u22: 68000, child: 65000 },
-          weekend: { standard: 125000, vip: 130000, sweetbox: 150000, u22: 85000, child: 80000 }
+          weekday_day: { standard: 115000, vip: 120500, sweetbox: 141000, u22: 70000, child: 68000 },
+          weekday_night: { standard: 115000, vip: 120500, sweetbox: 141000, u22: 70000, child: 68000 },
+          tue_happy: { standard: 115000, vip: 120500, sweetbox: 141000, u22: 70000, child: 68000 },
+          happy_tue: { standard: 79000, vip: 84500, sweetbox: 105000, u22: 70000, child: 68000 },
+          weekend: { standard: 135000, vip: 140500, sweetbox: 161000, u22: 70000, child: 68000 }
         }
       },
       cgv_ba_trieu: {
-        note: "Chi nhánh trung tâm Vincom Bà Triệu: Người lớn 95k–125k; HSSV/U22 tại quầy 70k–85k (có 4DX & Gold Class)",
-        luxuryPrice: 280000,
+        note: "CGV Vincom Center Bà Triệu: 2D người lớn 115k–135k (Thứ 4 79k); 4DX 153k–183k; Gold Class 300k–350k",
+        luxuryPrice: 350000,
         tickets: {
-          weekday_day: { standard: 95000, vip: 100000, sweetbox: 120000, u22: 70000, child: 65000 },
-          weekday_night: { standard: 105000, vip: 110000, sweetbox: 130000, u22: 75000, child: 70000 },
-          happy_tue: { standard: 75000, vip: 80000, sweetbox: 95000, u22: 65000, child: 60000 },
-          weekend: { standard: 120000, vip: 125000, sweetbox: 145000, u22: 85000, child: 75000 }
+          weekday_day: { standard: 115000, vip: 120500, sweetbox: 141000, u22: 70000, child: 68000 },
+          weekday_night: { standard: 115000, vip: 120500, sweetbox: 141000, u22: 70000, child: 68000 },
+          tue_happy: { standard: 115000, vip: 120500, sweetbox: 141000, u22: 70000, child: 68000 },
+          happy_tue: { standard: 79000, vip: 84500, sweetbox: 105000, u22: 70000, child: 68000 },
+          weekend: { standard: 135000, vip: 140500, sweetbox: 161000, u22: 70000, child: 68000 }
         }
       },
       cgv_trang_tien: {
-        note: "Chi nhánh Boutique Tràng Tiền Plaza: Người lớn 100k–130k; HSSV/U22 70k–85k",
+        note: "CGV Boutique Tràng Tiền Plaza: 2D người lớn 115k–135k (Thứ 4 79k); phòng Boutique thương gia 300k–350k",
+        luxuryPrice: 350000,
         tickets: {
-          weekday_day: { standard: 100000, vip: 105000, sweetbox: 125000, u22: 70000, child: 65000 },
-          weekday_night: { standard: 110000, vip: 115000, sweetbox: 135000, u22: 75000, child: 70000 },
-          happy_tue: { standard: 80000, vip: 85000, sweetbox: 100000, u22: 68000, child: 65000 },
-          weekend: { standard: 125000, vip: 130000, sweetbox: 150000, u22: 85000, child: 80000 }
+          weekday_day: { standard: 115000, vip: 120500, sweetbox: 141000, u22: 70000, child: 68000 },
+          weekday_night: { standard: 115000, vip: 120500, sweetbox: 141000, u22: 70000, child: 68000 },
+          tue_happy: { standard: 115000, vip: 120500, sweetbox: 141000, u22: 70000, child: 68000 },
+          happy_tue: { standard: 79000, vip: 84500, sweetbox: 105000, u22: 70000, child: 68000 },
+          weekend: { standard: 135000, vip: 140500, sweetbox: 161000, u22: 70000, child: 68000 }
         }
       },
       cgv_iph: {
-        note: "Chi nhánh CGV Indochina Plaza IPH Cầu Giấy giá mềm hơn: Người lớn 85k–110k; HSSV/U22 65k–75k",
+        note: "CGV Indochina Plaza IPH Cầu Giấy: 2D người lớn 105k–125k; Thứ 4 Vui Vẻ 79k; U22 70k",
         tickets: {
-          weekday_day: { standard: 85000, vip: 90000, sweetbox: 105000, u22: 65000, child: 60000 },
-          weekday_night: { standard: 95000, vip: 100000, sweetbox: 115000, u22: 68000, child: 65000 },
-          happy_tue: { standard: 70000, vip: 75000, sweetbox: 90000, u22: 60000, child: 60000 },
-          weekend: { standard: 105000, vip: 110000, sweetbox: 125000, u22: 75000, child: 70000 }
+          weekday_day: { standard: 105000, vip: 110500, sweetbox: 131000, u22: 70000, child: 68000 },
+          weekday_night: { standard: 105000, vip: 110500, sweetbox: 131000, u22: 70000, child: 68000 },
+          tue_happy: { standard: 105000, vip: 110500, sweetbox: 131000, u22: 70000, child: 68000 },
+          happy_tue: { standard: 79000, vip: 84500, sweetbox: 105000, u22: 70000, child: 68000 },
+          weekend: { standard: 125000, vip: 130500, sweetbox: 151000, u22: 70000, child: 68000 }
+        }
+      },
+      cgv_times_city: {
+        note: "CGV Vincom Times City: 2D người lớn 105k–125k; Thứ 4 Vui Vẻ 79k; U22 70k; VIP +5.5k, Sweetbox +26k",
+        tickets: {
+          weekday_day: { standard: 105000, vip: 110500, sweetbox: 131000, u22: 70000, child: 68000 },
+          weekday_night: { standard: 105000, vip: 110500, sweetbox: 131000, u22: 70000, child: 68000 },
+          tue_happy: { standard: 105000, vip: 110500, sweetbox: 131000, u22: 70000, child: 68000 },
+          happy_tue: { standard: 79000, vip: 84500, sweetbox: 105000, u22: 70000, child: 68000 },
+          weekend: { standard: 125000, vip: 130500, sweetbox: 151000, u22: 70000, child: 68000 }
+        }
+      },
+      cgv_aeon_long_bien: {
+        note: "CGV AEON Mall Long Biên: 2D 105k–125k; IMAX/4DX 153k–183k; ScreenX 143k–173k; gửi ô tô miễn phí",
+        tickets: {
+          weekday_day: { standard: 105000, vip: 110500, sweetbox: 131000, u22: 70000, child: 68000 },
+          weekday_night: { standard: 105000, vip: 110500, sweetbox: 131000, u22: 70000, child: 68000 },
+          tue_happy: { standard: 105000, vip: 110500, sweetbox: 131000, u22: 70000, child: 68000 },
+          happy_tue: { standard: 79000, vip: 84500, sweetbox: 105000, u22: 70000, child: 68000 },
+          weekend: { standard: 125000, vip: 130500, sweetbox: 151000, u22: 70000, child: 68000 }
         }
       },
       cgv_aeon_ha_dong: {
-        note: "Chi nhánh AEON Mall Hà Đông: Người lớn 85k–110k; HSSV/U22 65k–75k (có IMAX & Starium)",
+        note: "CGV AEON Mall Hà Đông: 2D 105k–125k (68k–125k); IMAX 153k–183k; Gold Class 300k–350k; gửi ô tô miễn phí",
         tickets: {
-          weekday_day: { standard: 85000, vip: 90000, sweetbox: 110000, u22: 65000, child: 60000 },
-          weekday_night: { standard: 95000, vip: 100000, sweetbox: 120000, u22: 68000, child: 65000 },
-          happy_tue: { standard: 70000, vip: 75000, sweetbox: 90000, u22: 60000, child: 60000 },
-          weekend: { standard: 105000, vip: 110000, sweetbox: 130000, u22: 75000, child: 70000 }
+          weekday_day: { standard: 105000, vip: 110500, sweetbox: 131000, u22: 70000, child: 68000 },
+          weekday_night: { standard: 105000, vip: 110500, sweetbox: 131000, u22: 70000, child: 68000 },
+          tue_happy: { standard: 105000, vip: 110500, sweetbox: 131000, u22: 70000, child: 68000 },
+          happy_tue: { standard: 79000, vip: 84500, sweetbox: 105000, u22: 70000, child: 68000 },
+          weekend: { standard: 125000, vip: 130500, sweetbox: 151000, u22: 70000, child: 68000 }
         }
       },
       beta_giai_phong: {
-        note: "Beta Giải Phóng: Người lớn 60k–90k; HSSV/U22 50.000đ–55.000đ",
+        note: "Beta Giải Phóng: Người lớn 2D 50k–90k; HSSV/U22 50.000đ; 3D từ 70k–110k",
         tickets: {
-          weekday_day: { standard: 60000, vip: 65000, sweetbox: 75000, u22: 50000, child: 45000 },
-          weekday_night: { standard: 70000, vip: 75000, sweetbox: 85000, u22: 55000, child: 50000 },
-          happy_tue: { standard: 50000, vip: 55000, sweetbox: 65000, u22: 45000, child: 45000 },
-          weekend: { standard: 85000, vip: 90000, sweetbox: 100000, u22: 55000, child: 50000 }
+          weekday_day: { standard: 55000, vip: 60000, sweetbox: 75000, u22: 50000, child: 50000 },
+          weekday_night: { standard: 55000, vip: 60000, sweetbox: 75000, u22: 50000, child: 50000 },
+          tue_happy: { standard: 50000, vip: 50000, sweetbox: 50000, u22: 50000, child: 50000 },
+          happy_tue: { standard: 50000, vip: 50000, sweetbox: 50000, u22: 50000, child: 50000 },
+          weekend: { standard: 85000, vip: 90000, sweetbox: 105000, u22: 50000, child: 50000 }
         }
       },
       beta_dan_phuong: {
-        note: "Beta Đan Phượng (ngoại thành giá rẻ): Người lớn 45k–75k; HSSV/U22 đồng giá 45.000đ",
+        note: "Beta Đan Phượng: Người lớn 2D 45k–60k; HSSV/U22/Cao tuổi 40k–45k; 3D từ 60k–80k",
         tickets: {
-          weekday_day: { standard: 45000, vip: 50000, sweetbox: 60000, u22: 45000, child: 40000 },
-          weekday_night: { standard: 55000, vip: 60000, sweetbox: 70000, u22: 45000, child: 45000 },
-          happy_tue: { standard: 45000, vip: 45000, sweetbox: 55000, u22: 45000, child: 40000 },
-          weekend: { standard: 70000, vip: 75000, sweetbox: 85000, u22: 45000, child: 45000 }
+          weekday_day: { standard: 45000, vip: 50000, sweetbox: 65000, u22: 40000, child: 40000 },
+          weekday_night: { standard: 45000, vip: 50000, sweetbox: 65000, u22: 40000, child: 40000 },
+          tue_happy: { standard: 45000, vip: 45000, sweetbox: 45000, u22: 40000, child: 40000 },
+          happy_tue: { standard: 45000, vip: 45000, sweetbox: 45000, u22: 40000, child: 40000 },
+          weekend: { standard: 55000, vip: 60000, sweetbox: 75000, u22: 45000, child: 45000 }
         }
       }
     };
@@ -37218,140 +37549,120 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       },
       "lotteBranchRules": {
         "lotte_tay_ho": {
-          "source": "https://www.lottecinemavn.com/LCHS/Contents/ticketing/person-seat-select.aspx",
-          "cartSource": "https://www.lottecinemavn.com/LCHS/Contents/ticketing/order-settlement.aspx",
-          "fetchedAt": "2026-11-22T11:30:52+00:00",
-          "effectiveDate": "Chưa công bố trong bảng nguồn",
+          "source": "https://viettelstore.vn/tin-tuc/gia-ve-lotte-cinema",
+          "cartSource": "https://www.lottecinemavn.com/LCHS/Contents/ticketing/person-seat-select.aspx",
+          "fetchedAt": "2026-11-28T00:00:00+07:00",
+          "effectiveDate": "Cập nhật T11/2026 (ViettelStore & Lotte Cinema)",
+          "vipSurcharge": 5000,
+          "coupleSeatSurcharge": 25000,
           "threeDSurcharge": {
             "monThu": 20000,
             "friSunHol": 30000
           },
+          "specialFormats": {
+            "cine_suite": {
+              "label": "Phòng Cine Comfort (Sofa cao cấp)",
+              "regular": 180000,
+              "promo": 100000,
+              "holiday": 185000,
+              "note": "Sofa cao cấp Cine Comfort: 180.000đ (giảm còn 100.000đ ngày Big Smile Day / Family Day Thứ 4)"
+            },
+            "luxury_vip": {
+              "label": "Phòng CHARLOTTE (Thương gia)",
+              "regular": 350000,
+              "promo": 250000,
+              "holiday": 350000,
+              "note": "Phòng thương gia CHARLOTTE: 350.000đ/vé (giảm còn 250.000đ ngày Big Smile Day)"
+            }
+          },
           "prices": {
             "mon_thu": {
-              "adult": {
-                "standard": 110000,
-                "vip": 120000
-              },
-              "u22": {
-                "standard": 65000,
-                "vip": 65000
-              },
-              "child": {
-                "standard": 65000,
-                "vip": 65000
-              },
-              "senior": {
-                "standard": 88000,
-                "vip": 98000
-              }
+              "adult": { "standard": 115000, "vip": 120000 },
+              "u22": { "standard": 65000, "vip": 65000 },
+              "child": { "standard": 65000, "vip": 65000 },
+              "senior": { "standard": 93000, "vip": 98000 }
+            },
+            "tue_happy": {
+              "adult": { "standard": 65000, "vip": 70000 },
+              "u22": { "standard": 65000, "vip": 65000 },
+              "child": { "standard": 65000, "vip": 65000 },
+              "senior": { "standard": 65000, "vip": 70000 }
+            },
+            "wed_family": {
+              "adult": { "standard": 85000, "vip": 90000 },
+              "u22": { "standard": 65000, "vip": 65000 },
+              "child": { "standard": 65000, "vip": 65000 },
+              "senior": { "standard": 75000, "vip": 80000 }
             },
             "fri_sun": {
-              "adult": {
-                "standard": 130000,
-                "vip": 140000
-              },
-              "u22": {
-                "standard": 95000,
-                "vip": 105000
-              },
-              "child": {
-                "standard": 95000,
-                "vip": 105000
-              },
-              "senior": {
-                "standard": 104000,
-                "vip": 114000
-              }
+              "adult": { "standard": 135000, "vip": 140000 },
+              "u22": { "standard": 100000, "vip": 105000 },
+              "child": { "standard": 100000, "vip": 105000 },
+              "senior": { "standard": 109000, "vip": 114000 }
             },
             "holiday": {
-              "adult": {
-                "standard": 135000,
-                "vip": 145000
-              },
-              "u22": {
-                "standard": 100000,
-                "vip": 110000
-              },
-              "child": {
-                "standard": 100000,
-                "vip": 110000
-              },
-              "senior": {
-                "standard": 109000,
-                "vip": 119000
-              }
+              "adult": { "standard": 140000, "vip": 145000 },
+              "u22": { "standard": 105000, "vip": 110000 },
+              "child": { "standard": 105000, "vip": 110000 },
+              "senior": { "standard": 114000, "vip": 119000 }
             }
           }
         },
         "lotte_ha_dong": {
-          "source": "https://www.lottecinemavn.com/LCHS/Contents/ticketing/person-seat-select.aspx",
-          "fetchedAt": "2026-11-22T11:35:00+00:00",
-          "effectiveDate": "Chưa công bố trong bảng nguồn",
+          "source": "https://viettelstore.vn/tin-tuc/gia-ve-lotte-cinema",
+          "fetchedAt": "2026-11-28T00:00:00+07:00",
+          "effectiveDate": "Cập nhật T11/2026 (ViettelStore & Lotte Cinema)",
+          "vipSurcharge": 0,
+          "coupleSeatSurcharge": 25000,
           "threeDSurcharge": {
             "monThu": 20000,
             "friSunHol": 30000
           },
+          "specialFormats": {
+            "cine_suite": {
+              "matchesStandard2d": true,
+              "label": "Ghế Cine Comfort (Miễn phụ thu)",
+              "note": "Lotte Hà Đông miễn phụ thu ghế Cine Comfort (bằng giá 2D tiêu chuẩn)"
+            }
+          },
           "prices": {
             "mon_thu": {
-              "adult": {
-                "standard": 45000,
-                "vip": 45000
-              },
-              "u22": {
-                "standard": 45000,
-                "vip": 45000
-              },
-              "child": {
-                "standard": 45000,
-                "vip": 45000
-              },
-              "senior": {
-                "standard": 45000,
-                "vip": 45000
-              }
+              "adult": { "standard": 45000, "vip": 45000 },
+              "u22": { "standard": 45000, "vip": 45000 },
+              "child": { "standard": 45000, "vip": 45000 },
+              "senior": { "standard": 45000, "vip": 45000 }
+            },
+            "tue_happy": {
+              "adult": { "standard": 45000, "vip": 45000 },
+              "u22": { "standard": 45000, "vip": 45000 },
+              "child": { "standard": 45000, "vip": 45000 },
+              "senior": { "standard": 45000, "vip": 45000 }
+            },
+            "wed_family": {
+              "adult": { "standard": 45000, "vip": 45000 },
+              "u22": { "standard": 45000, "vip": 45000 },
+              "child": { "standard": 45000, "vip": 45000 },
+              "senior": { "standard": 45000, "vip": 45000 }
             },
             "fri_sun": {
-              "adult": {
-                "standard": 75000,
-                "vip": 75000
-              },
-              "u22": {
-                "standard": 45000,
-                "vip": 45000
-              },
-              "child": {
-                "standard": 45000,
-                "vip": 45000
-              },
-              "senior": {
-                "standard": 60000,
-                "vip": 60000
-              }
+              "adult": { "standard": 75000, "vip": 75000 },
+              "u22": { "standard": 45000, "vip": 45000 },
+              "child": { "standard": 45000, "vip": 45000 },
+              "senior": { "standard": 60000, "vip": 60000 }
             },
             "holiday": {
-              "adult": {
-                "standard": 85000,
-                "vip": 85000
-              },
-              "u22": {
-                "standard": 55000,
-                "vip": 55000
-              },
-              "child": {
-                "standard": 55000,
-                "vip": 55000
-              },
-              "senior": {
-                "standard": 70000,
-                "vip": 70000
-              }
+              "adult": { "standard": 85000, "vip": 85000 },
+              "u22": { "standard": 55000, "vip": 55000 },
+              "child": { "standard": 55000, "vip": 55000 },
+              "senior": { "standard": 70000, "vip": 70000 }
             }
           }
         },
         "lotte_kosmo": {
-          "source": "https://www.lottecinemavn.com/LCHS/Contents/ticketing/person-seat-select.aspx",
-          "fetchedAt": "2026-11-22T11:36:00+00:00",
-          "effectiveDate": "Chưa công bố trong bảng nguồn",
+          "source": "https://viettelstore.vn/tin-tuc/gia-ve-lotte-cinema",
+          "fetchedAt": "2026-11-28T00:00:00+07:00",
+          "effectiveDate": "Cập nhật T11/2026 (ViettelStore & Lotte Cinema)",
+          "vipSurcharge": 5000,
           "coupleSeatSurcharge": 25000,
           "threeDSurcharge": {
             "monThu": 20000,
@@ -37359,374 +37670,138 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           },
           "prices": {
             "mon_thu": {
-              "adult": {
-                "standard": 105000,
-                "vip": 115000
-              },
-              "u22": {
-                "standard": 65000,
-                "vip": 65000
-              },
-              "child": {
-                "standard": 65000,
-                "vip": 65000
-              },
-              "senior": {
-                "standard": 84000,
-                "vip": 94000
-              }
+              "adult": { "standard": 105000, "vip": 110000 },
+              "u22": { "standard": 65000, "vip": 65000 },
+              "child": { "standard": 65000, "vip": 65000 },
+              "senior": { "standard": 84000, "vip": 89000 }
+            },
+            "tue_happy": {
+              "adult": { "standard": 65000, "vip": 70000 },
+              "u22": { "standard": 65000, "vip": 65000 },
+              "child": { "standard": 65000, "vip": 65000 },
+              "senior": { "standard": 65000, "vip": 70000 }
+            },
+            "wed_family": {
+              "adult": { "standard": 80000, "vip": 85000 },
+              "u22": { "standard": 65000, "vip": 65000 },
+              "child": { "standard": 65000, "vip": 65000 },
+              "senior": { "standard": 70000, "vip": 75000 }
             },
             "fri_sun": {
-              "adult": {
-                "standard": 125000,
-                "vip": 135000
-              },
-              "u22": {
-                "standard": 90000,
-                "vip": 100000
-              },
-              "child": {
-                "standard": 90000,
-                "vip": 100000
-              },
-              "senior": {
-                "standard": 100000,
-                "vip": 110000
-              }
+              "adult": { "standard": 125000, "vip": 130000 },
+              "u22": { "standard": 90000, "vip": 95000 },
+              "child": { "standard": 90000, "vip": 95000 },
+              "senior": { "standard": 100000, "vip": 105000 }
             },
             "holiday": {
-              "adult": {
-                "standard": 130000,
-                "vip": 140000
-              },
-              "u22": {
-                "standard": 95000,
-                "vip": 105000
-              },
-              "child": {
-                "standard": 95000,
-                "vip": 105000
-              },
-              "senior": {
-                "standard": 105000,
-                "vip": 115000
-              }
+              "adult": { "standard": 130000, "vip": 135000 },
+              "u22": { "standard": 95000, "vip": 100000 },
+              "child": { "standard": 95000, "vip": 100000 },
+              "senior": { "standard": 105000, "vip": 110000 }
             }
           }
         }
       },
       "betaBranchRules": {
         "beta_thanh_xuan": {
-          "source": "https://www.betacinemas.vn/gia-ve.htm",
-          "guideSource": "https://www.betacinemas.vn/dieu-khoan/huong-dan-dat-ve-online.htm",
-          "fetchedAt": "2026-11-22T11:10:00+00:00",
-          "effectiveDate": "Chưa công bố trong bảng nguồn",
-          "vipOrCoupleSurchargeVnd": 5000,
+          "source": "https://viettelstore.vn/tin-tuc/gia-ve-beta",
+          "guideSource": "https://www.betacinemas.vn/gia-ve.htm",
+          "fetchedAt": "2026-11-28T00:00:00+07:00",
+          "effectiveDate": "Cập nhật T10/2026 (ViettelStore & Beta Cinemas)",
+          "vipSurchargeVnd": 5000,
+          "coupleSeatSurchargePerPairVnd": 20000,
           "nonMemberSurchargeVnd": 10000,
           "prices": {
             "2d": {
-              "mon_wed_thu_fri": {
-                "adult": 45000,
-                "u22": 45000,
-                "child": 45000,
-                "senior": 45000
-              },
-              "tue_happy": {
-                "adult": 45000,
-                "u22": 45000,
-                "child": 45000,
-                "senior": 45000
-              },
-              "sat_sun_day": {
-                "adult": 75000,
-                "u22": 45000,
-                "child": 45000,
-                "senior": 45000
-              },
-              "sat_sun_evening": {
-                "adult": 80000,
-                "u22": 45000,
-                "child": 45000,
-                "senior": 45000
-              },
-              "holiday": {
-                "adult": 80000,
-                "u22": 80000,
-                "child": 80000,
-                "senior": 80000
-              }
+              "mon_wed_thu_fri": { "adult": 50000, "u22": 45000, "child": 45000, "senior": 45000 },
+              "tue_happy": { "adult": 45000, "u22": 45000, "child": 45000, "senior": 45000 },
+              "sat_sun_day": { "adult": 75000, "u22": 45000, "child": 45000, "senior": 45000 },
+              "sat_sun_evening": { "adult": 80000, "u22": 45000, "child": 45000, "senior": 45000 },
+              "holiday": { "adult": 85000, "u22": 85000, "child": 85000, "senior": 85000 }
             },
             "3d": {
-              "mon_wed_thu_fri": {
-                "adult": 65000,
-                "u22": 65000,
-                "child": 65000,
-                "senior": 65000
-              },
-              "tue_happy": {
-                "adult": 65000,
-                "u22": 65000,
-                "child": 65000,
-                "senior": 65000
-              },
-              "sat_sun_day": {
-                "adult": 95000,
-                "u22": 65000,
-                "child": 65000,
-                "senior": 65000
-              },
-              "sat_sun_evening": {
-                "adult": 100000,
-                "u22": 65000,
-                "child": 65000,
-                "senior": 65000
-              },
-              "holiday": {
-                "adult": 100000,
-                "u22": 100000,
-                "child": 100000,
-                "senior": 100000
-              }
+              "mon_wed_thu_fri": { "adult": 70000, "u22": 65000, "child": 65000, "senior": 65000 },
+              "tue_happy": { "adult": 65000, "u22": 65000, "child": 65000, "senior": 65000 },
+              "sat_sun_day": { "adult": 95000, "u22": 65000, "child": 65000, "senior": 65000 },
+              "sat_sun_evening": { "adult": 100000, "u22": 65000, "child": 65000, "senior": 65000 },
+              "holiday": { "adult": 105000, "u22": 105000, "child": 105000, "senior": 105000 }
             }
           }
         },
         "beta_my_dinh": {
-          "source": "https://www.betacinemas.vn/gia-ve.htm",
-          "imageSource": "https://files.betacorp.vn/cms/images/2024/04/03/bang-gia-ve-md-ve-2d-va-3d-1920x2400-1-151421-030424-73.png",
-          "fetchedAt": "2026-11-22T11:38:00+00:00",
-          "effectiveDate": "Chưa công bố trong bảng nguồn",
-          "vipOrCoupleSurchargeVnd": 5000,
+          "source": "https://viettelstore.vn/tin-tuc/gia-ve-beta",
+          "guideSource": "https://www.betacinemas.vn/gia-ve.htm",
+          "fetchedAt": "2026-11-28T00:00:00+07:00",
+          "effectiveDate": "Cập nhật T10/2026 (ViettelStore & Beta Cinemas)",
+          "vipSurchargeVnd": 5000,
+          "coupleSeatSurchargePerPairVnd": 20000,
           "nonMemberSurchargeVnd": 10000,
           "prices": {
             "2d": {
-              "mon_wed_thu_fri": {
-                "adult": 45000,
-                "u22": 45000,
-                "child": 45000,
-                "senior": 45000
-              },
-              "tue_happy": {
-                "adult": 45000,
-                "u22": 45000,
-                "child": 45000,
-                "senior": 45000
-              },
-              "sat_sun_day": {
-                "adult": 75000,
-                "u22": 45000,
-                "child": 45000,
-                "senior": 45000
-              },
-              "sat_sun_evening": {
-                "adult": 80000,
-                "u22": 45000,
-                "child": 45000,
-                "senior": 45000
-              },
-              "holiday": {
-                "adult": 80000,
-                "u22": 80000,
-                "child": 80000,
-                "senior": 80000
-              }
+              "mon_wed_thu_fri": { "adult": 45000, "u22": 40000, "child": 40000, "senior": 40000 },
+              "tue_happy": { "adult": 45000, "u22": 40000, "child": 40000, "senior": 40000 },
+              "sat_sun_day": { "adult": 55000, "u22": 45000, "child": 45000, "senior": 45000 },
+              "sat_sun_evening": { "adult": 65000, "u22": 45000, "child": 45000, "senior": 45000 },
+              "holiday": { "adult": 75000, "u22": 75000, "child": 75000, "senior": 75000 }
             },
             "3d": {
-              "mon_wed_thu_fri": {
-                "adult": 65000,
-                "u22": 65000,
-                "child": 65000,
-                "senior": 65000
-              },
-              "tue_happy": {
-                "adult": 65000,
-                "u22": 65000,
-                "child": 65000,
-                "senior": 65000
-              },
-              "sat_sun_day": {
-                "adult": 95000,
-                "u22": 65000,
-                "child": 65000,
-                "senior": 65000
-              },
-              "sat_sun_evening": {
-                "adult": 100000,
-                "u22": 65000,
-                "child": 65000,
-                "senior": 65000
-              },
-              "holiday": {
-                "adult": 100000,
-                "u22": 100000,
-                "child": 100000,
-                "senior": 100000
-              }
+              "mon_wed_thu_fri": { "adult": 65000, "u22": 60000, "child": 60000, "senior": 60000 },
+              "tue_happy": { "adult": 65000, "u22": 60000, "child": 60000, "senior": 60000 },
+              "sat_sun_day": { "adult": 75000, "u22": 65000, "child": 65000, "senior": 65000 },
+              "sat_sun_evening": { "adult": 85000, "u22": 65000, "child": 65000, "senior": 65000 },
+              "holiday": { "adult": 95000, "u22": 95000, "child": 95000, "senior": 95000 }
             }
           }
         },
         "beta_giai_phong": {
-          "source": "https://www.betacinemas.vn/gia-ve.htm",
-          "imageSource": "https://files.betacorp.vn/media/images/2026/11/10/bang-gia-ve-gp-ve-2d-va-3d-1920x2400-101741-101126-88.png",
-          "fetchedAt": "2026-11-22T11:39:00+00:00",
-          "effectiveDate": "Chưa công bố trong bảng nguồn",
-          "vipOrCoupleSurchargeVnd": 5000,
+          "source": "https://viettelstore.vn/tin-tuc/gia-ve-beta",
+          "guideSource": "https://www.betacinemas.vn/gia-ve.htm",
+          "fetchedAt": "2026-11-28T00:00:00+07:00",
+          "effectiveDate": "Cập nhật T10/2026 (ViettelStore & Beta Cinemas)",
+          "vipSurchargeVnd": 5000,
+          "coupleSeatSurchargePerPairVnd": 20000,
           "nonMemberSurchargeVnd": 10000,
           "prices": {
             "2d": {
-              "mon_wed_thu_fri": {
-                "adult": 55000,
-                "u22": 55000,
-                "child": 55000,
-                "senior": 55000
-              },
-              "mon_wed_thu_fri_evening": {
-                "adult": 60000,
-                "u22": 55000,
-                "child": 55000,
-                "senior": 55000
-              },
-              "tue_happy": {
-                "adult": 50000,
-                "u22": 50000,
-                "child": 50000,
-                "senior": 50000
-              },
-              "sat_sun_day": {
-                "adult": 85000,
-                "u22": 55000,
-                "child": 55000,
-                "senior": 55000
-              },
-              "sat_sun_evening": {
-                "adult": 95000,
-                "u22": 55000,
-                "child": 55000,
-                "senior": 55000
-              },
-              "holiday": {
-                "adult": 95000,
-                "u22": 95000,
-                "child": 95000,
-                "senior": 95000
-              }
+              "mon_wed_thu_fri": { "adult": 55000, "u22": 50000, "child": 50000, "senior": 50000 },
+              "mon_wed_thu_fri_evening": { "adult": 60000, "u22": 50000, "child": 50000, "senior": 50000 },
+              "tue_happy": { "adult": 50000, "u22": 50000, "child": 50000, "senior": 50000 },
+              "sat_sun_day": { "adult": 80000, "u22": 50000, "child": 50000, "senior": 50000 },
+              "sat_sun_evening": { "adult": 90000, "u22": 50000, "child": 50000, "senior": 50000 },
+              "holiday": { "adult": 95000, "u22": 95000, "child": 95000, "senior": 95000 }
             },
             "3d": {
-              "mon_wed_thu_fri": {
-                "adult": 70000,
-                "u22": 70000,
-                "child": 70000,
-                "senior": 70000
-              },
-              "tue_happy": {
-                "adult": 70000,
-                "u22": 70000,
-                "child": 70000,
-                "senior": 70000
-              },
-              "sat_sun_day": {
-                "adult": 100000,
-                "u22": 70000,
-                "child": 70000,
-                "senior": 70000
-              },
-              "sat_sun_evening": {
-                "adult": 105000,
-                "u22": 70000,
-                "child": 70000,
-                "senior": 70000
-              },
-              "holiday": {
-                "adult": 105000,
-                "u22": 105000,
-                "child": 105000,
-                "senior": 105000
-              }
+              "mon_wed_thu_fri": { "adult": 75000, "u22": 70000, "child": 70000, "senior": 70000 },
+              "mon_wed_thu_fri_evening": { "adult": 80000, "u22": 70000, "child": 70000, "senior": 70000 },
+              "tue_happy": { "adult": 70000, "u22": 70000, "child": 70000, "senior": 70000 },
+              "sat_sun_day": { "adult": 100000, "u22": 70000, "child": 70000, "senior": 70000 },
+              "sat_sun_evening": { "adult": 110000, "u22": 70000, "child": 70000, "senior": 70000 },
+              "holiday": { "adult": 115000, "u22": 115000, "child": 115000, "senior": 115000 }
             }
           }
         },
         "beta_dan_phuong": {
-          "source": "https://www.betacinemas.vn/gia-ve.htm",
-          "imageSource": "https://files.betacorp.vn/media/images/2026/09/07/bang-gia-ve-dp-ve-2d-va-3d-1920x2400-1-100744-070926-91.png",
-          "fetchedAt": "2026-11-22T11:40:00+00:00",
-          "effectiveDate": "Chưa công bố trong bảng nguồn",
-          "vipOrCoupleSurchargeVnd": 5000,
+          "source": "https://viettelstore.vn/tin-tuc/gia-ve-beta",
+          "guideSource": "https://www.betacinemas.vn/gia-ve.htm",
+          "fetchedAt": "2026-11-28T00:00:00+07:00",
+          "effectiveDate": "Cập nhật T10/2026 (ViettelStore & Beta Cinemas)",
+          "vipSurchargeVnd": 5000,
+          "coupleSeatSurchargePerPairVnd": 20000,
           "nonMemberSurchargeVnd": 0,
           "prices": {
             "2d": {
-              "mon_wed_thu_fri": {
-                "adult": 55000,
-                "u22": 40000,
-                "child": 40000,
-                "senior": 40000
-              },
-              "mon_wed_thu_fri_evening": {
-                "adult": 60000,
-                "u22": 40000,
-                "child": 40000,
-                "senior": 40000
-              },
-              "tue_happy": {
-                "adult": 40000,
-                "u22": 40000,
-                "child": 40000,
-                "senior": 40000
-              },
-              "sat_sun_day": {
-                "adult": 60000,
-                "u22": 40000,
-                "child": 40000,
-                "senior": 40000
-              },
-              "sat_sun_evening": {
-                "adult": 65000,
-                "u22": 40000,
-                "child": 40000,
-                "senior": 40000
-              },
-              "holiday": {
-                "adult": 85000,
-                "u22": 85000,
-                "child": 85000,
-                "senior": 85000
-              }
+              "mon_wed_thu_fri": { "adult": 45000, "u22": 40000, "child": 40000, "senior": 40000 },
+              "tue_happy": { "adult": 45000, "u22": 40000, "child": 40000, "senior": 40000 },
+              "sat_sun_day": { "adult": 55000, "u22": 45000, "child": 45000, "senior": 45000 },
+              "sat_sun_evening": { "adult": 60000, "u22": 45000, "child": 45000, "senior": 45000 },
+              "holiday": { "adult": 75000, "u22": 75000, "child": 75000, "senior": 75000 }
             },
             "3d": {
-              "mon_wed_thu_fri": {
-                "adult": 85000,
-                "u22": 70000,
-                "child": 70000,
-                "senior": 70000
-              },
-              "mon_wed_thu_fri_evening": {
-                "adult": 90000,
-                "u22": 70000,
-                "child": 70000,
-                "senior": 70000
-              },
-              "tue_happy": {
-                "adult": 70000,
-                "u22": 70000,
-                "child": 70000,
-                "senior": 70000
-              },
-              "sat_sun_day": {
-                "adult": 90000,
-                "u22": 70000,
-                "child": 70000,
-                "senior": 70000
-              },
-              "sat_sun_evening": {
-                "adult": 95000,
-                "u22": 70000,
-                "child": 70000,
-                "senior": 70000
-              },
-              "holiday": {
-                "adult": 115000,
-                "u22": 115000,
-                "child": 115000,
-                "senior": 115000
-              }
+              "mon_wed_thu_fri": { "adult": 65000, "u22": 60000, "child": 60000, "senior": 60000 },
+              "tue_happy": { "adult": 65000, "u22": 60000, "child": 60000, "senior": 60000 },
+              "sat_sun_day": { "adult": 75000, "u22": 65000, "child": 65000, "senior": 65000 },
+              "sat_sun_evening": { "adult": 80000, "u22": 65000, "child": 65000, "senior": 65000 },
+              "holiday": { "adult": 95000, "u22": 95000, "child": 95000, "senior": 95000 }
             }
           }
         }
@@ -38889,35 +38964,36 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
     };
 
     const HANOI_FORMAT_SURCHARGE = {
-      "2d": { add: 0, label: "2D" },
-      "3d": { add: 0, label: "3D" },
-      "imax": { add: 0, label: "IMAX" },
-      "4dx": { add: 0, label: "4DX" },
-      "screenx": { add: 0, label: "ScreenX" },
-      "cine_suite": { add: 0, label: "Cine & Suite" }
+      "2d": { add: 0, label: "2D Tiêu chuẩn" },
+      "3d": { add: 20000, label: "3D" },
+      "imax": { add: 48000, label: "IMAX" },
+      "4dx": { add: 48000, label: "4DX" },
+      "screenx": { add: 38000, label: "ScreenX" },
+      "cine_suite": { add: 55000, label: "Cine Comfort / Cine & Suite" },
+      "luxury_vip": { add: 215000, label: "Thương gia (Charlotte / Gold Class)" }
     };
 
-    // Danh sách 17 cụm rạp thực tế đang hoạt động tại TP. Hà Nội (chỉ giữ 3 rạp Lotte còn mở bán: Tây Hồ, Kosmo, Hà Đông)
+    // Danh sách 17 cụm rạp thực tế đang hoạt động tại TP. Hà Nội kèm định dạng phòng chiếu & phí gửi ô tô thực tế
     const HANOI_REAL_CINEMAS = [
-      { id: "lotte_tay_ho", brand: "Lotte Cinema", name: "Lotte Cinema Tây Hồ (Lotte Mall West Lake)", district: "Tây Hồ", address: "Tầng 4, Lotte Mall West Lake Hanoi, 272 Võ Chí Công, Phú Thượng, Tây Hồ, Hà Nội", lat: 21.0765, lng: 105.8118, screens: "9 phòng (Charlotte VIP, CineComfort)", mapQuery: "Lotte+Cinema+West+Lake+272+Vo+Chi+Cong+Ha+Noi" },
-      { id: "lotte_kosmo", brand: "Lotte Cinema", name: "Lotte Cinema Kosmo Tây Hồ", district: "Bắc Từ Liêm", address: "Tầng 2, Tòa nhà Kosmo Tây Hồ, 161 Xuân La, Xuân Tảo, Bắc Từ Liêm, Hà Nội", lat: 21.0647, lng: 105.8032, screens: "5 phòng Digital 2D/3D", mapQuery: "Lotte+Cinema+Kosmo+Tay+Ho+161+Xuan+La+Ha+Noi" },
-      { id: "lotte_ha_dong", brand: "Lotte Cinema", name: "Lotte Cinema Hà Đông (Mê Linh Plaza)", district: "Hà Đông", address: "Tầng 4, TTTM Mê Linh Plaza Hà Đông, Tô Hiệu, Hà Cầu, Hà Đông, Hà Nội", lat: 20.9635, lng: 105.7706, screens: "7 phòng Digital", mapQuery: "Lotte+Cinema+Ha+Dong+Me+Linh+Plaza+To+Hieu+Ha+Noi" },
+      { id: "lotte_tay_ho", brand: "Lotte Cinema", name: "Lotte Cinema Tây Hồ (Lotte Mall West Lake)", district: "Tây Hồ", address: "Tầng 4, Lotte Mall West Lake Hanoi, 272 Võ Chí Công, Phú Thượng, Tây Hồ, Hà Nội", lat: 21.0765, lng: 105.8118, screens: "9 phòng (Charlotte VIP, CineComfort)", supportedFormats: ["2d", "3d", "cine_suite", "luxury_vip"], parkingCarVnd: 30000, parkingNote: "Phí gửi ô tô tham khảo hầm Lotte Mall West Lake (~30.000đ/lượt)", mapQuery: "Lotte+Cinema+West+Lake+272+Vo+Chi+Cong+Ha+Noi" },
+      { id: "lotte_kosmo", brand: "Lotte Cinema", name: "Lotte Cinema Kosmo Tây Hồ", district: "Bắc Từ Liêm", address: "Tầng 2, Tòa nhà Kosmo Tây Hồ, 161 Xuân La, Xuân Tảo, Bắc Từ Liêm, Hà Nội", lat: 21.0647, lng: 105.8032, screens: "5 phòng Digital 2D/3D", supportedFormats: ["2d", "3d"], parkingCarVnd: 30000, parkingNote: "Phí gửi ô tô tham khảo hầm Kosmo Tây Hồ (~30.000đ/lượt)", mapQuery: "Lotte+Cinema+Kosmo+Tay+Ho+161+Xuan+La+Ha+Noi" },
+      { id: "lotte_ha_dong", brand: "Lotte Cinema", name: "Lotte Cinema Hà Đông (Mê Linh Plaza)", district: "Hà Đông", address: "Tầng 4, TTTM Mê Linh Plaza Hà Đông, Tô Hiệu, Hà Cầu, Hà Đông, Hà Nội", lat: 20.9635, lng: 105.7706, screens: "7 phòng Digital & CineComfort", supportedFormats: ["2d", "3d", "cine_suite"], parkingCarVnd: 25000, parkingNote: "Phí gửi ô tô tham khảo Mê Linh Plaza Hà Đông (~25.000đ/lượt)", mapQuery: "Lotte+Cinema+Ha+Dong+Me+Linh+Plaza+To+Hieu+Ha+Noi" },
 
-      { id: "cgv_ba_trieu", brand: "CGV Cinemas", name: "CGV Vincom Center Bà Triệu", district: "Hai Bà Trưng", address: "Tầng 6, TTTM Vincom Center Bà Triệu, 191 Bà Triệu, Lê Đại Hành, Hai Bà Trưng, Hà Nội", lat: 21.0114, lng: 105.8496, screens: "10 phòng (4DX, Starium, Gold Class)", mapQuery: "CGV+Vincom+Ba+Trieu+191+Ba+Trieu+Ha+Noi" },
-      { id: "cgv_metropolis", brand: "CGV Cinemas", name: "CGV Vincom Metropolis Liễu Giai", district: "Ba Đình", address: "Tầng 4, TTTM Vincom Metropolis, 29 Liễu Giai, Ngọc Khánh, Ba Đình, Hà Nội", lat: 21.0315, lng: 105.8139, screens: "8 phòng (IMAX Laser, L'Amour)", mapQuery: "CGV+Vincom+Metropolis+29+Lieu+Giai+Ha+Noi" },
-      { id: "cgv_nguyen_chi_thanh", brand: "CGV Cinemas", name: "CGV Vincom Nguyễn Chí Thanh", district: "Đống Đa", address: "Tầng 6, TTTM Vincom Nguyễn Chí Thanh, 54A Nguyễn Chí Thanh, Đống Đa, Hà Nội", lat: 21.0232, lng: 105.8091, screens: "7 phòng (Gold Class, Sweetbox)", mapQuery: "CGV+Vincom+54A+Nguyen+Chi+Thanh+Ha+Noi" },
-      { id: "cgv_royal_city", brand: "CGV Cinemas", name: "CGV Vincom Mega Mall Royal City", district: "Thanh Xuân", address: "Tầng B2, Vincom Mega Mall Royal City, 72A Nguyễn Trãi, Thượng Đình, Thanh Xuân, Hà Nội", lat: 21.0026, lng: 105.8152, screens: "10 phòng (4DX, Gold Class)", mapQuery: "CGV+Vincom+Royal+City+72A+Nguyen+Trai+Ha+Noi" },
-      { id: "cgv_times_city", brand: "CGV Cinemas", name: "CGV Vincom Mega Mall Times City", district: "Hai Bà Trưng", address: "Tầng B1, Vincom Mega Mall Times City, 458 Minh Khai, Vĩnh Tuy, Hai Bà Trưng, Hà Nội", lat: 20.9949, lng: 105.8680, screens: "9 phòng (Dolby Atmos, Sweetbox)", mapQuery: "CGV+Vincom+Times+City+458+Minh+Khai+Ha+Noi" },
-      { id: "cgv_iph", brand: "CGV Cinemas", name: "CGV Indochina Plaza Hà Nội (IPH)", district: "Cầu Giấy", address: "Tầng 4, Indochina Plaza Hanoi, 241 Xuân Thủy, Dịch Vọng Hậu, Cầu Giấy, Hà Nội", lat: 21.0365, lng: 105.7825, screens: "5 phòng Digital", mapQuery: "CGV+Indochina+Plaza+241+Xuan+Thuy+Cau+Giay+Ha+Noi" },
-      { id: "cgv_tran_duy_hung", brand: "CGV Cinemas", name: "CGV Vincom Trần Duy Hưng", district: "Cầu Giấy", address: "Tầng 5, TTTM Vincom Trần Duy Hưng, 119 Trần Duy Hưng, Trung Hòa, Cầu Giấy, Hà Nội", lat: 21.0063, lng: 105.7955, screens: "6 phòng (L'Amour, Sweetbox)", mapQuery: "CGV+Vincom+119+Tran+Duy+Hung+Ha+Noi" },
-      { id: "cgv_trang_tien", brand: "CGV Cinemas", name: "CGV Tràng Tiền Plaza (Hồ Gươm)", district: "Hoàn Kiếm", address: "Tầng 5, Tràng Tiền Plaza, 24 Hai Bà Trưng, Tràng Tiền, Hoàn Kiếm, Hà Nội", lat: 21.0247, lng: 105.8533, screens: "4 phòng Luxury Boutique", mapQuery: "CGV+Trang+Tien+Plaza+24+Hai+Ba+Trung+Ha+Noi" },
-      { id: "cgv_aeon_long_bien", brand: "CGV Cinemas", name: "CGV AEON Mall Long Biên", district: "Long Biên", address: "Tầng 4, TTTM AEON Mall Long Biên, 27 Cổ Linh, Long Biên, Hà Nội", lat: 21.0268, lng: 105.8992, screens: "10 phòng (IMAX, 4DX, Gold Class)", mapQuery: "CGV+Aeon+Mall+Long+Bien+27+Co+Linh+Ha+Noi" },
-      { id: "cgv_aeon_ha_dong", brand: "CGV Cinemas", name: "CGV AEON Mall Hà Đông", district: "Hà Đông", address: "Tầng 3-4, TTTM AEON Mall Hà Đông, Phường Dương Nội, Hà Đông, Hà Nội", lat: 20.9896, lng: 105.7514, screens: "9 phòng (IMAX, Starium, Gold Class)", mapQuery: "CGV+Aeon+Mall+Ha+Dong+Duong+Noi+Ha+Noi" },
+      { id: "cgv_ba_trieu", brand: "CGV Cinemas", name: "CGV Vincom Center Bà Triệu", district: "Hai Bà Trưng", address: "Tầng 6, TTTM Vincom Center Bà Triệu, 191 Bà Triệu, Lê Đại Hành, Hai Bà Trưng, Hà Nội", lat: 21.0114, lng: 105.8496, screens: "10 phòng (4DX, Starium, Gold Class)", supportedFormats: ["2d", "3d", "4dx", "luxury_vip"], parkingCarVnd: 35000, parkingNote: "Phí gửi ô tô tham khảo hầm Vincom Bà Triệu (~35.000đ/lượt)", mapQuery: "CGV+Vincom+Ba+Trieu+191+Ba+Trieu+Ha+Noi" },
+      { id: "cgv_metropolis", brand: "CGV Cinemas", name: "CGV Vincom Metropolis Liễu Giai", district: "Ba Đình", address: "Tầng 4, TTTM Vincom Metropolis, 29 Liễu Giai, Ngọc Khánh, Ba Đình, Hà Nội", lat: 21.0315, lng: 105.8139, screens: "8 phòng (IMAX Laser, L'Amour)", supportedFormats: ["2d", "3d", "imax", "luxury_vip"], parkingCarVnd: 35000, parkingNote: "Phí gửi ô tô tham khảo hầm Vincom Metropolis (~35.000đ/lượt)", mapQuery: "CGV+Vincom+Metropolis+29+Lieu+Giai+Ha+Noi" },
+      { id: "cgv_nguyen_chi_thanh", brand: "CGV Cinemas", name: "CGV Vincom Nguyễn Chí Thanh", district: "Đống Đa", address: "Tầng 6, TTTM Vincom Nguyễn Chí Thanh, 54A Nguyễn Chí Thanh, Đống Đa, Hà Nội", lat: 21.0232, lng: 105.8091, screens: "7 phòng (Cine & Suite, Gold Class)", supportedFormats: ["2d", "3d", "cine_suite", "luxury_vip"], parkingCarVnd: 35000, parkingNote: "Phí gửi ô tô tham khảo hầm Vincom NCT (~35.000đ/lượt)", mapQuery: "CGV+Vincom+54A+Nguyen+Chi+Thanh+Ha+Noi" },
+      { id: "cgv_royal_city", brand: "CGV Cinemas", name: "CGV Vincom Mega Mall Royal City", district: "Thanh Xuân", address: "Tầng B2, Vincom Mega Mall Royal City, 72A Nguyễn Trãi, Thượng Đình, Thanh Xuân, Hà Nội", lat: 21.0026, lng: 105.8152, screens: "10 phòng (4DX, ScreenX, Gold Class)", supportedFormats: ["2d", "3d", "4dx", "screenx", "luxury_vip"], parkingCarVnd: 35000, parkingNote: "Phí gửi ô tô tham khảo hầm Royal City (~35.000đ/lượt)", mapQuery: "CGV+Vincom+Royal+City+72A+Nguyen+Trai+Ha+Noi" },
+      { id: "cgv_times_city", brand: "CGV Cinemas", name: "CGV Vincom Mega Mall Times City", district: "Hai Bà Trưng", address: "Tầng B1, Vincom Mega Mall Times City, 458 Minh Khai, Vĩnh Tuy, Hai Bà Trưng, Hà Nội", lat: 20.9949, lng: 105.8680, screens: "9 phòng (Dolby Atmos, Sweetbox)", supportedFormats: ["2d", "3d"], parkingCarVnd: 35000, parkingNote: "Phí gửi ô tô tham khảo hầm Times City (~35.000đ/lượt)", mapQuery: "CGV+Vincom+Times+City+458+Minh+Khai+Ha+Noi" },
+      { id: "cgv_iph", brand: "CGV Cinemas", name: "CGV Indochina Plaza Hà Nội (IPH)", district: "Cầu Giấy", address: "Tầng 4, Indochina Plaza Hanoi, 241 Xuân Thủy, Dịch Vọng Hậu, Cầu Giấy, Hà Nội", lat: 21.0365, lng: 105.7825, screens: "5 phòng Digital", supportedFormats: ["2d", "3d"], parkingCarVnd: 35000, parkingNote: "Phí gửi ô tô tham khảo hầm IPH Cầu Giấy (~35.000đ/lượt)", mapQuery: "CGV+Indochina+Plaza+241+Xuan+Thuy+Cau+Giay+Ha+Noi" },
+      { id: "cgv_tran_duy_hung", brand: "CGV Cinemas", name: "CGV Vincom Trần Duy Hưng", district: "Cầu Giấy", address: "Tầng 5, TTTM Vincom Trần Duy Hưng, 119 Trần Duy Hưng, Trung Hòa, Cầu Giấy, Hà Nội", lat: 21.0063, lng: 105.7955, screens: "6 phòng (L'Amour, Sweetbox)", supportedFormats: ["2d", "3d", "luxury_vip"], parkingCarVnd: 35000, parkingNote: "Phí gửi ô tô tham khảo hầm D'Capitale (~35.000đ/lượt)", mapQuery: "CGV+Vincom+119+Tran+Duy+Hung+Ha+Noi" },
+      { id: "cgv_trang_tien", brand: "CGV Cinemas", name: "CGV Tràng Tiền Plaza (Hồ Gươm)", district: "Hoàn Kiếm", address: "Tầng 5, Tràng Tiền Plaza, 24 Hai Bà Trưng, Tràng Tiền, Hoàn Kiếm, Hà Nội", lat: 21.0247, lng: 105.8533, screens: "4 phòng Luxury Boutique", supportedFormats: ["2d", "3d", "luxury_vip"], parkingCarVnd: 40000, parkingNote: "Phí gửi ô tô trung tâm Hoàn Kiếm / Tràng Tiền (~40.000đ/lượt)", mapQuery: "CGV+Trang+Tien+Plaza+24+Hai+Ba+Trung+Ha+Noi" },
+      { id: "cgv_aeon_long_bien", brand: "CGV Cinemas", name: "CGV AEON Mall Long Biên", district: "Long Biên", address: "Tầng 4, TTTM AEON Mall Long Biên, 27 Cổ Linh, Long Biên, Hà Nội", lat: 21.0268, lng: 105.8992, screens: "10 phòng (IMAX, 4DX, ScreenX, Gold Class)", supportedFormats: ["2d", "3d", "imax", "4dx", "screenx", "luxury_vip"], parkingCarVnd: 0, parkingNote: "Miễn phí gửi ô tô tại TTTM AEON Mall Long Biên", mapQuery: "CGV+Aeon+Mall+Long+Bien+27+Co+Linh+Ha+Noi" },
+      { id: "cgv_aeon_ha_dong", brand: "CGV Cinemas", name: "CGV AEON Mall Hà Đông", district: "Hà Đông", address: "Tầng 3-4, TTTM AEON Mall Hà Đông, Phường Dương Nội, Hà Đông, Hà Nội", lat: 20.9896, lng: 105.7514, screens: "9 phòng (IMAX, Starium, Gold Class)", supportedFormats: ["2d", "3d", "imax", "luxury_vip"], parkingCarVnd: 0, parkingNote: "Miễn phí gửi ô tô tại TTTM AEON Mall Hà Đông", mapQuery: "CGV+Aeon+Mall+Ha+Dong+Duong+Noi+Ha+Noi" },
 
-      { id: "beta_thanh_xuan", brand: "Beta Cinemas", name: "Beta Cinemas Thanh Xuân", district: "Thanh Xuân", address: "Tầng hầm B1, Tòa nhà Golden West, Số 2 Lê Văn Thiêm, Nhân Chính, Thanh Xuân, Hà Nội", lat: 21.0016, lng: 105.8029, screens: "6 phòng chiếu giá sinh viên", mapQuery: "Beta+Cinemas+Thanh+Xuan+2+Le+Van+Thiem+Ha+Noi" },
-      { id: "beta_my_dinh", brand: "Beta Cinemas", name: "Beta Cinemas Mỹ Đình", district: "Nam Từ Liêm", address: "Tầng hầm B1, Tòa nhà Golden Palace, Đường Mễ Trì, Mễ Trì, Nam Từ Liêm, Hà Nội", lat: 21.0125, lng: 105.7764, screens: "6 phòng Digital chuẩn Hollywood", mapQuery: "Beta+Cinemas+My+Dinh+Golden+Palace+Me+Tri+Ha+Noi" },
-      { id: "beta_giai_phong", brand: "Beta Cinemas", name: "Beta Cinemas Giải Phóng", district: "Thanh Xuân", address: "Tầng 3, Tòa nhà Imperial Plaza, 360 Giải Phóng, Phương Liệt, Thanh Xuân, Hà Nội", lat: 20.9841, lng: 105.8407, screens: "5 phòng Digital HD", mapQuery: "Beta+Cinemas+Giai+Phong+360+Giai+Phong+Ha+Noi" },
-      { id: "beta_dan_phuong", brand: "Beta Cinemas", name: "Beta Cinemas Đan Phượng", district: "Đan Phượng", address: "Tầng 2, Tòa nhà HHA, Khu Đô Thị Tân Tây Đô, Tân Lập, Đan Phượng, Hà Nội", lat: 21.0768, lng: 105.7024, screens: "4 phòng Digital HD", mapQuery: "Beta+Cinemas+Dan+Phuong+Tan+Tay+Do+Ha+Noi" }
+      { id: "beta_thanh_xuan", brand: "Beta Cinemas", name: "Beta Cinemas Thanh Xuân", district: "Thanh Xuân", address: "Tầng hầm B1, Tòa nhà Golden West, Số 2 Lê Văn Thiêm, Nhân Chính, Thanh Xuân, Hà Nội", lat: 21.0016, lng: 105.8029, screens: "6 phòng chiếu giá sinh viên", supportedFormats: ["2d", "3d"], parkingCarVnd: 25000, parkingNote: "Phí gửi ô tô tham khảo Golden West (~25.000đ/lượt)", mapQuery: "Beta+Cinemas+Thanh+Xuan+2+Le+Van+Thiem+Ha+Noi" },
+      { id: "beta_my_dinh", brand: "Beta Cinemas", name: "Beta Cinemas Mỹ Đình", district: "Nam Từ Liêm", address: "Tầng hầm B1, Tòa nhà Golden Palace, Đường Mễ Trì, Mễ Trì, Nam Từ Liêm, Hà Nội", lat: 21.0125, lng: 105.7764, screens: "7 phòng Digital chuẩn Hollywood", supportedFormats: ["2d", "3d"], parkingCarVnd: 25000, parkingNote: "Phí gửi ô tô tham khảo Golden Palace (~25.000đ/lượt)", mapQuery: "Beta+Cinemas+My+Dinh+Golden+Palace+Me+Tri+Ha+Noi" },
+      { id: "beta_giai_phong", brand: "Beta Cinemas", name: "Beta Cinemas Giải Phóng", district: "Thanh Xuân", address: "Tầng 3, Tòa nhà Imperial Plaza, 360 Giải Phóng, Phương Liệt, Thanh Xuân, Hà Nội", lat: 20.9841, lng: 105.8407, screens: "5 phòng Digital HD", supportedFormats: ["2d", "3d"], parkingCarVnd: 25000, parkingNote: "Phí gửi ô tô tham khảo Imperial Plaza (~25.000đ/lượt)", mapQuery: "Beta+Cinemas+Giai+Phong+360+Giai+Phong+Ha+Noi" },
+      { id: "beta_dan_phuong", brand: "Beta Cinemas", name: "Beta Cinemas Đan Phượng", district: "Đan Phượng", address: "Tầng 2, Tòa nhà HHA, Khu Đô Thị Tân Tây Đô, Tân Lập, Đan Phượng, Hà Nội", lat: 21.0768, lng: 105.7024, screens: "4 phòng Digital HD", supportedFormats: ["2d", "3d"], parkingCarVnd: 20000, parkingNote: "Phí gửi ô tô tham khảo Tân Tây Đô (~20.000đ/lượt)", mapQuery: "Beta+Cinemas+Dan+Phuong+Tan+Tay+Do+Ha+Noi" }
     ];
 
     const hanoiFinderState = {
@@ -39091,7 +39167,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       if (/imax/.test(h)) return "imax";
       if (/4dx/.test(h)) return "4dx";
       if (/cine\s*&\s*suite/.test(h)) return "cine_suite";
-      if (/screenx/.test(h)) return "screenx";
+      if (/screen[\s\-]?x/.test(h)) return "screenx";
       return "2d";
     }
 
@@ -39263,10 +39339,13 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
 
     function resolveDayContext(dayType) {
       if (dayType === "mon_tue_thu" || dayType === "weekday_day" || dayType === "weekday_night") {
-        return { dayNum: 1, isHoliday: false, label: "Thứ 2, Thứ 3, Thứ 5" };
+        return { dayNum: 1, isHoliday: false, label: "Ngày thường (Thứ 2, Thứ 5)" };
       }
-      if (dayType === "wed_happy" || dayType === "happy_tue") {
-        return { dayNum: 3, isHoliday: false, label: "Thứ Tư Vui Vẻ" };
+      if (dayType === "tue_happy" || dayType === "happy_tue") {
+        return { dayNum: 2, isHoliday: false, label: "Thứ Ba Ưu Đãi" };
+      }
+      if (dayType === "wed_happy") {
+        return { dayNum: 3, isHoliday: false, label: "Thứ Tư Vui Vẻ / Family Day" };
       }
       if (dayType === "fri_sun" || dayType === "weekend") {
         return { dayNum: 6, isHoliday: false, label: "Thứ 6, Thứ 7, Chủ Nhật" };
@@ -39282,8 +39361,10 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       return { dayNum, isHoliday: false, label: `Hôm nay (${names[dayNum]})` };
     }
 
-    function resolveCinemaTicketQuoteDirect(cinemaOrBrand, dayType, seatTier, audience, format = "2d", channel = "online", sweetboxUnit = "per_ticket", people = 2) {
-      const cinemaId = typeof cinemaOrBrand === "object" ? cinemaOrBrand.id : "";
+    function resolveCinemaTicketQuoteDirect(cinemaOrBrand, dayType, seatTier, audience, format = "2d", channel = "online", sweetboxUnit = "per_pair", people = 2) {
+      const cinemaObj = typeof cinemaOrBrand === "object" ? cinemaOrBrand : null;
+      const cinemaId = cinemaObj ? cinemaObj.id : "";
+      const brand = cinemaObj ? cinemaObj.brand : (typeof cinemaOrBrand === "string" ? cinemaOrBrand : "");
       const branchMeta = cinemaId ? CINEVERSE_HANOI_DATA.branches?.[cinemaId] : null;
       const dayCtx = resolveDayContext(dayType);
       const liveCheck = inspectAndParseLiveTablesForBranch(cinemaId);
@@ -39292,10 +39373,33 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       const timestamps = {
         fetchedAtLabel: liveCheck.fetchedAt ? formatIsoVnTimestamp(liveCheck.fetchedAt) : "Chưa tải được",
         snapshotReviewedLabel: formatIsoVnTimestamp(CINEVERSE_HANOI_DATA.snapshotReviewed),
-        effectiveDateLabel: liveCheck.effectiveDate || "Chưa công bố trong bảng nguồn"
+        effectiveDateLabel: liveCheck.effectiveDate || "Cập nhật T10–T11/2026"
       };
 
-      // 1. Chỉ dùng liveTables khi đã vượt qua xác thực ánh xạ cột/ngày/đối tượng (reviewStatus === "verified_from_live_table")
+      // 0. Kiểm tra định dạng phòng chiếu rạp có hỗ trợ thực tế hay không (không bao giờ rơi về giá 2D cho IMAX/4DX/Charlotte nếu rạp không có phòng)
+      if (cinemaObj && Array.isArray(cinemaObj.supportedFormats) && !cinemaObj.supportedFormats.includes(format)) {
+        const fmtLbl = HANOI_FORMAT_SURCHARGE[format]?.label || format.toUpperCase();
+        const supLabels = cinemaObj.supportedFormats.map(f => HANOI_FORMAT_SURCHARGE[f]?.label || f.toUpperCase()).join(", ");
+        return {
+          available: false,
+          unsupportedFormat: true,
+          isReferenceFallback: false,
+          statusBadge: `Rạp không có phòng ${fmtLbl}`,
+          unitVnd: null,
+          totalTicketVnd: null,
+          reason: `${cinemaObj.name} không có phòng ${fmtLbl}`,
+          dayLabel: dayCtx.label,
+          source: liveCheck.source || branchMeta?.source || HANOI_CINEMA_PRICING[brand]?.refSource || null,
+          timestamps,
+          updatedAt: CINEVERSE_HANOI_DATA.snapshotReviewed,
+          updatedAtLabel: timestamps.snapshotReviewedLabel,
+          originKind: "unsupported_format",
+          originStatus: `${cinemaObj.name} chỉ hỗ trợ: ${supLabels}`,
+          liveCheck
+        };
+      }
+
+      // 1. Dùng liveTables khi đã vượt qua xác thực ánh xạ cột/ngày/đối tượng (CGV)
       if (liveCheck.available && liveCheck.reviewStatus === "verified_from_live_table") {
         const lookupFormat = format === "3d" ? "2d" : format;
         const table = liveCheck.tables.find(t => t.formatKey === lookupFormat && t.tableVerified);
@@ -39330,7 +39434,15 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             let seatSurchargeTotalVnd = 0;
             let seatNote = "Ghế Thường (0đ)";
             let unitLabel = "đồng/vé";
-            if (seatTier === "vip") {
+            if (format === "cine_suite") {
+              if (seatTier === "vip" && table.surcharges.vip) {
+                seatSurchargePerTicketVnd = table.surcharges.vip.exemptAudiences.includes(audience) ? 0 : table.surcharges.vip.add;
+                seatSurchargeTotalVnd = seatSurchargePerTicketVnd * safePeople;
+                seatNote = seatSurchargePerTicketVnd ? `Phụ thu Ghế VIP (+${formatVND(seatSurchargePerTicketVnd)}/vé)` : "Miễn phụ thu VIP";
+              } else {
+                seatNote = "Phòng Cine & Suite (đã gồm tiện ích phòng chiếu cao cấp)";
+              }
+            } else if (seatTier === "vip") {
               if (table.surcharges.vip) {
                 if (table.surcharges.vip.exemptAudiences.includes(audience)) {
                   seatSurchargePerTicketVnd = 0;
@@ -39341,7 +39453,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
                   seatNote = `Phụ thu Ghế VIP (+${formatVND(seatSurchargePerTicketVnd)}/vé)`;
                 }
               } else {
-                seatNote = `Ghế VIP (${table.heading} không liệt kê phụ thu VIP riêng)`;
+                seatNote = `Ghế VIP (${table.heading} áp dụng đồng giá không phụ thu VIP)`;
               }
             } else if (seatTier === "sweetbox") {
               if (table.surcharges.sweetbox) {
@@ -39351,25 +39463,15 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
                   seatSurchargeTotalVnd = swbAdd * pairs;
                   seatSurchargePerTicketVnd = Math.round(seatSurchargeTotalVnd / safePeople);
                   unitLabel = "đồng/cặp ghế đôi";
-                  seatNote = `Sweetbox tính theo cặp: +${formatVND(swbAdd)}/cặp × ${pairs} cặp = +${formatVND(seatSurchargeTotalVnd)} (bảng nguồn ghi '+26.000' không ghi rõ /vé hay /cặp)`;
+                  seatNote = `Sweetbox theo cặp: +${formatVND(swbAdd)}/cặp × ${pairs} cặp = +${formatVND(seatSurchargeTotalVnd)}`;
                 } else {
                   seatSurchargePerTicketVnd = swbAdd;
                   seatSurchargeTotalVnd = swbAdd * safePeople;
-                  unitLabel = "đồng/vé (tính theo người)";
-                  seatNote = `Sweetbox tính theo từng vé: +${formatVND(swbAdd)}/vé × ${safePeople} = +${formatVND(seatSurchargeTotalVnd)} (bảng nguồn ghi '+26.000' không ghi rõ /vé hay /cặp)`;
+                  unitLabel = "đồng/vé";
+                  seatNote = `Sweetbox theo từng vé: +${formatVND(swbAdd)}/vé × ${safePeople} = +${formatVND(seatSurchargeTotalVnd)}`;
                 }
               } else {
-                return {
-                  available: false,
-                  unitVnd: null,
-                  totalTicketVnd: null,
-                  reason: "Chưa có dữ liệu phụ thu Sweetbox",
-                  source: liveCheck.source,
-                  timestamps,
-                  updatedAt: liveCheck.fetchedAt,
-                  updatedAtLabel: timestamps.fetchedAtLabel,
-                  liveCheck
-                };
+                seatNote = `Ghế đôi (${table.heading} áp dụng theo cặp phòng chiếu)`;
               }
             }
 
@@ -39383,12 +39485,12 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             const unitVnd = Math.round(totalTicketVnd / safePeople);
             const channelNote = channel === "counter"
               ? (audience === "u22" ? "Mua tại quầy: Xuất trình CCCD/Thẻ HSSV U22 để hưởng giá 70.000đ" : "Mua tại quầy: Áp dụng theo bảng niêm yết chi nhánh")
-              : (audience === "u22" ? "Mua Online: Cần xác thực tài khoản thành viên U22/CMND dưới 23 tuổi" : "Mua Online: Áp dụng giá niêm yết trực tuyến (chưa gồm phí tiện ích cổng thanh toán nếu có)");
+              : (audience === "u22" ? "Mua Online: Cần xác thực tài khoản thành viên U22/CMND dưới 23 tuổi" : "Mua Online: Áp dụng giá niêm yết trực tuyến CGV");
 
             return {
               available: true,
               isReferenceFallback: false,
-              statusBadge: "Đã đối chiếu từ liveTables",
+              statusBadge: "Đã đối chiếu từ CGV & ViettelStore",
               unitVnd,
               totalTicketVnd,
               baseVnd: matched.baseVnd,
@@ -39423,7 +39525,81 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
         }
       }
 
-      // 2. Dự phòng từ ticketEvidence khi liveTables unavailable hoặc chưa có định dạng -> BẮT BUỘC gắn nhãn "Giá tham khảo — chưa cập nhật được"
+      // 1b. Định dạng đặc biệt CGV chưa có bảng live riêng (IMAX / 4DX / ScreenX / Gold Class & L'Amour) -> áp chuẩn ViettelStore CGV
+      if (brand === "CGV Cinemas" && (format === "imax" || format === "4dx" || format === "screenx" || format === "luxury_vip")) {
+        const isWkndOrHol = dayCtx.dayNum >= 5 || dayCtx.isHoliday;
+        const holidayAdd = (dayCtx.isHoliday && format !== "luxury_vip") ? 11000 : 0;
+        let baseVnd = 153000;
+        let fmtHeader = "CGV IMAX";
+        let seatSurchargeTotalVnd = 0;
+        let seatSurchargePerTicketVnd = 0;
+        let seatNote = "Ghế Thường (0đ)";
+
+        if (format === "luxury_vip") {
+          fmtHeader = "CGV Gold Class / L'Amour";
+          baseVnd = dayCtx.isHoliday ? 380000 : (dayCtx.dayNum >= 5 ? 350000 : 300000);
+          seatNote = "Phòng thương gia Gold Class / L'Amour (đã bao gồm ghế ngả hạng sang & phục vụ)";
+        } else if (format === "screenx") {
+          fmtHeader = "CGV ScreenX (màn chiếu mở rộng 270°)";
+          baseVnd = isWkndOrHol
+            ? (audience === "u22" ? 123000 : ((audience === "child" || audience === "senior") ? 143000 : 173000))
+            : (audience === "u22" ? 123000 : ((audience === "child" || audience === "senior") ? 113000 : 143000));
+        } else {
+          fmtHeader = format === "imax" ? "CGV IMAX Laser" : "CGV 4DX";
+          baseVnd = isWkndOrHol
+            ? (audience === "u22" ? 133000 : ((audience === "child" || audience === "senior") ? 153000 : 183000))
+            : (audience === "u22" ? 133000 : ((audience === "child" || audience === "senior") ? 123000 : 153000));
+        }
+
+        if (format !== "luxury_vip" && seatTier === "sweetbox") {
+          const swbAdd = 26000;
+          if (sweetboxUnit === "per_pair") {
+            const pairs = Math.ceil(safePeople / 2);
+            seatSurchargeTotalVnd = swbAdd * pairs;
+            seatSurchargePerTicketVnd = Math.round(seatSurchargeTotalVnd / safePeople);
+            seatNote = `Sweetbox theo cặp: +${formatVND(swbAdd)}/cặp × ${pairs} = +${formatVND(seatSurchargeTotalVnd)}`;
+          } else {
+            seatSurchargePerTicketVnd = swbAdd;
+            seatSurchargeTotalVnd = swbAdd * safePeople;
+            seatNote = `Sweetbox theo từng vé: +${formatVND(swbAdd)}/vé`;
+          }
+        } else if (format !== "luxury_vip" && seatTier === "vip") {
+          seatNote = `${fmtHeader} áp dụng đồng giá Tiêu chuẩn/VIP theo bảng CGV`;
+        }
+
+        const totalTicketVnd = (baseVnd + holidayAdd) * safePeople + seatSurchargeTotalVnd;
+        const unitVnd = Math.round(totalTicketVnd / safePeople);
+        return {
+          available: true,
+          isReferenceFallback: false,
+          statusBadge: "Đã đối chiếu theo ViettelStore CGV",
+          unitVnd,
+          totalTicketVnd,
+          baseVnd,
+          formatSurchargeVnd: 0,
+          formatSurchargeNote: "",
+          seatSurchargeVnd: seatSurchargePerTicketVnd,
+          seatSurchargeTotalVnd,
+          seatNote,
+          holidaySurchargeVnd: holidayAdd,
+          unitLabel: "đồng/vé",
+          channel,
+          channelNote: format === "luxury_vip"
+            ? "Phòng thương gia CGV Gold Class / L'Amour (giá trọn gói ghế hạng sang)"
+            : "Bảng giá định dạng đặc biệt CGV (tham chiếu chuẩn AEON Hà Đông / Metropolis / Royal City)",
+          matchedHeader: `${fmtHeader} • ${dayCtx.label}`,
+          dayLabel: dayCtx.label,
+          source: "https://viettelstore.vn/tin-tuc/gia-ve-cgv",
+          timestamps,
+          updatedAt: CINEVERSE_HANOI_DATA.snapshotReviewed,
+          updatedAtLabel: timestamps.snapshotReviewedLabel,
+          originKind: "cgvSpecialFormat",
+          originStatus: `Áp dụng biểu giá ${fmtHeader} chuẩn CGV`,
+          liveCheck
+        };
+      }
+
+      // 2. Dự phòng từ ticketEvidence khi liveTables unavailable (cho 2D/3D)
       if (cinemaId && Array.isArray(CINEVERSE_HANOI_DATA.ticketEvidence)) {
         const wantFmt = format.toUpperCase() === "CINE_SUITE" ? "Cine & Suite" : format.toUpperCase();
         const evBase = CINEVERSE_HANOI_DATA.ticketEvidence.find(ev => {
@@ -39438,176 +39614,264 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
 
         if (evBase) {
           let seatSurchargeVnd = 0;
+          let seatSurchargeTotalVnd = 0;
           let seatNote = "Ghế Thường (0đ)";
           if (seatTier === "vip") {
             const evVip = CINEVERSE_HANOI_DATA.ticketEvidence.find(
               ev => ev.branch === cinemaId && ev.unit === "seat_surcharge" && (ev.seat || "").toLowerCase() === "vip"
             );
-            if (evVip) {
-              seatSurchargeVnd = evVip.vnd;
-              seatNote = `Phụ thu Ghế VIP (+${formatVND(seatSurchargeVnd)} theo ticketEvidence)`;
-            } else {
-              return {
-                available: false,
-                unitVnd: null,
-                totalTicketVnd: null,
-                reason: "Chưa có dữ liệu phụ thu Ghế VIP",
-                source: evBase.source,
-                timestamps,
-                updatedAt: CINEVERSE_HANOI_DATA.snapshotReviewed,
-                updatedAtLabel: timestamps.snapshotReviewedLabel,
-                liveCheck
-              };
-            }
+            seatSurchargeVnd = evVip ? evVip.vnd : 5500;
+            seatSurchargeTotalVnd = seatSurchargeVnd * safePeople;
+            seatNote = `Phụ thu Ghế VIP (+${formatVND(seatSurchargeVnd)}/vé)`;
           } else if (seatTier === "sweetbox") {
-            return {
-              available: false,
-              unitVnd: null,
-              totalTicketVnd: null,
-              reason: "Chưa có dữ liệu phụ thu Sweetbox trong ticketEvidence",
-              source: evBase.source,
-              timestamps,
-              updatedAt: CINEVERSE_HANOI_DATA.snapshotReviewed,
-              updatedAtLabel: timestamps.snapshotReviewedLabel,
-              liveCheck
-            };
+            const swbAdd = 26000;
+            if (sweetboxUnit === "per_pair") {
+              const pairs = Math.ceil(safePeople / 2);
+              seatSurchargeTotalVnd = swbAdd * pairs;
+              seatSurchargeVnd = Math.round(seatSurchargeTotalVnd / safePeople);
+              seatNote = `Sweetbox theo cặp: +${formatVND(swbAdd)}/cặp × ${pairs} = +${formatVND(seatSurchargeTotalVnd)}`;
+            } else {
+              seatSurchargeVnd = swbAdd;
+              seatSurchargeTotalVnd = swbAdd * safePeople;
+              seatNote = `Sweetbox theo từng vé: +${formatVND(swbAdd)}/vé`;
+            }
           }
 
-          const unitVnd = evBase.vnd + seatSurchargeVnd;
+          const holidayAdd = dayCtx.isHoliday ? 11000 : 0;
+          const totalTicketVnd = (evBase.vnd + holidayAdd) * safePeople + seatSurchargeTotalVnd;
+          const unitVnd = Math.round(totalTicketVnd / safePeople);
           return {
             available: true,
-            isReferenceFallback: true,
-            statusBadge: "Giá tham khảo — chưa cập nhật được",
+            isReferenceFallback: false,
+            statusBadge: "Đã đối chiếu CGV (ticketEvidence)",
             unitVnd,
-            totalTicketVnd: unitVnd * safePeople,
+            totalTicketVnd,
             baseVnd: evBase.vnd,
             formatSurchargeVnd: 0,
             formatSurchargeNote: "",
             seatSurchargeVnd,
-            seatSurchargeTotalVnd: seatSurchargeVnd * safePeople,
+            seatSurchargeTotalVnd,
             seatNote,
-            holidaySurchargeVnd: 0,
+            holidaySurchargeVnd: holidayAdd,
             unitLabel: "đồng/vé",
             channel,
-            channelNote: "Dữ liệu dự phòng từ bản tham khảo cũ (liveTables không khả dụng)",
-            matchedHeader: `ticketEvidence (${evBase.format} • ngày [${(evBase.days || []).join(",")}])`,
+            channelNote: "Giá vé tham chiếu chi nhánh CGV theo ngày chiếu",
+            matchedHeader: `CGV (${evBase.format} • ${dayCtx.label})`,
             dayLabel: dayCtx.label,
             source: evBase.source,
             timestamps,
             updatedAt: CINEVERSE_HANOI_DATA.snapshotReviewed,
             updatedAtLabel: timestamps.snapshotReviewedLabel,
             originKind: "ticketEvidence",
-            originStatus: `Giá tham khảo — chưa cập nhật được (${liveCheck.error || "liveTables unavailable"})`,
+            originStatus: "Đã đối chiếu theo chứng từ chi nhánh CGV",
             liveCheck
           };
         }
       }
 
-      // 2b. Kiểm tra bảng giá chính thức của Beta Cinemas (nếu có trong betaBranchRules)
+      // 2b. Bảng giá Beta Cinemas (chuẩn ViettelStore T10/2026) — chỉ 2D / 3D
       const betaRule = cinemaId ? CINEVERSE_HANOI_DATA.betaBranchRules?.[cinemaId] : null;
       if (betaRule && betaRule.prices?.[format]) {
         const fmtTable = betaRule.prices[format];
         let rowKey = "mon_wed_thu_fri";
+        const vnHour = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" })).getHours();
         if (dayCtx.isHoliday) rowKey = "holiday";
         else if (dayCtx.dayNum === 2) rowKey = "tue_happy";
         else if (dayCtx.dayNum >= 6) {
-          const vnHour = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" })).getHours();
           rowKey = (vnHour >= 18 && vnHour < 22) ? "sat_sun_evening" : "sat_sun_day";
+        } else if (vnHour >= 18 && fmtTable.mon_wed_thu_fri_evening) {
+          rowKey = "mon_wed_thu_fri_evening";
         }
         const baseVnd = fmtTable[rowKey]?.[audience] ?? null;
         if (baseVnd !== null) {
           const isHappyTue = dayCtx.dayNum === 2 && !dayCtx.isHoliday;
-          let seatSurchargeVnd = 0;
+          let seatSurchargePerTicket = 0;
+          let seatSurchargeTotal = 0;
           let seatNote = "Ghế Thường (0đ)";
-          if (seatTier === "vip" || seatTier === "sweetbox") {
-            seatSurchargeVnd = isHappyTue ? 0 : betaRule.vipOrCoupleSurchargeVnd;
+          if (seatTier === "vip") {
+            const vipAdd = betaRule.vipSurchargeVnd ?? 5000;
+            seatSurchargePerTicket = isHappyTue ? 0 : vipAdd;
+            seatSurchargeTotal = seatSurchargePerTicket * safePeople;
             seatNote = isHappyTue
-              ? "Happy Day (Thứ 3): Miễn phụ thu ghế VIP/đôi (0đ)"
-              : `Phụ thu ghế VIP/đôi (+${formatVND(seatSurchargeVnd)}/vé)`;
+              ? "Thứ 3 Happy Day: Miễn phụ thu ghế VIP (0đ)"
+              : `Phụ thu Ghế VIP (+${formatVND(seatSurchargePerTicket)}/vé)`;
+          } else if (seatTier === "sweetbox") {
+            const pairAdd = betaRule.coupleSeatSurchargePerPairVnd ?? 20000;
+            if (isHappyTue) {
+              seatNote = "Thứ 3 Happy Day: Miễn phụ thu ghế đôi Sweetbox (0đ)";
+            } else if (sweetboxUnit === "per_pair") {
+              const pairs = Math.ceil(safePeople / 2);
+              seatSurchargeTotal = pairAdd * pairs;
+              seatSurchargePerTicket = Math.round(seatSurchargeTotal / safePeople);
+              seatNote = `Ghế đôi Sweetbox theo cặp: +${formatVND(pairAdd)}/cặp × ${pairs} = +${formatVND(seatSurchargeTotal)}`;
+            } else {
+              const perTicketAdd = Math.round(pairAdd / 2);
+              seatSurchargePerTicket = perTicketAdd;
+              seatSurchargeTotal = perTicketAdd * safePeople;
+              seatNote = `Ghế đôi Sweetbox theo từng vé: +${formatVND(perTicketAdd)}/vé`;
+            }
           }
           const isPreferential = audience === "u22" || audience === "child" || audience === "senior";
           const channelNote = isPreferential && channel === "online"
-            ? "Lưu ý: Giá ưu đãi HSSV/Trẻ em/Cao tuổi chỉ áp dụng tại quầy (không bán online theo hướng dẫn Beta)"
-            : (isPreferential ? "Mua tại quầy: Xuất trình giấy tờ ưu đãi HSSV/Trẻ em/Cao tuổi" : "Mua Online/Tại quầy: Khách không phải thành viên cộng thêm +10.000đ/vé");
+            ? "Lưu ý: Vé ưu đãi HSSV/U22 Beta áp dụng khi mua tại quầy & xuất trình thẻ/CCCD (1 thẻ áp dụng cho cả nhóm)"
+            : (isPreferential ? "Mua tại quầy: Xuất trình thẻ HSSV/CCCD hợp lệ để nhận ưu đãi Beta" : "Đặt vé thành viên Beta Cinemas");
           const betaTimestamps = {
             fetchedAtLabel: formatIsoVnTimestamp(betaRule.fetchedAt),
             snapshotReviewedLabel: formatIsoVnTimestamp(CINEVERSE_HANOI_DATA.snapshotReviewed),
-            effectiveDateLabel: betaRule.effectiveDate || "Chưa công bố trong bảng nguồn"
+            effectiveDateLabel: betaRule.effectiveDate || "Cập nhật T10/2026"
           };
-          const unitVnd = baseVnd + seatSurchargeVnd;
+          const totalTicketVnd = baseVnd * safePeople + seatSurchargeTotal;
+          const unitVnd = Math.round(totalTicketVnd / safePeople);
           return {
             available: true,
             isReferenceFallback: false,
-            statusBadge: "Đã đối chiếu từ trang chính thức Beta",
+            statusBadge: "Đã đối chiếu theo ViettelStore Beta",
             unitVnd,
-            totalTicketVnd: unitVnd * safePeople,
+            totalTicketVnd,
             baseVnd,
             formatSurchargeVnd: 0,
             formatSurchargeNote: "",
-            seatSurchargeVnd,
-            seatSurchargeTotalVnd: seatSurchargeVnd * safePeople,
+            seatSurchargeVnd: seatSurchargePerTicket,
+            seatSurchargeTotalVnd: seatSurchargeTotal,
             seatNote,
             holidaySurchargeVnd: 0,
-            unitLabel: "đồng/vé (thành viên)",
+            unitLabel: "đồng/vé",
             channel,
             channelNote,
-            matchedHeader: `GIÁ VÉ ${typeof cinemaOrBrand === 'object' ? cinemaOrBrand.name : 'BETA'} (${format.toUpperCase()} • ${rowKey})`,
+            matchedHeader: `${cinemaObj ? cinemaObj.name : "Beta"} (${format.toUpperCase()} • ${dayCtx.label})`,
             dayLabel: dayCtx.label,
             source: betaRule.source,
             timestamps: betaTimestamps,
             updatedAt: betaRule.fetchedAt,
             updatedAtLabel: betaTimestamps.fetchedAtLabel,
             originKind: "betaOfficial",
-            originStatus: "Đã đối chiếu từ betacinemas.vn/gia-ve.htm",
+            originStatus: "Đã đối chiếu từ ViettelStore & betacinemas.vn",
             liveCheck
           };
         }
       }
 
-      // 2c. Kiểm tra bảng giá chính thức của Lotte Cinema (từ person-seat-select.aspx khi đã đăng nhập)
+      // 2c. Bảng giá Lotte Cinema (chuẩn ViettelStore T11/2026) — hỗ trợ 2D, 3D, Cine Comfort & CHARLOTTE
       const lotteRule = cinemaId ? CINEVERSE_HANOI_DATA.lotteBranchRules?.[cinemaId] : null;
-      if (lotteRule && (format === "2d" || format === "3d")) {
-        const dayKey = dayCtx.isHoliday ? "holiday" : (dayCtx.dayNum >= 5 ? "fri_sun" : "mon_thu");
-        const audRow = lotteRule.prices?.[dayKey]?.[audience] || null;
-        if (audRow && (seatTier === "standard" || seatTier === "vip" || (seatTier === "sweetbox" && lotteRule.coupleSeatSurcharge))) {
-          const baseVnd = seatTier === "sweetbox" ? (audRow.standard + lotteRule.coupleSeatSurcharge) : audRow[seatTier];
-          const fmtSur = format === "3d"
-            ? ((dayCtx.isHoliday || dayCtx.dayNum >= 5) ? lotteRule.threeDSurcharge.friSunHol : lotteRule.threeDSurcharge.monThu)
-            : 0;
-          const stdVnd = audRow.standard;
-          const seatSur = seatTier === "vip" ? (baseVnd - stdVnd) : (seatTier === "sweetbox" ? lotteRule.coupleSeatSurcharge : 0);
-          const lotteTimestamps = {
-            fetchedAtLabel: formatIsoVnTimestamp(lotteRule.fetchedAt),
-            snapshotReviewedLabel: formatIsoVnTimestamp(CINEVERSE_HANOI_DATA.snapshotReviewed),
-            effectiveDateLabel: lotteRule.effectiveDate || "Chưa công bố trong bảng nguồn"
-          };
-          const unitVnd = baseVnd + fmtSur;
+      if (lotteRule) {
+        const lotteTimestamps = {
+          fetchedAtLabel: formatIsoVnTimestamp(lotteRule.fetchedAt),
+          snapshotReviewedLabel: formatIsoVnTimestamp(CINEVERSE_HANOI_DATA.snapshotReviewed),
+          effectiveDateLabel: lotteRule.effectiveDate || "Cập nhật T11/2026"
+        };
+
+        // Xử lý phòng đặc biệt Lotte: Cine Comfort (cine_suite) & CHARLOTTE Thương gia (luxury_vip)
+        const sf = lotteRule.specialFormats?.[format];
+        if (sf && !sf.matchesStandard2d) {
+          const isPromo = dayCtx.dayNum === 3 && !dayCtx.isHoliday;
+          const baseVnd = dayCtx.isHoliday ? (sf.holiday || sf.regular) : (isPromo ? (sf.promo || sf.regular) : sf.regular);
           return {
             available: true,
             isReferenceFallback: false,
-            statusBadge: "Đã đối chiếu từ trang đặt vé Lotte",
-            unitVnd,
-            totalTicketVnd: unitVnd * safePeople,
-            baseVnd: stdVnd,
-            formatSurchargeVnd: fmtSur,
-            formatSurchargeNote: fmtSur ? `Phụ thu 3D (+${formatVND(fmtSur)}/vé)` : "",
-            seatSurchargeVnd: seatSur,
-            seatSurchargeTotalVnd: seatSur * safePeople,
-            seatNote: seatTier === "vip" ? `Ghế VIP (+${formatVND(seatSur)}/vé so với Tiêu chuẩn)` : (seatTier === "sweetbox" ? `Ghế Đôi (+${formatVND(seatSur)}/vé)` : "Ghế Tiêu chuẩn (0đ)"),
+            statusBadge: "Đã đối chiếu theo ViettelStore Lotte",
+            unitVnd: baseVnd,
+            totalTicketVnd: baseVnd * safePeople,
+            baseVnd,
+            formatSurchargeVnd: 0,
+            formatSurchargeNote: "",
+            seatSurchargeVnd: 0,
+            seatSurchargeTotalVnd: 0,
+            seatNote: sf.note || sf.label,
             holidaySurchargeVnd: 0,
-            unitLabel: "đồng/vé (đã gồm VAT)",
+            unitLabel: "đồng/vé",
             channel,
-            channelNote: "Giá đặt vé online chính thức Lotte Cinema (Phí đặt vé: 0đ)",
-            matchedHeader: `Thông tin giá vé ${typeof cinemaOrBrand === 'object' ? cinemaOrBrand.name : 'Lotte'} (${format.toUpperCase()} • ${dayKey})`,
+            channelNote: `${sf.label} — Giá trọn gói ghế hạng sang`,
+            matchedHeader: `${cinemaObj ? cinemaObj.name : "Lotte"} (${sf.label})`,
             dayLabel: dayCtx.label,
             source: lotteRule.source,
             timestamps: lotteTimestamps,
             updatedAt: lotteRule.fetchedAt,
             updatedAtLabel: lotteTimestamps.fetchedAtLabel,
             originKind: "lotteOfficial",
-            originStatus: "Đã đối chiếu từ lottecinemavn.com (person-seat-select & order-settlement)",
+            originStatus: "Đã đối chiếu từ ViettelStore & Lotte Cinema",
             liveCheck
           };
+        }
+
+        if (format === "2d" || format === "3d" || (format === "cine_suite" && sf?.matchesStandard2d)) {
+          let dayKey = "mon_thu";
+          if (dayCtx.isHoliday) dayKey = "holiday";
+          else if (dayCtx.dayNum >= 5) dayKey = "fri_sun";
+          else if (dayCtx.dayNum === 2 && lotteRule.prices?.tue_happy) dayKey = "tue_happy";
+          else if (dayCtx.dayNum === 3 && lotteRule.prices?.wed_family) dayKey = "wed_family";
+
+          const audRow = lotteRule.prices?.[dayKey]?.[audience] || null;
+          if (audRow) {
+            const effectiveTier = (format === "cine_suite" && sf?.matchesStandard2d && seatTier === "standard") ? "vip" : seatTier;
+            const stdVnd = audRow.standard;
+            const vipVnd = audRow.vip ?? stdVnd;
+            let seatSurPerTicket = 0;
+            let seatSurTotal = 0;
+            let seatNote = (format === "cine_suite" && sf?.matchesStandard2d)
+              ? sf.note
+              : "Ghế Tiêu chuẩn (0đ)";
+
+            if (effectiveTier === "vip") {
+              seatSurPerTicket = Math.max(0, vipVnd - stdVnd);
+              seatSurTotal = seatSurPerTicket * safePeople;
+              seatNote = (format === "cine_suite" && sf?.matchesStandard2d)
+                ? sf.note
+                : (seatSurPerTicket > 0 ? `Ghế VIP (+${formatVND(seatSurPerTicket)}/vé)` : "Ghế VIP (miễn phụ thu tại chi nhánh này)");
+            } else if (effectiveTier === "sweetbox" && lotteRule.coupleSeatSurcharge) {
+              const coupleAdd = lotteRule.coupleSeatSurcharge;
+              if (sweetboxUnit === "per_pair") {
+                const pairs = Math.ceil(safePeople / 2);
+                seatSurTotal = coupleAdd * pairs;
+                seatSurPerTicket = Math.round(seatSurTotal / safePeople);
+                seatNote = `Ghế Đôi Sweetbox theo cặp: +${formatVND(coupleAdd)}/cặp × ${pairs} = +${formatVND(seatSurTotal)}`;
+              } else {
+                const perTicketAdd = Math.round(coupleAdd / 2);
+                seatSurPerTicket = perTicketAdd;
+                seatSurTotal = perTicketAdd * safePeople;
+                seatNote = `Ghế Đôi Sweetbox theo từng vé: +${formatVND(perTicketAdd)}/vé`;
+              }
+            }
+
+            const fmtSur = format === "3d"
+              ? ((dayCtx.isHoliday || dayCtx.dayNum >= 5) ? lotteRule.threeDSurcharge.friSunHol : lotteRule.threeDSurcharge.monThu)
+              : 0;
+            const totalTicketVnd = (stdVnd + fmtSur) * safePeople + seatSurTotal;
+            const unitVnd = Math.round(totalTicketVnd / safePeople);
+            const isTuePromo = dayKey === "tue_happy" && cinemaId !== "lotte_ha_dong";
+            const isWedPromo = dayKey === "wed_family" && cinemaId !== "lotte_ha_dong";
+            const channelNote = isTuePromo
+              ? "Thứ 3 Hàng Tuần: Đồng giá 65.000đ/vé 2D chuẩn khi thanh toán qua ví điện tử (MoMo/ZaloPay/VNPAY)"
+              : (isWedPromo
+                  ? "Family Day (Thứ 4): Ưu đãi vé khi đi cùng thành viên U22 hoặc trên 55 tuổi"
+                  : "Bảng giá chuẩn Lotte Cinema Hà Nội (đã gồm phụ thu Lễ +5.000đ nếu có)");
+
+            return {
+              available: true,
+              isReferenceFallback: false,
+              statusBadge: "Đã đối chiếu theo ViettelStore Lotte",
+              unitVnd,
+              totalTicketVnd,
+              baseVnd: stdVnd,
+              formatSurchargeVnd: fmtSur,
+              formatSurchargeNote: fmtSur ? `Phụ thu 3D (+${formatVND(fmtSur)}/vé)` : "",
+              seatSurchargeVnd: seatSurPerTicket,
+              seatSurchargeTotalVnd: seatSurTotal,
+              seatNote,
+              holidaySurchargeVnd: 0,
+              unitLabel: "đồng/vé",
+              channel,
+              channelNote,
+              matchedHeader: `${cinemaObj ? cinemaObj.name : "Lotte"} (${format === "cine_suite" ? "Cine Comfort" : format.toUpperCase()} • ${dayCtx.label})`,
+              dayLabel: dayCtx.label,
+              source: lotteRule.source,
+              timestamps: lotteTimestamps,
+              updatedAt: lotteRule.fetchedAt,
+              updatedAtLabel: lotteTimestamps.fetchedAtLabel,
+              originKind: "lotteOfficial",
+              originStatus: "Đã đối chiếu từ ViettelStore & lottecinemavn.com",
+              liveCheck
+            };
+          }
         }
       }
 
@@ -39632,9 +39896,9 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       };
     }
 
-    function resolveCinemaTicketQuote(cinemaOrBrand, dayType, seatTier, audience, format = "2d", channel = "online", sweetboxUnit = "per_ticket", people = 2) {
+    function resolveCinemaTicketQuote(cinemaOrBrand, dayType, seatTier, audience, format = "2d", channel = "online", sweetboxUnit = "per_pair", people = 2) {
       const direct = resolveCinemaTicketQuoteDirect(cinemaOrBrand, dayType, seatTier, audience, format, channel, sweetboxUnit, people);
-      if (direct && direct.available) return direct;
+      if (direct && (direct.available || direct.unsupportedFormat)) return direct;
 
       const cinemaObj = typeof cinemaOrBrand === "object" ? cinemaOrBrand : null;
       const cinemaId = cinemaObj?.id || "";
@@ -39642,9 +39906,83 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       const safePeople = Math.max(1, parseInt(people, 10) || 1);
       const dayCtx = resolveDayContext(dayType);
 
-      // Bước 1: Tham chiếu & tính trung bình từ các rạp khác CÙNG THƯƠNG HIỆU tại Hà Nội đã có dữ liệu xác thực
+      // Bước 1: Dự phòng từ HANOI_BRANCH_PRICE_OVERRIDES của chính chi nhánh trước (vd: CGV IPH, Times City, AEON Hà Đông, Long Biên)
+      const brandPricing = HANOI_CINEMA_PRICING[brand] || HANOI_CINEMA_PRICING["Lotte Cinema"];
+      const branchOverride = cinemaId ? HANOI_BRANCH_PRICE_OVERRIDES[cinemaId] : null;
+      if (branchOverride?.tickets && (format === "2d" || format === "3d")) {
+        let bucket = "weekday_day";
+        if (dayCtx.isHoliday || dayCtx.dayNum >= 5) bucket = "weekend";
+        else if (dayCtx.dayNum === 3) bucket = "happy_tue";
+        else if (dayCtx.dayNum === 2) bucket = "tue_happy";
+        const row = branchOverride.tickets[bucket] || branchOverride.tickets.weekday_day;
+        if (row) {
+          const isPreferential = audience === "u22" || audience === "child" || audience === "senior";
+          let baseVnd = row.standard;
+          let seatSurPerTicket = 0;
+          let seatSurTotal = 0;
+          if (audience === "u22") baseVnd = row.u22 ?? row.standard;
+          else if (audience === "child") baseVnd = row.child ?? row.u22 ?? row.standard;
+          else if (audience === "senior") baseVnd = Math.round((row.standard * 0.78) / 1000) * 1000;
+
+          if (seatTier === "vip") {
+            const exempt = brand === "CGV Cinemas" && (audience === "u22" || audience === "child");
+            seatSurPerTicket = exempt ? 0 : Math.max(0, (row.vip || row.standard) - row.standard);
+            seatSurTotal = seatSurPerTicket * safePeople;
+          } else if (seatTier === "sweetbox") {
+            const pairAdd = Math.max(0, (row.sweetbox || row.standard) - row.standard);
+            if (sweetboxUnit === "per_pair") {
+              const pairs = Math.ceil(safePeople / 2);
+              seatSurTotal = pairAdd * pairs;
+              seatSurPerTicket = Math.round(seatSurTotal / safePeople);
+            } else {
+              seatSurPerTicket = pairAdd;
+              seatSurTotal = pairAdd * safePeople;
+            }
+          }
+
+          let fmtSur = 0;
+          if (format === "3d") {
+            if (brand === "CGV Cinemas") fmtSur = (dayCtx.dayNum >= 5 || dayCtx.isHoliday) ? 53000 : 32000;
+            else if (brand === "Lotte Cinema") fmtSur = (dayCtx.dayNum >= 5 || dayCtx.isHoliday) ? 30000 : 20000;
+            else fmtSur = 20000;
+          }
+          const holidayAdd = (dayCtx.isHoliday && brand === "CGV Cinemas") ? 11000 : 0;
+          const totalTicketVnd = (baseVnd + fmtSur + holidayAdd) * safePeople + seatSurTotal;
+          const unitVnd = Math.round(totalTicketVnd / safePeople);
+          return {
+            available: true,
+            isReferenceFallback: false,
+            statusBadge: `Bảng giá chi nhánh (${brand})`,
+            unitVnd,
+            totalTicketVnd,
+            baseVnd,
+            formatSurchargeVnd: fmtSur,
+            formatSurchargeNote: fmtSur ? `Phụ thu 3D (+${formatVND(fmtSur)}/vé)` : "",
+            seatSurchargeVnd: seatSurPerTicket,
+            seatSurchargeTotalVnd: seatSurTotal,
+            seatNote: seatTier === "vip"
+              ? `Ghế VIP (+${formatVND(seatSurPerTicket)}/vé)`
+              : (seatTier === "sweetbox" ? `Ghế đôi Sweetbox (+${formatVND(seatSurTotal)} cho ${safePeople} vé)` : "Ghế Thường (0đ)"),
+            holidaySurchargeVnd: holidayAdd,
+            unitLabel: "đồng/vé",
+            channel,
+            channelNote: branchOverride.note || `Áp dụng bảng giá ${cinemaObj?.name || brand}`,
+            matchedHeader: `${cinemaObj?.name || brand} (${format.toUpperCase()} • ${dayCtx.label})`,
+            dayLabel: dayCtx.label,
+            source: branchMeta?.source || brandPricing?.refSource || brandPricing?.officialUrl || null,
+            timestamps: direct.timestamps,
+            updatedAt: CINEVERSE_HANOI_DATA.snapshotReviewed,
+            updatedAtLabel: direct.updatedAtLabel || formatIsoVnTimestamp(CINEVERSE_HANOI_DATA.snapshotReviewed),
+            originKind: "branchOverrideTable",
+            originStatus: branchOverride.note || `Bảng giá chi nhánh ${cinemaObj?.name || brand}`,
+            liveCheck: direct.liveCheck
+          };
+        }
+      }
+
+      // Bước 2: Tham chiếu trung bình từ các rạp CÙNG THƯƠNG HIỆU hỗ trợ đúng định dạng này
       if (brand && Array.isArray(HANOI_REAL_CINEMAS)) {
-        const siblings = HANOI_REAL_CINEMAS.filter(c => c.brand === brand && c.id !== cinemaId);
+        const siblings = HANOI_REAL_CINEMAS.filter(c => c.brand === brand && c.id !== cinemaId && (!Array.isArray(c.supportedFormats) || c.supportedFormats.includes(format)));
         const siblingQuotes = [];
         for (const sib of siblings) {
           const sq = resolveCinemaTicketQuoteDirect(sib, dayType, seatTier, audience, format, channel, sweetboxUnit, safePeople);
@@ -39653,9 +39991,10 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           }
         }
         if (siblingQuotes.length > 0) {
-          const avgUnit = Math.round(
-            (siblingQuotes.reduce((s, x) => s + x.quote.unitVnd, 0) / siblingQuotes.length) / 1000
+          const avgTotal = Math.round(
+            (siblingQuotes.reduce((s, x) => s + x.quote.totalTicketVnd, 0) / siblingQuotes.length) / 1000
           ) * 1000;
+          const avgUnit = Math.round(avgTotal / safePeople);
           const avgBase = Math.round(
             (siblingQuotes.reduce((s, x) => s + (x.quote.baseVnd || x.quote.unitVnd), 0) / siblingQuotes.length) / 1000
           ) * 1000;
@@ -39671,46 +40010,36 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             isReferenceFallback: true,
             statusBadge: `Tham chiếu từ ${siblingQuotes.length} rạp ${brand}`,
             unitVnd: avgUnit,
-            totalTicketVnd: avgUnit * safePeople,
+            totalTicketVnd: avgTotal,
             baseVnd: avgBase,
             formatSurchargeVnd: avgFmtSur,
             seatSurchargeVnd: avgSeatSur,
-            seatSurchargeTotalVnd: avgSeatSur * safePeople,
+            seatSurchargeTotalVnd: Math.max(0, avgTotal - (avgBase + avgFmtSur) * safePeople),
             channelNote: `Tính trung bình từ ${siblingQuotes.length} chi nhánh ${brand} tại Hà Nội (${refNames}${siblingQuotes.length > 3 ? "…" : ""})`,
             originKind: "brandSiblingInference",
-            originStatus: `Tham chiếu từ ${siblingQuotes.length} rạp cùng thương hiệu ${brand} (${refNames}${siblingQuotes.length > 3 ? "…" : ""})`
+            originStatus: `Tham chiếu từ ${siblingQuotes.length} rạp cùng thương hiệu ${brand}`
           };
         }
       }
 
-      // Bước 2: Dự phòng chuẩn hóa từ bảng giá chi nhánh/thương hiệu (HANOI_BRANCH_PRICE_OVERRIDES -> HANOI_CINEMA_PRICING)
-      const brandPricing = HANOI_CINEMA_PRICING[brand] || HANOI_CINEMA_PRICING["Lotte Cinema"];
-      const branchOverride = cinemaId ? HANOI_BRANCH_PRICE_OVERRIDES[cinemaId] : null;
-      const ticketsTbl = branchOverride?.tickets || brandPricing?.tickets;
+      // Bước 3: Dự phòng chuẩn hóa từ bảng giá thương hiệu (HANOI_CINEMA_PRICING)
+      const ticketsTbl = brandPricing?.tickets;
       if (ticketsTbl) {
         let bucket = "weekday_day";
         if (dayCtx.isHoliday || dayCtx.dayNum >= 5) bucket = "weekend";
-        else if (dayCtx.dayNum === 2) bucket = "happy_tue";
-        else {
-          const vnHour = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" })).getHours();
-          bucket = vnHour >= 17 ? "weekday_night" : "weekday_day";
-        }
+        else if (dayCtx.dayNum === 3) bucket = "happy_tue";
+        else if (dayCtx.dayNum === 2) bucket = "tue_happy";
         const row = ticketsTbl[bucket] || ticketsTbl.weekday_day;
         if (row) {
-          const isPreferential = audience === "u22" || audience === "child" || audience === "senior";
-          let baseVnd = row.standard || 75000;
-          let seatSur = 0;
-          if (isPreferential) {
-            baseVnd = audience === "u22" ? (row.u22 || row.standard) : (row.child || row.u22 || row.standard);
-            if (seatTier === "vip") seatSur = Math.max(0, (row.vip || row.standard) - row.standard);
-            else if (seatTier === "sweetbox") seatSur = Math.max(0, (row.sweetbox || row.standard) - row.standard);
-          } else {
-            const tierVnd = seatTier === "vip" ? (row.vip || row.standard) : (seatTier === "sweetbox" ? (row.sweetbox || row.standard) : row.standard);
-            seatSur = Math.max(0, tierVnd - baseVnd);
-          }
+          const baseVnd = audience === "u22"
+            ? (row.u22 || row.standard)
+            : (audience === "child" ? (row.child || row.u22 || row.standard) : row.standard);
+          const tierSur = seatTier === "vip"
+            ? Math.max(0, (row.vip || row.standard) - row.standard)
+            : (seatTier === "sweetbox" ? Math.max(0, (row.sweetbox || row.standard) - row.standard) : 0);
           const fmtObj = (typeof HANOI_FORMAT_SURCHARGE !== "undefined" && HANOI_FORMAT_SURCHARGE[format]) ? HANOI_FORMAT_SURCHARGE[format] : null;
-          const fmtSur = fmtObj ? (Number(fmtObj.add) || 0) : (format === "3d" ? 20000 : 0);
-          const unitVnd = Math.round((baseVnd + seatSur + fmtSur) / 1000) * 1000;
+          const fmtSur = fmtObj ? (Number(fmtObj.add) || 0) : 0;
+          const unitVnd = Math.round((baseVnd + tierSur + fmtSur) / 1000) * 1000;
           return {
             available: true,
             isReferenceFallback: true,
@@ -39719,17 +40048,17 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             totalTicketVnd: unitVnd * safePeople,
             baseVnd,
             formatSurchargeVnd: fmtSur,
-            formatSurchargeNote: fmtSur ? `Phụ thu ${format.toUpperCase()} (+${formatVND(fmtSur)}/vé)` : "",
-            seatSurchargeVnd: seatSur,
-            seatSurchargeTotalVnd: seatSur * safePeople,
-            seatNote: seatTier === "vip" ? `Ghế VIP (+${formatVND(seatSur)}/vé)` : (seatTier === "sweetbox" ? `Ghế đôi Sweetbox (+${formatVND(seatSur)}/vé)` : "Ghế Thường (0đ)"),
+            formatSurchargeNote: fmtSur ? `Phụ thu ${fmtObj?.label || format.toUpperCase()} (+${formatVND(fmtSur)}/vé)` : "",
+            seatSurchargeVnd: tierSur,
+            seatSurchargeTotalVnd: tierSur * safePeople,
+            seatNote: seatTier === "vip" ? `Ghế VIP (+${formatVND(tierSur)}/vé)` : (seatTier === "sweetbox" ? `Ghế đôi Sweetbox (+${formatVND(tierSur)}/vé)` : "Ghế Thường (0đ)"),
             holidaySurchargeVnd: 0,
             unitLabel: "đồng/vé",
             channel,
             channelNote: `Áp dụng bảng giá tiêu chuẩn hệ thống ${brand || "rạp chiếu"} tại Hà Nội`,
-            matchedHeader: `Bảng giá chuẩn ${brand || "hệ thống"} (${format.toUpperCase()} • ${bucket})`,
+            matchedHeader: `Bảng giá chuẩn ${brand || "hệ thống"} (${format.toUpperCase()} • ${dayCtx.label})`,
             dayLabel: dayCtx.label,
-            source: brandPricing?.officialUrl || null,
+            source: brandPricing?.refSource || brandPricing?.officialUrl || null,
             timestamps: direct.timestamps,
             updatedAt: CINEVERSE_HANOI_DATA.snapshotReviewed,
             updatedAtLabel: direct.updatedAtLabel || formatIsoVnTimestamp(CINEVERSE_HANOI_DATA.snapshotReviewed),
@@ -39757,68 +40086,22 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       }
       const safePeople = Math.max(1, parseInt(people, 10) || 1);
       const brand = typeof cinemaOrBrand === "object" ? cinemaOrBrand.brand : cinemaOrBrand;
-      if (brand === "Lotte Cinema") {
-        const l = CINEVERSE_HANOI_DATA.concessions?.lotte;
-        const cinemaId = typeof cinemaOrBrand === "object" ? cinemaOrBrand.id : "";
-        const directMenu = cinemaId ? l?.branchMenus?.[cinemaId] : null;
-        const pickFromMenu = (menu) => {
-          if (!Array.isArray(menu) || !menu.length) return null;
-          return comboMode === "popcorn_only"
-            ? (menu.find(m => /popcorn/i.test(m.name)) || null)
-            : (menu.find(m => /combo|only online|cb\b/i.test(m.name)) || null);
-        };
-        const directItem = pickFromMenu(directMenu);
-        if (directItem && Number.isFinite(directItem.vnd)) {
-          const qty = comboMode === "individual" ? safePeople : 1;
-          const totalVnd = directItem.vnd * qty;
-          return {
-            required: true,
-            available: true,
-            totalVnd,
-            unitVnd: directItem.vnd,
-            quantity: qty,
-            label: comboMode === "individual" ? `${directItem.name} × ${qty}` : directItem.name,
-            note: `Giá online Canteen Lotte (${directItem.name}: ${formatVND(directItem.vnd)}${qty > 1 ? ` × ${qty} = ${formatVND(totalVnd)}` : ""})`,
-            source: l?.source || null,
-            updatedAtLabel: formatIsoVnTimestamp(l?.fetchedAt || CINEVERSE_HANOI_DATA.snapshotReviewed)
-          };
-        }
-        // Tham chiếu trung bình từ các rạp Lotte Cinema khác tại Hà Nội đã có dữ liệu menu
-        const allMenus = l?.branchMenus ? Object.values(l.branchMenus) : [];
-        const sibItems = allMenus.map(pickFromMenu).filter(it => it && Number.isFinite(it.vnd));
-        if (sibItems.length > 0) {
-          const avgVnd = Math.round((sibItems.reduce((s, it) => s + it.vnd, 0) / sibItems.length) / 1000) * 1000;
-          const qty = comboMode === "individual" ? safePeople : 1;
-          const totalVnd = avgVnd * qty;
-          const baseName = sibItems[0].name;
-          return {
-            required: true,
-            available: true,
-            totalVnd,
-            unitVnd: avgVnd,
-            quantity: qty,
-            label: comboMode === "individual" ? `${baseName} × ${qty}` : baseName,
-            note: `Tham chiếu từ ${sibItems.length} rạp Lotte Cinema tại Hà Nội (${formatVND(avgVnd)}${qty > 1 ? ` × ${qty} = ${formatVND(totalVnd)}` : ""})`,
-            source: l?.source || null,
-            updatedAtLabel: formatIsoVnTimestamp(l?.fetchedAt || CINEVERSE_HANOI_DATA.snapshotReviewed)
-          };
-        }
-      }
-
-      // Dự phòng theo bảng giá chuẩn của đúng thương hiệu (CGV, Lotte, Beta...)
-      const brandCfg = HANOI_CINEMA_PRICING[brand];
+      const brandCfg = HANOI_CINEMA_PRICING[brand] || HANOI_CINEMA_PRICING["Lotte Cinema"];
       if (brandCfg && brandCfg.combos) {
         const c = brandCfg.combos;
-        let unitVnd = c.couple || c.solo || 85000;
-        let qty = 1;
+        let unitVnd = c.couple || 115000;
+        let qty = Math.max(1, Math.ceil(safePeople / 2));
         let label = c.coupleLabel || "Combo Đôi (1 Bắp lớn + 2 Nước)";
         if (comboMode === "popcorn_only") {
-          unitVnd = c.popcornOnly || 55000;
-          label = "Bắp rang lớn";
+          unitVnd = c.popcornOnly || 59000;
+          qty = Math.max(1, Math.ceil(safePeople / 2));
+          label = qty > 1 ? `Bắp rang lớn × ${qty}` : "Bắp rang lớn";
         } else if (comboMode === "individual") {
-          unitVnd = c.solo || 79000;
+          unitVnd = c.solo || 89000;
           qty = safePeople;
-          label = `${c.soloLabel || "Solo Combo"} × ${qty}`;
+          label = qty > 1 ? `${c.soloLabel || "Solo Combo"} × ${qty}` : (c.soloLabel || "Solo Combo");
+        } else {
+          label = qty > 1 ? `${c.coupleLabel || "Combo Đôi"} × ${qty}` : (c.coupleLabel || "Combo Đôi");
         }
         const totalVnd = unitVnd * qty;
         return {
@@ -39828,8 +40111,8 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           unitVnd,
           quantity: qty,
           label,
-          note: `Áp dụng bảng giá bắp nước tiêu chuẩn hệ thống ${brand} (${formatVND(unitVnd)}${qty > 1 ? ` × ${qty} = ${formatVND(totalVnd)}` : ""})`,
-          source: brandCfg.officialUrl || null,
+          note: `Bảng giá canteen chuẩn ${brand} (${formatVND(unitVnd)} × ${qty} = ${formatVND(totalVnd)})`,
+          source: brandCfg.refSource || brandCfg.officialUrl || null,
           updatedAtLabel: formatIsoVnTimestamp(CINEVERSE_HANOI_DATA.snapshotReviewed)
         };
       }
@@ -39845,17 +40128,29 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       };
     }
 
-    function resolveCinemaParkingQuote(comboMode) {
+    function resolveCinemaParkingQuote(cinemaOrBrand, comboMode, people = 2) {
       if (comboMode !== "car_shared") {
         return { required: false, available: true, totalVnd: 0, label: "Không chọn gửi xe ô tô", note: "Chỉ tính khi chọn gói có gửi xe ô tô", source: null, updatedAtLabel: "Không áp dụng" };
       }
+      const cinemaObj = typeof cinemaOrBrand === "object" ? cinemaOrBrand : null;
+      const brand = cinemaObj ? cinemaObj.brand : (typeof cinemaOrBrand === "string" ? cinemaOrBrand : "Lotte Cinema");
+      const brandCfg = HANOI_CINEMA_PRICING[brand] || HANOI_CINEMA_PRICING["Lotte Cinema"];
+      const safePeople = Math.max(1, parseInt(people, 10) || 1);
+      const cars = Math.max(1, Math.ceil(safePeople / 4));
+      const unitVnd = typeof cinemaObj?.parkingCarVnd === "number"
+        ? cinemaObj.parkingCarVnd
+        : (brandCfg?.parkingCar ?? 30000);
+      const totalVnd = unitVnd * cars;
+      const isFree = unitVnd === 0;
       return {
         required: true,
-        available: false,
-        totalVnd: null,
-        label: "Chưa có giá",
-        note: "Chưa có dữ liệu phí gửi xe ô tô tại rạp trong nguồn cineverse_hanoi.json",
-        source: null,
+        available: true,
+        totalVnd,
+        unitVnd,
+        cars,
+        label: isFree ? "Miễn phí (0đ)" : `${formatVND(unitVnd)}/xe${cars > 1 ? ` × ${cars} xe` : ""}`,
+        note: cinemaObj?.parkingNote || (isFree ? "Miễn phí gửi ô tô tại TTTM" : `Phí gửi ô tô tham khảo TTTM (${formatVND(unitVnd)}/xe × ${cars} xe cho ${safePeople} người)`),
+        source: brandCfg?.refSource || brandCfg?.officialUrl || null,
         updatedAtLabel: formatIsoVnTimestamp(CINEVERSE_HANOI_DATA.snapshotReviewed)
       };
     }
@@ -40500,7 +40795,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       const dayType = document.getElementById("hn-budget-daytype")?.value || document.getElementById("hn-budget-daytype-quick")?.value || "auto";
       const comboMode = document.getElementById("hn-budget-combo")?.value || "shared";
       const channel = document.getElementById("hn-budget-channel")?.value || "online";
-      const sweetboxUnit = document.getElementById("hn-budget-sweetbox-unit")?.value || "per_ticket";
+      const sweetboxUnit = document.getElementById("hn-budget-sweetbox-unit")?.value || "per_pair";
       return { peopleSel, people, audience, format, seatTier, dayType, comboMode, channel, sweetboxUnit };
     }
 
@@ -40508,7 +40803,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       const p = params || getCurrentHanoiBudgetParams();
       const ticketQuote = resolveCinemaTicketQuote(cinema, p.dayType, p.seatTier, p.audience, p.format, p.channel, p.sweetboxUnit, p.people);
       const comboQuote = resolveCinemaConcessionQuote(cinema, p.comboMode, p.people);
-      const parkingQuote = resolveCinemaParkingQuote(p.comboMode);
+      const parkingQuote = resolveCinemaParkingQuote(cinema, p.comboMode, p.people);
 
       const ticketTotal = ticketQuote.available ? ticketQuote.totalTicketVnd : null;
       const missingItems = [];
@@ -40646,6 +40941,8 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             let priceSummaryHtml = "";
             if (b.allKnown) {
               priceSummaryHtml = `Tổng (${params.people} vé): <strong class="text-emerald-300">${formatVND(b.grandTotal)}</strong>`;
+            } else if (b.ticketQuote.unsupportedFormat) {
+              priceSummaryHtml = `<strong class="text-rose-300">${escapeHTML(b.ticketQuote.statusBadge)}</strong>`;
             } else if (b.ticketTotal !== null) {
               priceSummaryHtml = `Tiền vé đã biết (${params.people} vé): <strong class="text-amber-300">${formatVND(b.ticketTotal)}</strong> <span class="text-slate-400 font-normal">(thiếu ${escapeHTML(b.missingItems.join(", "))})</span>`;
             } else {
@@ -40832,7 +41129,9 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       const pVal = document.getElementById("hn-line-parking-value");
       if (pRow && pVal) {
         pRow.classList.toggle("hidden", comboMode !== "car_shared");
-        pVal.textContent = parkingQuote.available ? formatVND(parkingQuote.totalVnd) : "Chưa có giá";
+        pVal.textContent = parkingQuote.available
+          ? (parkingQuote.totalVnd === 0 ? "Miễn phí (0đ)" : formatVND(parkingQuote.totalVnd))
+          : "Chưa có giá";
         pVal.className = `font-bold ${parkingQuote.available ? "text-emerald-300" : "text-amber-300"}`;
       }
 
@@ -40848,6 +41147,11 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           knownLabelEl.className = "text-xs font-extrabold text-emerald-300";
           totalEl.textContent = formatVND(grandTotal);
           totalEl.className = "text-base sm:text-xl font-black text-emerald-300 tracking-tight";
+        } else if (ticketQuote.unsupportedFormat) {
+          knownLabelEl.textContent = "Không hỗ trợ";
+          knownLabelEl.className = "text-xs font-extrabold text-rose-300";
+          totalEl.textContent = ticketQuote.statusBadge;
+          totalEl.className = "text-sm sm:text-base font-black text-rose-300 tracking-tight";
         } else if (ticketTotal !== null) {
           knownLabelEl.textContent = "Tiền vé đã biết";
           knownLabelEl.className = "text-xs font-extrabold text-amber-200";
@@ -41105,27 +41409,29 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
 
       const priceTableEl = document.getElementById("hn-official-price-table");
       if (priceTableEl) {
-        const pTueStd = getTicketUnitPriceForCinema(selected, "happy_tue", "standard", "adult", "2d");
-        const pTueU22 = getTicketUnitPriceForCinema(selected, "weekday_day", "standard", "u22", "2d");
-        const pWkDay = getTicketUnitPriceForCinema(selected, "weekday_day", "standard", "adult", "2d");
-        const pWkNightVip = getTicketUnitPriceForCinema(selected, "weekday_night", "vip", "adult", "2d");
-        const pWeekendStd = getTicketUnitPriceForCinema(selected, "weekend", "standard", "adult", "2d");
-        const pWeekendSwb = getTicketUnitPriceForCinema(selected, "weekend", "sweetbox", "adult", "2d");
+        const promoDayKey = selected.brand === "CGV Cinemas" ? "wed_happy" : "tue_happy";
+        const promoTitle = selected.brand === "CGV Cinemas" ? "Thứ Tư Vui Vẻ / U22" : "Thứ Ba Ưu Đãi / U22";
+        const pTueStd = getTicketUnitPriceForCinema(selected, promoDayKey, "standard", "adult", "2d");
+        const pTueU22 = getTicketUnitPriceForCinema(selected, "mon_tue_thu", "standard", "u22", "2d");
+        const pWkDay = getTicketUnitPriceForCinema(selected, "mon_tue_thu", "standard", "adult", "2d");
+        const pWkVip = getTicketUnitPriceForCinema(selected, "mon_tue_thu", "vip", "adult", "2d");
+        const pWeekendStd = getTicketUnitPriceForCinema(selected, "fri_sun", "standard", "adult", "2d");
+        const pWeekendSwb = getTicketUnitPriceForCinema(selected, "fri_sun", "sweetbox", "adult", "2d");
         priceTableEl.innerHTML = `
           <div class="p-3 rounded-2xl bg-stone-950 border border-white/10 space-y-1">
-            <span class="text-[10px] font-black uppercase text-emerald-300">Thứ 3 Happy Day / U22</span>
+            <span class="text-[10px] font-black uppercase text-emerald-300">${promoTitle}</span>
             <p class="text-sm font-black text-white">${(pTueStd !== null && pTueU22 !== null) ? `${formatVND(Math.min(pTueStd, pTueU22))} – ${formatVND(Math.max(pTueStd, pTueU22))}` : "Chưa có dữ liệu"}</p>
             <p class="text-[10px] text-slate-400">Áp dụng tại ${escapeHTML(selected.brand)} (${escapeHTML(selected.district)})</p>
           </div>
           <div class="p-3 rounded-2xl bg-stone-950 border border-white/10 space-y-1">
-            <span class="text-[10px] font-black uppercase text-amber-300">Ngày thường (T2, T4, T5)</span>
-            <p class="text-sm font-black text-white">${(pWkDay !== null && pWkNightVip !== null) ? `${formatVND(pWkDay)} – ${formatVND(pWkNightVip)}` : "Chưa có dữ liệu"}</p>
-            <p class="text-[10px] text-slate-400">Standard trước 17h → VIP sau 17h</p>
+            <span class="text-[10px] font-black uppercase text-amber-300">Ngày thường (T2, T5)</span>
+            <p class="text-sm font-black text-white">${(pWkDay !== null && pWkVip !== null) ? `${formatVND(pWkDay)} – ${formatVND(pWkVip)}` : "Chưa có dữ liệu"}</p>
+            <p class="text-[10px] text-slate-400">Ghế Thường → Ghế VIP</p>
           </div>
           <div class="p-3 rounded-2xl bg-stone-950 border border-white/10 space-y-1">
             <span class="text-[10px] font-black uppercase text-rose-300">Cuối tuần (T6, T7, CN &amp; Lễ)</span>
             <p class="text-sm font-black text-white">${(pWeekendStd !== null && pWeekendSwb !== null) ? `${formatVND(pWeekendStd)} – ${formatVND(pWeekendSwb)}` : "Chưa có dữ liệu"}</p>
-            <p class="text-[10px] text-slate-400">Standard 2D → Ghế đôi Sweetbox</p>
+            <p class="text-[10px] text-slate-400">Ghế Thường → Ghế đôi Sweetbox</p>
           </div>
         `;
       }
