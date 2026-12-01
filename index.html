@@ -9950,6 +9950,89 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
         height: 34px !important;
       }
     }
+
+    /* ===================================================================== */
+    /* 9. MODAL CHI TIẾT PHIM — CONCEPT RẠP VELVET BURGUNDY & GOLD           */
+    /* ===================================================================== */
+    #hero-detail-modal > .cv-detail-shell {
+      background:
+        radial-gradient(ellipse 90% 72% at 86% 6%, rgba(136, 19, 39, 0.34) 0%, rgba(15, 9, 13, 0.98) 58%),
+        #0b0607 !important;
+      border: 1px solid rgba(245, 197, 24, 0.32) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 244, 204, 0.20),
+        0 28px 80px rgba(0, 0, 0, 0.94) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .cv-detail-stage {
+      position: relative;
+      min-height: 228px;
+      background:
+        radial-gradient(ellipse 80% 70% at 50% 25%, rgba(136, 19, 39, 0.28) 0%, #0b0607 78%);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+    }
+    .cv-detail-backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.44;
+      filter: saturate(1.12) contrast(1.06);
+      transform: scale(1.03);
+    }
+    .cv-detail-scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(11, 6, 7, 0.24) 0%, rgba(11, 6, 7, 0.72) 55%, #0b0607 100%),
+        linear-gradient(90deg, rgba(11, 6, 7, 0.90) 0%, rgba(11, 6, 7, 0.42) 56%, rgba(11, 6, 7, 0.65) 100%);
+    }
+    .cv-detail-hero-row {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 20px 24px 16px;
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .cv-detail-poster-card {
+      width: 86px;
+      aspect-ratio: 2 / 3;
+      flex-shrink: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #120a0d;
+      border: 1px solid rgba(245, 197, 24, 0.50);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.88);
+    }
+    @media (min-width: 640px) {
+      .cv-detail-stage { min-height: 256px; }
+      .cv-detail-poster-card { width: 108px; }
+    }
+    .cv-detail-meta-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .cv-detail-cta-gold {
+      background: #F5C518 !important;
+      color: #0B0B0F !important;
+      border: 1px solid #FFE270 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 24px rgba(245, 197, 24, 0.34) !important;
+      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cv-detail-cta-gold:hover {
+      background: #FFD43B !important;
+      transform: translateY(-1px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 12px 28px rgba(245, 197, 24, 0.48) !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-rose-500 selection:text-white">
@@ -13008,42 +13091,52 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
     </div>
   </div>
 
-  <!-- MODAL CHI TIẾT PHIM CHUẨN PHONG CÁCH NETFLIX -->
+  <!-- MODAL CHI TIẾT PHIM CONCEPT RẠP CINEVERSE LOTTE -->
   <div id="hero-detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title"
     onclick="if(event.target===this){window.appActions.closeHeroDetailModal();}"
     class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-stone-950 border border-white/15 rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl">
-      <div class="relative h-64 sm:h-72 bg-black">
-        <img id="detail-modal-poster" src="" alt="Poster phim" class="w-full h-full object-cover opacity-80" />
-        <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/35 to-transparent"></div>
+    <div class="cv-detail-shell rounded-3xl max-w-2xl w-full overflow-hidden">
+      <div class="cv-detail-stage">
+        <img id="detail-modal-poster" src="assets/web-logo.png" alt="" aria-hidden="true"
+          onerror="this.onerror=null;this.src=this.dataset.fallbackPoster||'assets/web-logo.png';"
+          class="cv-detail-backdrop" />
+        <div class="cv-detail-scrim"></div>
         <button type="button" onclick="window.appActions.closeHeroDetailModal()"
           aria-label="Đóng chi tiết phim"
-          class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/75 hover:bg-rose-600 text-white flex items-center justify-center transition cursor-pointer">
+          class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/75 hover:bg-amber-400 hover:text-black border border-white/20 text-white flex items-center justify-center transition cursor-pointer">
           <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
-        <div class="absolute bottom-4 inset-x-6 space-y-2">
-          <div class="flex items-center gap-2">
-            <span id="detail-modal-room" class="px-2.5 py-0.5 rounded bg-rose-600 text-white text-xs font-black">Phòng 01</span>
-            <span id="detail-modal-match" class="text-xs font-extrabold text-emerald-400">99% Phù hợp</span>
-            <span id="detail-modal-rating" class="px-2 py-0.5 rounded bg-stone-800 text-amber-300 text-[11px] font-bold">T16+</span>
+        <div class="cv-detail-hero-row">
+          <div class="cv-detail-poster-card">
+            <img id="detail-modal-thumb" src="assets/web-logo.png" alt="Poster phim"
+              onerror="this.onerror=null;this.src='assets/web-logo.png';"
+              class="w-full h-full object-cover object-top" />
           </div>
-          <h3 id="detail-modal-title" class="text-xl sm:text-2xl font-black text-white">Tên bộ phim</h3>
+          <div class="min-w-0 flex-1 space-y-2 pb-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="detail-modal-room" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background:rgba(245,197,24,0.14);border:1px solid rgba(245,197,24,0.48);color:#F5C518;">Phòng 01</span>
+              <span id="detail-modal-match" class="text-xs font-semibold" style="color:#E4E4E7;">99% Phù hợp</span>
+              <span id="detail-modal-rating" class="px-2 py-0.5 rounded-full text-[11px] font-bold" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#FDE68A;">T16+</span>
+            </div>
+            <h3 id="detail-modal-title" class="cv-serif text-xl sm:text-2xl font-bold text-white leading-tight">Tên bộ phim</h3>
+          </div>
         </div>
       </div>
 
-      <div class="p-6 space-y-4 text-xs sm:text-sm">
-        <p id="detail-modal-synopsis" class="text-slate-200 leading-relaxed"></p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/10 text-xs">
-          <div><span class="text-slate-400">Diễn viên / Nghệ sĩ:</span> <strong id="detail-modal-cast" class="text-white block mt-0.5"></strong></div>
-          <div><span class="text-slate-400">Thể loại & Thời lượng:</span> <strong id="detail-modal-genre" class="text-amber-300 block mt-0.5"></strong></div>
+      <div class="p-5 sm:p-6 pt-4 space-y-4 text-xs sm:text-sm" style="background:#0b0607;">
+        <p id="detail-modal-synopsis" class="leading-relaxed" style="color:#E4E4E7;"></p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="cv-detail-meta-box"><span class="text-slate-400">Diễn viên / Nghệ sĩ:</span> <strong id="detail-modal-cast" class="text-white block mt-1"></strong></div>
+          <div class="cv-detail-meta-box"><span class="text-slate-400">Thể loại & Thời lượng:</span> <strong id="detail-modal-genre" class="block mt-1" style="color:#F5C518;"></strong></div>
         </div>
-        <div class="flex justify-end gap-2 pt-3">
+        <div class="flex flex-wrap justify-end gap-2.5 pt-2 border-t border-white/10">
           <button type="button" onclick="window.appActions.closeHeroDetailModal()"
-            class="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-slate-300 text-xs font-bold cursor-pointer">
+            class="px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold cursor-pointer transition"
+            style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);color:#E4E4E7;">
             Đóng
           </button>
           <button type="button" id="detail-modal-cta-btn" onclick="window.appActions.triggerDetailModalCta()"
-            class="px-6 py-2.5 min-h-[44px] rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white text-xs font-black flex items-center gap-2 shadow-lg cursor-pointer">
+            class="cv-detail-cta-gold px-6 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-ticket"></i> Đặt Vé &amp; Chọn Ghế Ngay
           </button>
         </div>
@@ -16476,6 +16569,41 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       }
     }
 
+    function setDetailModalArtwork(backdropUrl, posterUrl) {
+      const safePoster = getOptimizedPosterUrl(posterUrl || backdropUrl || "assets/web-logo.png", "w780");
+      const safeBackdrop = getOptimizedPosterUrl(backdropUrl || posterUrl || "assets/web-logo.png", "w1280");
+      const detailPosterEl = document.getElementById("detail-modal-poster");
+      if (detailPosterEl) {
+        detailPosterEl.dataset.fallbackPoster = safePoster;
+        detailPosterEl.style.objectPosition = "center center";
+        detailPosterEl.onerror = () => {
+          if (detailPosterEl.src !== safePoster) {
+            detailPosterEl.src = safePoster;
+          } else {
+            detailPosterEl.onerror = null;
+            detailPosterEl.src = "assets/web-logo.png";
+          }
+        };
+        detailPosterEl.onload = () => {
+          const isLandscape = detailPosterEl.naturalWidth > detailPosterEl.naturalHeight * 1.15;
+          detailPosterEl.style.objectPosition = isLandscape ? "center center" : "center 20%";
+        };
+        detailPosterEl.src = safeBackdrop;
+      }
+      const detailThumbEl = document.getElementById("detail-modal-thumb");
+      if (detailThumbEl) {
+        detailThumbEl.onerror = () => {
+          if (detailThumbEl.src !== safeBackdrop) {
+            detailThumbEl.src = safeBackdrop;
+          } else {
+            detailThumbEl.onerror = null;
+            detailThumbEl.src = "assets/web-logo.png";
+          }
+        };
+        detailThumbEl.src = safePoster;
+      }
+    }
+
     function openHeroDetailModal() {
       pauseHeroSlider(true);
       activeDetailModalAction = null;
@@ -16485,18 +16613,13 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       }
       const base = DEFAULT_ROOMS[state.heroIndex] || DEFAULT_ROOMS[0];
       const room = getEffectiveRoom(base.id);
-      const detailPosterEl = document.getElementById("detail-modal-poster");
-      if (detailPosterEl) {
-        const rawArt = typeof resolveMovieBackdrop === "function"
-          ? resolveMovieBackdrop(room.movieTitle, room.poster, room.youtubeId)
-          : (room.poster || "assets/web-logo.png");
-        detailPosterEl.style.objectPosition = "center center";
-        detailPosterEl.onload = () => {
-          const isLandscape = detailPosterEl.naturalWidth > detailPosterEl.naturalHeight * 1.15;
-          detailPosterEl.style.objectPosition = isLandscape ? "center center" : "center 20%";
-        };
-        detailPosterEl.src = getOptimizedPosterUrl(rawArt, "w1280");
-      }
+      const rawArt = typeof resolveMovieBackdrop === "function"
+        ? resolveMovieBackdrop(room.movieTitle, room.poster, room.youtubeId)
+        : (room.poster || "assets/web-logo.png");
+      const rawPoster = typeof resolveMoviePoster === "function"
+        ? resolveMoviePoster(room.movieTitle, room.poster, room.youtubeId)
+        : (room.poster || rawArt);
+      setDetailModalArtwork(rawArt, rawPoster);
       document.getElementById("detail-modal-room").textContent = `${room.number} • ${room.status === "showing" ? "Đang chiếu" : "Sắp chiếu"}`;
       document.getElementById("detail-modal-match").textContent = `${room.quality || "Full HD"} • ${room.year || "2025"}`;
       document.getElementById("detail-modal-rating").textContent = room.ageRating || "T13+";
@@ -23723,6 +23846,9 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       }
       if (t.includes("bay xac song") || t.includes("walking dead")) {
         return "https://static.tvmaze.com/uploads/images/original_untouched/4/12057.jpg";
+      }
+      if (t.includes("3 idiots") || t.includes("3_idiots") || t.includes("3 chang ngoc")) {
+        return "https://image.tmdb.org/t/p/original/gmSRHU1Wtiatj8KoyVt8rT9ockx.jpg";
       }
       if (typeof getCachedBackdropMap === "function") {
         const bgCache = getCachedBackdropMap();
@@ -41861,18 +41987,10 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       const item = window.__resolvedTop10ItemsById?.[movieId];
       if (!item) return;
 
-      const detailPosterEl = document.getElementById("detail-modal-poster");
-      if (detailPosterEl) {
-        const rawArt = typeof resolveMovieBackdrop === "function"
-          ? resolveMovieBackdrop(item.title, item.poster || "", "")
-          : (item.poster || "assets/web-logo.png");
-        detailPosterEl.style.objectPosition = "center center";
-        detailPosterEl.onload = () => {
-          const isLandscape = detailPosterEl.naturalWidth > detailPosterEl.naturalHeight * 1.15;
-          detailPosterEl.style.objectPosition = isLandscape ? "center center" : "center 20%";
-        };
-        detailPosterEl.src = getOptimizedPosterUrl(rawArt, "w1280");
-      }
+      const rawArt = typeof resolveMovieBackdrop === "function"
+        ? resolveMovieBackdrop(item.title, item.poster || "", "")
+        : (item.poster || "assets/web-logo.png");
+      setDetailModalArtwork(rawArt, item.poster || rawArt);
       document.getElementById("detail-modal-room").textContent = item.roomInfo
         ? `${item.roomInfo.roomNumber} • ${item.roomInfo.statusText} (${item.roomInfo.seatText})`
         : "Top 10 CineVerse • Kho Phim";
@@ -42143,18 +42261,10 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       const meta = typeof resolveMovieMetadata === "function"
         ? resolveMovieMetadata(item.rawTitle || item.title, item.vaultItem || {})
         : {};
-      const detailPosterEl = document.getElementById("detail-modal-poster");
-      if (detailPosterEl) {
-        const rawArt = typeof resolveMovieBackdrop === "function"
-          ? resolveMovieBackdrop(item.rawTitle || item.title, item.poster || "", item.vaultItem?.youtubeId || "")
-          : (item.poster || "assets/web-logo.png");
-        detailPosterEl.style.objectPosition = "center center";
-        detailPosterEl.onload = () => {
-          const isLandscape = detailPosterEl.naturalWidth > detailPosterEl.naturalHeight * 1.15;
-          detailPosterEl.style.objectPosition = isLandscape ? "center center" : "center 20%";
-        };
-        detailPosterEl.src = getOptimizedPosterUrl(rawArt, "w1280");
-      }
+      const rawArt = typeof resolveMovieBackdrop === "function"
+        ? resolveMovieBackdrop(item.rawTitle || item.title, item.poster || "", item.vaultItem?.youtubeId || "")
+        : (item.poster || "assets/web-logo.png");
+      setDetailModalArtwork(rawArt, item.poster || rawArt);
       document.getElementById("detail-modal-room").textContent = "Khám phá • Kho Phim CineVerse";
       document.getElementById("detail-modal-match").textContent = `Năm ${meta.year || item.year || "2025"} • HD`;
       document.getElementById("detail-modal-rating").textContent = meta.ageRating || item.ageRating || "T13+";
