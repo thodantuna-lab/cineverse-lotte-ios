@@ -40065,6 +40065,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
 
       const cinemaObj = typeof cinemaOrBrand === "object" ? cinemaOrBrand : null;
       const cinemaId = cinemaObj?.id || "";
+      const branchMeta = cinemaId ? CINEVERSE_HANOI_DATA.branches?.[cinemaId] : null;
       const brand = cinemaObj?.brand || (typeof cinemaOrBrand === "string" ? cinemaOrBrand : "");
       const safePeople = Math.max(1, parseInt(people, 10) || 1);
       const dayCtx = resolveDayContext(dayType);
