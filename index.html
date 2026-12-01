@@ -13945,9 +13945,9 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
               <div id="booking-payment-guide" class="text-[10px] text-slate-300 leading-relaxed"></div>
             </div>
 
-            <div class="px-3 py-2.5 rounded-xl bg-sky-500/15 border border-sky-400/35 text-[11px] text-sky-200 font-semibold flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping shrink-0"></span>
-              <span>Đang chờ hệ thống tự động xác nhận chuyển khoản... (Vé tự mở ngay khi hoàn tất)</span>
+            <div class="px-3 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-[11px] text-amber-200 font-semibold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping shrink-0"></span>
+              <span><strong>Chờ xác nhận:</strong> Đang chờ Admin xác nhận thanh toán... (Vé sẽ tự mở ngay khi được duyệt)</span>
             </div>
           </div>
         </div>
@@ -34893,11 +34893,17 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           ? `${formatShowtimeForCurrentMode(state.bookingDraft.showtime)} • Chế độ Free`
           : `${formatShowtimeForCurrentMode(state.bookingDraft.showtime)} • Box Office`;
       }
+      const isAwaitingPaymentConfirm = Boolean(isPaidMode && activePaymentOrderCode);
       if (modeBadgeEl) {
-        modeBadgeEl.textContent = !isPaidMode ? "🆓 CHẾ ĐỘ FREE" : "IMAX Laser 70mm";
-        modeBadgeEl.className = !isPaidMode
-          ? "px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase whitespace-nowrap shrink-0"
-          : "px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase whitespace-nowrap shrink-0";
+        if (isAwaitingPaymentConfirm) {
+          modeBadgeEl.textContent = "⏳ CHỜ XÁC NHẬN";
+          modeBadgeEl.className = "px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-200 text-[10px] font-black uppercase whitespace-nowrap shrink-0";
+        } else {
+          modeBadgeEl.textContent = !isPaidMode ? "🆓 CHẾ ĐỘ FREE" : "IMAX Laser 70mm";
+          modeBadgeEl.className = !isPaidMode
+            ? "px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase whitespace-nowrap shrink-0"
+            : "px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase whitespace-nowrap shrink-0";
+        }
       }
 
       // 1. Render dropdown chọn phòng phim & cập nhật nhãn Combo Bắp Nước (ẩn giá khi ở Chế độ Free)
@@ -35186,15 +35192,21 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       }
       const confirmBtn = document.getElementById("booking-confirm-btn");
       const btnTextEl = document.getElementById("booking-confirm-btn-text");
+      const confirmBtnIcon = confirmBtn?.querySelector("i");
       if (confirmBtn) {
-        const shouldDisable = isRoomFull || !hasSeat || bookingPending;
+        const shouldDisable = isRoomFull || !hasSeat || bookingPending || isAwaitingPaymentConfirm;
         confirmBtn.disabled = shouldDisable;
         confirmBtn.setAttribute("aria-disabled", (shouldDisable || !hasSeat) ? "true" : "false");
         confirmBtn.style.opacity = (!hasSeat && !isRoomFull) ? "0.75" : "";
       }
+      if (confirmBtnIcon) {
+        confirmBtnIcon.className = isAwaitingPaymentConfirm ? "fa-solid fa-hourglass-half" : "fa-solid fa-check-double";
+      }
       if (btnTextEl) {
         if (bookingPending) btnTextEl.textContent = "Đang xác nhận…";
-        else if (isRoomFull) {
+        else if (isAwaitingPaymentConfirm) {
+          btnTextEl.textContent = "Chờ xác nhận";
+        } else if (isRoomFull) {
           btnTextEl.textContent = "Phòng đã hết ghế";
         } else if (!hasSeat) {
           btnTextEl.textContent = "Vui lòng chọn ghế trước khi xác nhận";
@@ -35421,10 +35433,14 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
     function backToBookingSummary() {
       if (activePaymentUnsub) { try { activePaymentUnsub(); } catch (_) {} activePaymentUnsub = null; }
       if (activePaymentPollTimer) { clearInterval(activePaymentPollTimer); activePaymentPollTimer = null; }
+      const hadPendingOrder = Boolean(activePaymentOrderCode);
       activePaymentOrderCode = "";
       activePaymentAmount = 0;
       document.getElementById("booking-qr-view")?.classList.add("hidden");
       document.getElementById("booking-summary-view")?.classList.remove("hidden");
+      if (hadPendingOrder && document.body.classList.contains("booking-modal-open")) {
+        renderBookingModalUI();
+      }
     }
 
     function toggleBookingBuyout(checked) {
@@ -35497,6 +35513,9 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       if (fromQuickBar) {
         document.getElementById("booking-modal")?.classList.remove("hidden");
       }
+      if (document.body.classList.contains("booking-modal-open")) {
+        renderBookingModalUI();
+      }
 
       let completed = false;
       const finalizePaidOrder = async () => {
@@ -35546,6 +35565,10 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
     let bookingPending = false;
     async function confirmCinemaBooking(fromQuickBar = false, options = {}) {
       if (bookingPending) return;
+      if (activePaymentOrderCode && !options.paymentVerified) {
+        showToast("⏳ Đơn thanh toán đang ở chế độ Chờ xác nhận từ Admin...", "info");
+        return;
+      }
       bookingPending = true;
       const btn = document.getElementById("booking-confirm-btn");
       const panel = document.getElementById("booking-modal-panel");
