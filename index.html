@@ -18342,6 +18342,56 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
         }
       }
 
+      // Hình trụ / nón cụt theo trục 3D bất kỳ (dùng cho củ loa, ống kính máy chiếu, lan can, đồng hồ, miệng hộp bắp)
+      function addCylinderAxis(mb, x0, y0, z0, x1, y1, z1, r0, r1, segs, rgb, mat, ao0 = 0.45, ao1 = 0.95, cap0 = true, cap1 = true) {
+        const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
+        const len = Math.hypot(dx, dy, dz) || 0.001;
+        const ux = dx / len, uy = dy / len, uz = dz / len;
+        let ax = 0, ay = 1, az = 0;
+        if (Math.abs(uy) > 0.92) { ax = 1; ay = 0; az = 0; }
+        let px = uy * az - uz * ay, py = uz * ax - ux * az, pz = ux * ay - uy * ax;
+        const pl = Math.hypot(px, py, pz) || 1; px /= pl; py /= pl; pz /= pl;
+        const qx = uy * pz - uz * py, qy = uz * px - ux * pz, qz = ux * py - uy * px;
+        const base = mb.vCount;
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+          const nx = px * ca + qx * sa, ny = py * ca + qy * sa, nz = pz * ca + qz * sa;
+          mb.pos.push(x0 + nx * r0, y0 + ny * r0, z0 + nz * r0);
+          mb.norm.push(nx, ny, nz); mb.col.push(rgb[0], rgb[1], rgb[2]); mb.mat.push(mat); mb.ao.push(ao0);
+          mb.pos.push(x1 + nx * r1, y1 + ny * r1, z1 + nz * r1);
+          mb.norm.push(nx, ny, nz); mb.col.push(rgb[0], rgb[1], rgb[2]); mb.mat.push(mat); mb.ao.push(ao1);
+        }
+        for (let i = 0; i < segs; i++) {
+          const b = base + i * 2;
+          mb.idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
+        }
+        mb.vCount += (segs + 1) * 2;
+        if (cap0 && r0 > 0.001) {
+          const cIdx = mb.vCount;
+          mb.pos.push(x0, y0, z0); mb.norm.push(-ux, -uy, -uz); mb.col.push(rgb[0], rgb[1], rgb[2]); mb.mat.push(mat); mb.ao.push(ao0);
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+            const nx = px * ca + qx * sa, ny = py * ca + qy * sa, nz = pz * ca + qz * sa;
+            mb.pos.push(x0 + nx * r0, y0 + ny * r0, z0 + nz * r0);
+            mb.norm.push(-ux, -uy, -uz); mb.col.push(rgb[0], rgb[1], rgb[2]); mb.mat.push(mat); mb.ao.push(ao0);
+          }
+          for (let i = 0; i < segs; i++) mb.idx.push(cIdx, cIdx + 1 + i, cIdx + 2 + i);
+          mb.vCount += segs + 2;
+        }
+        if (cap1 && r1 > 0.001) {
+          const cIdx = mb.vCount;
+          mb.pos.push(x1, y1, z1); mb.norm.push(ux, uy, uz); mb.col.push(rgb[0], rgb[1], rgb[2]); mb.mat.push(mat); mb.ao.push(ao1);
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+            const nx = px * ca + qx * sa, ny = py * ca + qy * sa, nz = pz * ca + qz * sa;
+            mb.pos.push(x1 + nx * r1, y1 + ny * r1, z1 + nz * r1);
+            mb.norm.push(ux, uy, uz); mb.col.push(rgb[0], rgb[1], rgb[2]); mb.mat.push(mat); mb.ao.push(ao1);
+          }
+          for (let i = 0; i < segs; i++) mb.idx.push(cIdx, cIdx + 2 + i, cIdx + 1 + i);
+          mb.vCount += segs + 2;
+        }
+      }
+
       function addArchBox(mb, cx, cy, cz, hx, hy, hz, rgb, mat, aoBot = 0.52, aoTop = 0.98, bevel = 0.08) {
         const faces = [
           { v: [[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz]], n: [0,0,-1] },
@@ -18378,37 +18428,78 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
         if (sharedCache) return sharedCache;
         const mbBase = createMB(), mbL = createMB(), mbR = createMB(), mbRear = createMB(), mbCeil = createMB();
 
-        // 1. NỀN SÀN & SÂN KHẤU ĐEN MỜ TRƯỚC MÀN CHIẾU (Không viền vàng sân khấu kịch cũ)
+        // 1. NỀN SÀN, SÂN KHẤU ĐA TẦNG, DÀN 6 LOA SUB-WOOFER IMAX LFE & CỬA THOÁT HIỂM CHI TIẾT CAO
         addArchBox(mbBase, 0, -0.14, -0.8, 9.2, 0.14, 10.8, [0.018, 0.017, 0.022], 0, 0.25, 0.55, 0.02);
         // Sàn đen mờ mịn sát chân màn chiếu có độ phản xạ grazing rất nhẹ (mat = 5)
         addArchBox(mbBase, 0, 0.14, -9.25, 8.65, 0.14, 1.45, [0.016, 0.015, 0.020], 5, 0.22, 0.85, 0.03);
+        // Bậc mũi sân khấu vát 2 cấp & nẹp kim loại tối chân sân khấu
+        addArchBox(mbBase, 0, 0.08, -7.76, 8.65, 0.08, 0.12, [0.014, 0.014, 0.018], 0, 0.20, 0.50, 0.03);
+        addArchBox(mbBase, 0, 0.27, -7.83, 8.65, 0.015, 0.028, [0.06, 0.06, 0.075], 2.0, 0.45, 0.85, 0.04);
+        // Hốc đèn hắt âm dịu chân màn chiếu
+        addArchBox(mbBase, 0, 0.31, -9.96, 6.45, 0.025, 0.06, [0.012, 0.012, 0.015], 0, 0.18, 0.45, 0.02);
+
+        // Dàn 6 loa Sub-woofer LFE cỡ lớn đặt đối xứng dưới màn chiếu IMAX
+        [-5.2, -3.1, -1.05, 1.05, 3.1, 5.2].forEach((sx) => {
+          // Thùng loa gỗ đen sần vát cạnh + khung viền mặt ê-căng
+          addArchBox(mbBase, sx, 0.68, -10.02, 0.62, 0.34, 0.24, [0.016, 0.016, 0.021], 0, 0.18, 0.52, 0.06);
+          addArchBox(mbBase, sx, 0.68, -9.79, 0.58, 0.30, 0.025, [0.028, 0.028, 0.035], 1.0, 0.30, 0.72, 0.04);
+          // Cặp củ loa Bass 18 inch nổi khối 3D (gân loa + màng nón + nón chắn bụi + logo nhôm)
+          [-0.26, 0.26].forEach((ox) => {
+            addCylinderAxis(mbBase, sx + ox, 0.68, -9.775, sx + ox, 0.68, -9.748, 0.185, 0.175, 14, [0.045, 0.045, 0.055], 1.0, 0.45, 0.85, false, true);
+            addCylinderAxis(mbBase, sx + ox, 0.68, -9.748, sx + ox, 0.68, -9.765, 0.155, 0.065, 14, [0.022, 0.022, 0.028], 1.0, 0.35, 0.75, false, true);
+            addCylinderAxis(mbBase, sx + ox, 0.68, -9.765, sx + ox, 0.68, -9.740, 0.058, 0.020, 12, [0.09, 0.09, 0.11], 2.0, 0.60, 0.95, false, true);
+          });
+          addArchBox(mbBase, sx, 0.92, -9.76, 0.075, 0.018, 0.008, [0.55, 0.57, 0.62], 2.0, 0.65, 0.98, 0.02);
+        });
 
         // Vách tiêu âm đen tuyền bao quanh màn chiếu & hốc giấu rèm hai bên (Masking Proscenium)
         addArchBox(mbBase, 0, 4.15, -11.05, 8.95, 4.25, 0.16, [0.012, 0.012, 0.015], 0, 0.15, 0.40, 0.02);
         addArchBox(mbBase, 0, 0.72, -10.18, 6.72, 0.42, 0.28, [0.010, 0.010, 0.013], 1, 0.15, 0.35, 0.04);
         addArchBox(mbBase, 0, 7.18, -10.18, 6.72, 0.34, 0.28, [0.010, 0.010, 0.013], 1, 0.15, 0.35, 0.04);
-        // Diềm hộp rèm (Pelmet/Valance) phía trên & hai má tường đen che gọn rèm khi mở 100%
+        // Diềm hộp rèm (Pelmet/Valance) + thanh ray rèm kim loại anodized
         addArchBox(mbBase, 0, 7.10, -9.66, 7.56, 0.22, 0.26, [0.015, 0.014, 0.019], 1, 0.20, 0.55, 0.04);
+        addArchBox(mbBase, 0, 6.95, -9.68, 7.42, 0.028, 0.04, [0.16, 0.16, 0.19], 2.0, 0.55, 0.90, 0.03);
         addArchBox(mbBase, -7.54, 4.05, -9.58, 0.98, 3.98, 0.44, [0.014, 0.014, 0.018], 0, 0.18, 0.48, 0.03);
         addArchBox(mbBase,  7.54, 4.05, -9.58, 0.98, 3.98, 0.44, [0.014, 0.014, 0.018], 0, 0.18, 0.48, 0.03);
+        // Lá tiêu âm cánh gà dọc hai bên mép màn chiếu
+        [-6.68, -6.86, 6.68, 6.86].forEach((bx) => {
+          addArchBox(mbBase, bx, 4.05, -9.52, 0.035, 3.30, 0.14, [0.022, 0.022, 0.027], 6.0, 0.22, 0.68, 0.04);
+        });
 
-        // HỐC LỐI THOÁT HIỂM BÊN PHẢI MÀN CHIẾU + BIỂN ĐÈN "EXIT" XANH LÁ PHÁT SÁNG (Đúng 100% ảnh thực tế!)
-        addArchBox(mbBase, 7.38, 1.52, -9.52, 0.44, 1.32, 0.18, [0.008, 0.009, 0.011], 0, 0.10, 0.28, 0.02);
-        addArchBox(mbBase, 6.96, 1.52, -9.45, 0.06, 1.32, 0.24, [0.022, 0.024, 0.028], 0, 0.20, 0.55, 0.04);
-        // Hộp đèn EXIT xanh ngọc lục bảo (mat = 3.0 tự phát sáng trong bóng tối)
-        addArchBox(mbBase, 7.36, 3.04, -9.48, 0.21, 0.105, 0.035, [0.04, 0.16, 0.08], 0, 0.3, 0.6, 0.04);
-        addArchBox(mbBase, 7.36, 3.04, -9.44, 0.175, 0.078, 0.015, [0.06, 0.98, 0.44], 3.0, 1.0, 1.0, 0.02);
-        addArchBox(mbBase, 7.36, 3.04, -9.422, 0.09, 0.042, 0.008, [0.82, 1.0, 0.90], 3.0, 1.0, 1.0, 0.0);
+        // CỬA THOÁT HIỂM ĐÔI CHỐNG CHÁY BÊN PHẢI MÀN CHIẾU + THANH ĐẨY INOX + HỘP ĐÈN EXIT ĐA LỚP
+        // Khung thép bao quanh + bệ thềm
+        addArchBox(mbBase, 7.38, 1.50, -9.56, 0.54, 1.38, 0.22, [0.016, 0.017, 0.021], 0, 0.15, 0.40, 0.03);
+        // 2 cánh cửa thép chống cháy có khe hở giữa + 2 ô kính quan sát + 4 bản lề thép + thanh đẩy thoát hiểm (Panic Push Bar)
+        [-0.24, 0.24].forEach((dxDoor, dSide) => {
+          const cxD = 7.38 + dxDoor;
+          addArchBox(mbBase, cxD, 1.48, -9.45, 0.225, 1.26, 0.06, [0.024, 0.025, 0.030], 1.0, 0.22, 0.58, 0.03);
+          addArchBox(mbBase, cxD, 2.04, -9.41, 0.075, 0.22, 0.02, [0.06, 0.07, 0.09], 2.0, 0.45, 0.88, 0.04);
+          // Thanh đẩy thoát hiểm inox ngang (mat = 2.0)
+          addArchBox(mbBase, cxD, 1.38, -9.375, 0.175, 0.032, 0.028, [0.58, 0.60, 0.64], 2.0, 0.65, 0.98, 0.06);
+          addArchBox(mbBase, cxD - 0.15, 1.38, -9.395, 0.022, 0.048, 0.025, [0.15, 0.16, 0.19], 2.0, 0.50, 0.85, 0.04);
+          addArchBox(mbBase, cxD + 0.15, 1.38, -9.395, 0.022, 0.048, 0.025, [0.15, 0.16, 0.19], 2.0, 0.50, 0.85, 0.04);
+          // Bản lề cửa
+          const hxEdge = cxD + (dSide === 0 ? -0.21 : 0.21);
+          [0.75, 1.50, 2.25].forEach((hyH) => {
+            addCylinder(mbBase, hxEdge, hyH, -9.40, 0.014, 0.014, 0.09, 6, [0.35, 0.36, 0.40], 2.0, 0.5, 0.9, true, true);
+          });
+        });
+        addArchBox(mbBase, 6.90, 1.52, -9.43, 0.07, 1.36, 0.26, [0.024, 0.025, 0.030], 0, 0.22, 0.55, 0.04);
+        // Hộp đèn EXIT xanh ngọc lục bảo (khung nhôm vát + mặt phát sáng đa lớp)
+        addArchBox(mbBase, 7.38, 3.04, -9.47, 0.24, 0.12, 0.045, [0.08, 0.14, 0.11], 2.0, 0.4, 0.8, 0.06);
+        addArchBox(mbBase, 7.38, 3.04, -9.425, 0.19, 0.084, 0.016, [0.06, 0.98, 0.44], 3.0, 1.0, 1.0, 0.02);
+        addArchBox(mbBase, 7.38, 3.04, -9.406, 0.105, 0.044, 0.008, [0.85, 1.0, 0.92], 3.0, 1.0, 1.0, 0.0);
 
-        // 2. BẬC THANG STADIUM 6 HÀNG + THẢM ĐỎ HOA VĂN LOTTE + LED BẬC XANH LÁ + CHẤM LED ĐỎ + ĐÈN RỌI TRÒN
+        // 2. BẬC THANG STADIUM 6 HÀNG + THẢM ĐỎ HOA VĂN LOTTE + 11 MẮT LED ĐỎ + BIỂN SỐ HÀNG XANH LÁ + TAY VỊN THÉP
         ROWS_3D.forEach((row, rIdx) => {
           const z0 = -5.12 + rIdx * 1.94;
           const yTop = 0.25 + rIdx * 0.49;
           const yPrev = rIdx === 0 ? 0.0 : (0.25 + (rIdx - 1) * 0.49);
           const hHalf = (yTop - yPrev) * 0.5;
 
-          // Bệ sàn bê tông đen mờ dưới các dãy ghế
+          // Bệ sàn bê tông đen mờ & chỉ nẹp mặt dựng bậc dưới các dãy ghế
           addArchBox(mbBase, 0, yPrev + hHalf, z0 + 0.97, 8.65, hHalf, 0.97, [0.022, 0.020, 0.026], 0, 0.20, 0.68, 0.02);
+          addArchBox(mbBase, 0, yTop - 0.02, z0 + 0.005, 8.65, 0.022, 0.018, [0.04, 0.04, 0.05], 2.0, 0.35, 0.78, 0.02);
 
           // Thảm nhung tối dưới chân ghế 3 khoang (Trái, Trung tâm, Phải)
           addArchBox(mbBase, -4.95, yTop + 0.008, z0 + 0.97, 1.28, 0.008, 0.95, [0.045, 0.028, 0.035], 7.0, 0.40, 0.85, 0.01);
@@ -18418,94 +18509,166 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           // Hai lối đi bậc thang trải thảm đỏ rượu vang hoa văn Lotte (x = -3.02 và x = +3.02)
           AISLE_X.forEach((ax) => {
             const stepMidY = (yPrev + yTop) * 0.5;
-            // Bậc trung gian
+            // Bậc trung gian + nẹp nhôm đôi chống trượt
             addArchBox(mbBase, ax, (yPrev + stepMidY) * 0.5, z0 - 0.22, 0.66, Math.max(0.04, (stepMidY - yPrev) * 0.5), 0.24, [0.22, 0.038, 0.055], 7.0, 0.35, 0.88, 0.03);
+            addArchBox(mbBase, ax, stepMidY + 0.008, z0 - 0.44, 0.66, 0.009, 0.024, [0.06, 0.06, 0.075], 2.0, 0.4, 0.8, 0.02);
             // Mặt thảm đỏ bậc chính
             addArchBox(mbBase, ax, yTop + 0.011, z0 + 0.97, 0.66, 0.011, 0.96, [0.28, 0.042, 0.062], 7.0, 0.50, 0.95, 0.02);
+            // Thanh nẹp mũi bậc nhôm đen mờ + rãnh chống trượt
+            addArchBox(mbBase, ax, yTop + 0.018, z0 + 0.02, 0.66, 0.009, 0.028, [0.07, 0.07, 0.085], 2.0, 0.4, 0.85, 0.02);
 
-            // Thanh nẹp mũi bậc nhôm đen mờ
-            addArchBox(mbBase, ax, yTop + 0.018, z0 + 0.02, 0.66, 0.009, 0.022, [0.05, 0.05, 0.06], 0, 0.4, 0.8, 0.02);
-
-            // Dải chấm micro-LED ĐỎ dọc mũi bậc thang (• • • • • • • — đúng chi tiết ảnh thực tế!)
-            for (let d = -3; d <= 3; d++) {
-              addArchBox(mbBase, ax + d * 0.082, yTop + 0.026, z0 + 0.022, 0.011, 0.005, 0.009, [0.98, 0.10, 0.08], 3.0, 1.0, 1.0, 0.0);
+            // Dải 11 mắt micro-LED ĐỎ dọc mũi bậc thang
+            for (let d = -5; d <= 5; d++) {
+              addArchBox(mbBase, ax + d * 0.056, yTop + 0.027, z0 + 0.022, 0.010, 0.005, 0.008, [0.98, 0.10, 0.08], 3.0, 1.0, 1.0, 0.0);
             }
             if (rIdx > 0) {
-              for (let d = -3; d <= 3; d++) {
-                addArchBox(mbBase, ax + d * 0.082, stepMidY + 0.016, z0 - 0.44, 0.009, 0.004, 0.008, [0.92, 0.09, 0.07], 3.0, 1.0, 1.0, 0.0);
+              for (let d = -5; d <= 5; d++) {
+                addArchBox(mbBase, ax + d * 0.056, stepMidY + 0.016, z0 - 0.44, 0.009, 0.004, 0.008, [0.92, 0.09, 0.07], 3.0, 1.0, 1.0, 0.0);
               }
             }
 
-            // Đèn bảng số hàng ghế XANH LÁ NEON phát sáng ở hai mép bậc thang (giống hệt dải xanh lá trong cả 4 ảnh!)
+            // Hộp biển số hàng ghế XANH LÁ NEON có khung viền kim loại 2 bên bậc
             const innerEdgeX = ax + (ax < 0 ? 0.56 : -0.56);
             const outerEdgeX = ax + (ax < 0 ? -0.56 : 0.56);
-            addArchBox(mbBase, outerEdgeX, yTop + 0.028, z0 + 0.05, 0.065, 0.008, 0.026, [0.04, 1.0, 0.36], 3.0, 1.0, 1.0, 0.0);
-            addArchBox(mbBase, innerEdgeX, yTop + 0.028, z0 + 0.05, 0.052, 0.007, 0.022, [0.04, 0.96, 0.34], 3.0, 1.0, 1.0, 0.0);
+            addArchBox(mbBase, outerEdgeX, yTop + 0.026, z0 + 0.05, 0.076, 0.010, 0.032, [0.07, 0.08, 0.09], 2.0, 0.5, 0.9, 0.03);
+            addArchBox(mbBase, outerEdgeX, yTop + 0.031, z0 + 0.05, 0.062, 0.007, 0.024, [0.04, 1.0, 0.36], 3.0, 1.0, 1.0, 0.0);
+            addArchBox(mbBase, innerEdgeX, yTop + 0.026, z0 + 0.05, 0.064, 0.009, 0.028, [0.07, 0.08, 0.09], 2.0, 0.5, 0.9, 0.03);
+            addArchBox(mbBase, innerEdgeX, yTop + 0.031, z0 + 0.05, 0.050, 0.007, 0.020, [0.04, 0.96, 0.34], 3.0, 1.0, 1.0, 0.0);
 
-            // Đèn rọi sàn tròn trắng ấm (Recessed Floor Puck Spotlight) chiếu sáng mặt thảm đỏ ở hàng B, D, F
+            // Đèn rọi sàn tròn trắng ấm có vành chóa 3 lớp ở hàng B, D, F
             if (rIdx % 2 === 1) {
               const puckX = ax + (ax < 0 ? 0.16 : -0.16);
               const puckZ = z0 + 0.52;
-              addCylinder(mbBase, puckX, yTop + 0.023, puckZ, 0.068, 0.068, 0.005, 12, [0.18, 0.18, 0.22], 2.0, 0.7, 1.0, true);
-              addCylinder(mbBase, puckX, yTop + 0.026, puckZ, 0.048, 0.048, 0.005, 12, [1.0, 0.97, 0.90], 3.0, 1.0, 1.0, true);
+              addCylinder(mbBase, puckX, yTop + 0.023, puckZ, 0.076, 0.080, 0.006, 16, [0.16, 0.17, 0.21], 2.0, 0.65, 0.95, true);
+              addCylinder(mbBase, puckX, yTop + 0.025, puckZ, 0.058, 0.058, 0.006, 16, [0.04, 0.04, 0.05], 0, 0.3, 0.5, true);
+              addCylinder(mbBase, puckX, yTop + 0.027, puckZ, 0.046, 0.046, 0.005, 16, [1.0, 0.97, 0.90], 3.0, 1.0, 1.0, true);
             }
           });
         });
 
-        // Tường hậu & ô kính máy chiếu phía cuối phòng
+        // Tay vịn lan can an toàn ống thép dọc lối đi hai bên tường (x = ±6.32)
+        [-6.32, 6.32].forEach((rxRail) => {
+          const zStart = -4.85, yStart = 0.25 + 0.78;
+          const zEnd   =  5.35, yEnd   = 0.25 + 5 * 0.49 + 0.78;
+          // Ống tay vịn chính + khớp đầu bịt inox
+          addCylinderAxis(mbBase, rxRail, yStart, zStart, rxRail, yEnd, zEnd, 0.026, 0.026, 10, [0.14, 0.15, 0.18], 2.0, 0.50, 0.94, true, true);
+          addCylinderAxis(mbBase, rxRail, yStart - 0.34, zStart, rxRail, yEnd - 0.34, zEnd, 0.015, 0.015, 8, [0.10, 0.11, 0.14], 2.0, 0.40, 0.85, true, true);
+          [0, 2, 5].forEach((rPost) => {
+            const zp = -4.85 + rPost * 2.04;
+            const ypFloor = 0.25 + rPost * 0.49;
+            addCylinder(mbBase, rxRail, ypFloor + 0.39, zp, 0.022, 0.026, 0.78, 8, [0.10, 0.10, 0.13], 2.0, 0.35, 0.85, true, false);
+            addCylinder(mbBase, rxRail, ypFloor + 0.015, zp, 0.052, 0.058, 0.025, 10, [0.20, 0.21, 0.25], 2.0, 0.45, 0.90, true, false);
+          });
+        });
+
+        // TƯỜNG HẬU TÁN ÂM QRD, BUỒNG MÁY CHIẾU IMAX DUAL-LASER & CỬA RA VÀO
         addArchBox(mbBase, 0, 2.1, 7.65, 8.8, 2.1, 0.65, [0.024, 0.022, 0.030], 7.0, 0.25, 0.75, 0.02);
         addArchBox(mbRear, 0, 4.4, 8.28, 9.0, 4.4, 0.16, [0.022, 0.020, 0.026], 6.0, 0.22, 0.72, 0.02);
-        addArchBox(mbRear, 0, 6.35, 8.08, 0.72, 0.34, 0.16, [0.012, 0.012, 0.016], 0, 0.3, 0.8, 0.05);
-        addArchBox(mbRear, 0, 6.35, 7.91, 0.26, 0.16, 0.02, [0.85, 0.93, 1.0], 3.0, 1.0, 1.0, 0.02);
+        // Hệ nan tán âm QRD dọc vách hậu
+        for (let qx = -7.6; qx <= 7.6; qx += 0.48) {
+          if (Math.abs(qx) < 2.2) continue;
+          const depth = 0.06 + (Math.abs(Math.sin(qx * 2.3)) * 0.09);
+          addArchBox(mbRear, qx, 5.2, 8.10 - depth * 0.5, 0.045, 2.6, depth, [0.028, 0.026, 0.034], 6.0, 0.25, 0.78, 0.04);
+        }
+        // Cửa đôi lối ra vào phía sau (trái & phải) có khung và tay nắm inox
+        [-4.2, 4.2].forEach((dxRear) => {
+          addArchBox(mbRear, dxRear, 2.15, 7.00, 0.68, 1.20, 0.04, [0.025, 0.023, 0.030], 1.0, 0.25, 0.65, 0.03);
+          addArchBox(mbRear, dxRear - 0.10, 2.12, 6.95, 0.018, 0.22, 0.025, [0.50, 0.52, 0.56], 2.0, 0.6, 0.95, 0.04);
+          addArchBox(mbRear, dxRear + 0.10, 2.12, 6.95, 0.018, 0.22, 0.025, [0.50, 0.52, 0.56], 2.0, 0.6, 0.95, 0.04);
+        });
+        // 3 ô cửa kính phòng chiếu kỹ thuật + Máy chiếu IMAX Dual-Laser ống kính đôi bên trong
+        [-1.35, 1.35].forEach((wxSub) => {
+          addArchBox(mbRear, wxSub, 6.35, 8.08, 0.34, 0.24, 0.14, [0.012, 0.012, 0.016], 0, 0.3, 0.8, 0.05);
+          addArchBox(mbRear, wxSub, 6.35, 7.93, 0.26, 0.17, 0.015, [0.06, 0.08, 0.11], 2.0, 0.4, 0.75, 0.02);
+        });
+        addArchBox(mbRear, 0, 6.35, 8.08, 0.76, 0.36, 0.18, [0.012, 0.012, 0.016], 0, 0.3, 0.8, 0.05);
+        addArchBox(mbRear, 0, 6.35, 7.91, 0.62, 0.26, 0.02, [0.08, 0.10, 0.14], 2.0, 0.3, 0.75, 0.02);
+        // Cụm ống kính kép IMAX Dual-Laser phát sáng quang học
+        [-0.14, 0.14].forEach((lx) => {
+          addCylinderAxis(mbRear, lx, 6.35, 7.96, lx, 6.35, 7.84, 0.082, 0.074, 14, [0.22, 0.24, 0.28], 2.0, 0.55, 0.96, false, true);
+          addCylinderAxis(mbRear, lx, 6.35, 7.84, lx, 6.35, 7.825, 0.055, 0.055, 14, [0.82, 0.93, 1.0], 3.0, 1.0, 1.0, false, true);
+        });
 
-        // 3. TƯỜNG TIÊU ÂM ĐEN MỜ HAI BÊN + DÀN LOA VÒM DOLBY SURROUND NGHIÊNG GÓC THỰC TẾ
+        // 3. TƯỜNG TIÊU ÂM ĐA KHOANG + 10 CỤM LOA VÒM DOLBY SURROUND CÓ CỦ LOA 3D & ĐÈN SCONCE KÉP
         const buildWall = (mb, side) => {
-          // Vách nỉ tiêu âm dọc màu than đen mờ (mat = 6)
+          // Vách nỉ tiêu âm dọc màu than đen mờ (mat = 6) + phào chân tường & cổ trần
           addArchBox(mb, side * 8.68, 4.25, -1.2, 0.12, 4.25, 9.8, [0.026, 0.025, 0.032], 6.0, 0.20, 0.78, 0.02);
-          // Các gờ cột tiêu âm âm học đen sẫm (không dùng ống đồng vàng chói)
-          [-7.6, -3.4, 0.8, 5.0].forEach((pz) => {
-            addArchBox(mb, side * 8.52, 4.20, pz, 0.12, 4.15, 0.26, [0.018, 0.018, 0.023], 0, 0.22, 0.78, 0.06);
+          addArchBox(mb, side * 8.54, 0.18, -1.2, 0.05, 0.18, 9.6, [0.018, 0.018, 0.023], 0, 0.18, 0.55, 0.03);
+          addArchBox(mb, side * 8.50, 7.85, -1.2, 0.09, 0.16, 9.6, [0.020, 0.019, 0.025], 0, 0.25, 0.75, 0.04);
+
+          // Các cột pilaster âm học + chỉ nẹp kim loại tối xen kẽ các khoang panel acoustic
+          [-7.6, -4.4, -1.2, 2.0, 5.2].forEach((pz) => {
+            addArchBox(mb, side * 8.52, 4.20, pz, 0.12, 4.05, 0.24, [0.018, 0.018, 0.023], 0, 0.22, 0.78, 0.06);
+            addArchBox(mb, side * 8.40, 4.20, pz, 0.015, 3.95, 0.045, [0.09, 0.09, 0.11], 2.0, 0.45, 0.88, 0.03);
           });
-          // Hệ thống loa vòm Cinema Surround treo cao có giá đỡ kim loại sáng nhẹ (giống ảnh thực tế 1, 2, 4!)
-          [-6.0, -1.6, 2.8].forEach((sz) => {
-            const sx = side * 8.38;
-            // Giá đỡ treo loa ánh bạc mờ bắt sáng màn chiếu nhẹ nhàng
-            addArchBox(mb, side * 8.50, 5.42, sz, 0.06, 0.09, 0.08, [0.42, 0.44, 0.48], 2.0, 0.5, 0.95, 0.1);
-            // Thùng loa vòm đen mờ nghiêng xuống khán giả
-            addRoundedCushion(mb, sx, 5.32, sz, 0.13, 0.25, 0.19, 0.42, 8, 5, [0.028, 0.028, 0.035], 0, 0.30, 0.85, 0, 0.22 * side);
-            // Đèn tường kiến trúc (CHỈ SÁNG KHI BẬT ĐÈN PHÒNG uLights > 0, tắt 100% khi xem phim — mat = 3.2!)
-            addArchBox(mb, side * 8.52, 3.85, sz + 2.1, 0.035, 0.22, 0.09, [0.06, 0.06, 0.08], 0, 0.3, 0.8, 0.08);
-            addCylinder(mb, side * 8.44, 3.85, sz + 2.1, 0.042, 0.042, 0.34, 10, [1.0, 0.84, 0.52], 3.2, 1.0, 1.0, true);
+          [-6.0, -2.8, 0.4, 3.6].forEach((pzBay) => {
+            addArchBox(mb, side * 8.55, 4.40, pzBay, 0.03, 2.55, 1.15, [0.032, 0.030, 0.038], 6.0, 0.26, 0.82, 0.04);
+          });
+
+          // 5 cụm loa vòm Dolby Atmos Surround mỗi bên có khung chữ U & củ loa Woofer + kèn Treble 3D
+          [-7.2, -4.4, -1.6, 1.2, 4.0].forEach((sz, sIdx) => {
+            const sx = side * 8.32;
+            const faceInX = sx - side * 0.14;
+            // Đế gắn tường & giá treo chữ U bằng thép
+            addArchBox(mb, side * 8.52, 5.45, sz, 0.045, 0.14, 0.11, [0.30, 0.32, 0.36], 2.0, 0.45, 0.90, 0.06);
+            addArchBox(mb, side * 8.43, 5.45, sz, 0.12, 0.03, 0.05, [0.40, 0.42, 0.46], 2.0, 0.50, 0.95, 0.06);
+            addArchBox(mb, sx, 5.60, sz, 0.03, 0.03, 0.24, [0.36, 0.38, 0.42], 2.0, 0.50, 0.95, 0.05);
+            // Thùng loa nghiêng xuống khán giả + gờ mặt trước + củ Bass Woofer & kèn Treble
+            addRoundedCushion(mb, sx, 5.28, sz, 0.14, 0.29, 0.21, 0.36, 10, 5, [0.026, 0.026, 0.033], 0, 0.28, 0.85, 0, 0.26 * side);
+            addCylinderAxis(mb, sx, 5.20, sz, faceInX, 5.14, sz, 0.125, 0.125, 14, [0.05, 0.05, 0.065], 1.0, 0.4, 0.85, false, true);
+            addCylinderAxis(mb, faceInX, 5.14, sz, faceInX + side * 0.02, 5.15, sz, 0.088, 0.032, 12, [0.16, 0.17, 0.20], 2.0, 0.55, 0.92, false, true);
+            addArchBox(mb, faceInX + side * 0.015, 5.41, sz, 0.018, 0.055, 0.11, [0.08, 0.08, 0.10], 2.0, 0.5, 0.9, 0.04);
+
+            // Đèn tường Up/Down Dual-Cone Wall Sconce (chỉ sáng khi uLights > 0)
+            if (sIdx === 1 || sIdx === 2 || sIdx === 3) {
+              const lxW = side * 8.42, lzW = sz + 1.5;
+              addArchBox(mb, side * 8.53, 3.85, lzW, 0.032, 0.24, 0.095, [0.055, 0.055, 0.072], 0, 0.3, 0.8, 0.06);
+              addCylinder(mb, lxW, 3.85, lzW, 0.052, 0.052, 0.28, 12, [0.24, 0.22, 0.20], 2.0, 0.45, 0.92, true, true);
+              addCylinder(mb, lxW, 4.01, lzW, 0.054, 0.046, 0.055, 12, [1.0, 0.84, 0.52], 3.2, 1.0, 1.0, true, false);
+              addCylinder(mb, lxW, 3.69, lzW, 0.046, 0.054, 0.055, 12, [1.0, 0.84, 0.52], 3.2, 1.0, 1.0, false, true);
+            }
           });
         };
         buildWall(mbL, -1); buildWall(mbR, 1);
 
-        // 4. TRẦN TIÊU ÂM DỐC ĐEN MỜ + LƯỚI ĐÈN ÂM TRẦN TRÒN (DOWNLIGHT CANS) & MIỆNG GIÓ ĐIỀU HÒA TRÒN (Giống hệt ảnh 1, 2, 4!)
-        // Trần nghiêng nhẹ từ y=7.55 (sát màn chiếu) lên y=8.55 (cuối rạp) bắt ánh sáng hắt từ màn hình
+        // 4. TRẦN TIÊU ÂM DỐC CÓ DẦM CHIA KHOANG + 8 LOA TRẦN DOLBY ATMOS + ĐÈN DOWNLIGHT 3 LỚP & MIỆNG GIÓ
         addRoundedCushion(mbCeil, 0, 8.08, -1.2, 8.9, 0.12, 10.2, 0.22, 8, 4, [0.025, 0.024, 0.030], 0, 0.45, 0.88, -0.055);
+        // Dầm tiêu âm ngang chia khoang trần
+        [-8.8, -6.0, -3.2, -0.4, 2.4, 5.2].forEach((bz) => {
+          const by = 7.82 - (-1.2 - bz) * 0.055;
+          addArchBox(mbCeil, 0, by, bz, 8.65, 0.14, 0.12, [0.018, 0.018, 0.023], 0, 0.25, 0.72, 0.04);
+        });
+        // 8 loa trần Dolby Atmos Overhead
+        [-6.0, -2.8, 0.4, 3.6].forEach((az) => {
+          const ay = 7.90 - (-1.2 - az) * 0.055;
+          [-3.1, 3.1].forEach((axAtmos) => {
+            addCylinder(mbCeil, axAtmos, ay - 0.08, az, 0.23, 0.21, 0.16, 16, [0.026, 0.026, 0.033], 0, 0.30, 0.78, false, true);
+            addCylinder(mbCeil, axAtmos, ay - 0.165, az, 0.20, 0.20, 0.018, 16, [0.16, 0.17, 0.20], 2.0, 0.55, 0.92, false, true);
+            addCylinder(mbCeil, axAtmos, ay - 0.155, az, 0.12, 0.04, 0.028, 14, [0.08, 0.08, 0.10], 2.0, 0.45, 0.88, false, true);
+          });
+        });
+
         const ceilZRows = [-7.4, -4.6, -1.8, 1.0, 3.8];
         const ceilXCols = [-4.8, -1.65, 1.65, 4.8];
         ceilZRows.forEach((cz, rzIdx) => {
           const cy = 7.94 - (-1.2 - cz) * 0.055;
-          ceilXCols.forEach((cx, cxIdx) => {
-            // Vành kim loại xám đen âm trần bắt ánh sáng hắt từ màn hình phim cực chân thực!
-            addCylinder(mbCeil, cx, cy, cz, 0.165, 0.165, 0.024, 12, [0.14, 0.14, 0.17], 2.0, 0.55, 0.92, false, true);
-            // Hốc tối bên trong đèn âm trần
-            addCylinder(mbCeil, cx, cy + 0.004, cz, 0.115, 0.115, 0.028, 12, [0.012, 0.012, 0.016], 0, 0.15, 0.35, false, true);
-            // Lõi bóng đèn âm trần (mat = 3.2: tắt hẳn khi uLights = 0, sáng ấm khi bật đèn rạp!)
-            addCylinder(mbCeil, cx, cy + 0.008, cz, 0.065, 0.065, 0.030, 10, [1.0, 0.88, 0.64], 3.2, 1.0, 1.0, false, true);
+          ceilXCols.forEach((cx) => {
+            addCylinder(mbCeil, cx, cy, cz, 0.175, 0.175, 0.026, 16, [0.16, 0.16, 0.20], 2.0, 0.55, 0.92, false, true);
+            addCylinder(mbCeil, cx, cy + 0.004, cz, 0.125, 0.125, 0.030, 16, [0.012, 0.012, 0.016], 0, 0.15, 0.35, false, true);
+            addCylinder(mbCeil, cx, cy + 0.008, cz, 0.072, 0.072, 0.032, 14, [1.0, 0.88, 0.64], 3.2, 1.0, 1.0, false, true);
           });
-          // Miệng khuếch tán điều hòa tròn lớn ở trục giữa trần (giống chấm tròn to giữa trần trong ảnh 1 & 2!)
+          // Miệng khuếch tán điều hòa tròn 3 vòng đồng tâm
           if (rzIdx === 1 || rzIdx === 3) {
-            addCylinder(mbCeil, 0.0, cy, cz, 0.28, 0.28, 0.026, 14, [0.13, 0.13, 0.16], 2.0, 0.55, 0.90, false, true);
-            addCylinder(mbCeil, 0.0, cy + 0.005, cz, 0.19, 0.19, 0.030, 14, [0.02, 0.02, 0.025], 0, 0.2, 0.4, false, true);
-            addCylinder(mbCeil, 0.0, cy - 0.002, cz, 0.09, 0.09, 0.024, 12, [0.11, 0.11, 0.14], 2.0, 0.5, 0.85, false, true);
+            addCylinder(mbCeil, 0.0, cy, cz, 0.32, 0.32, 0.026, 18, [0.14, 0.14, 0.17], 2.0, 0.55, 0.90, false, true);
+            addCylinder(mbCeil, 0.0, cy + 0.005, cz, 0.23, 0.23, 0.030, 18, [0.02, 0.02, 0.025], 0, 0.2, 0.4, false, true);
+            addCylinder(mbCeil, 0.0, cy - 0.002, cz, 0.15, 0.15, 0.024, 16, [0.11, 0.11, 0.14], 2.0, 0.5, 0.85, false, true);
+            addCylinder(mbCeil, 0.0, cy - 0.004, cz, 0.07, 0.07, 0.024, 14, [0.15, 0.15, 0.18], 2.0, 0.55, 0.9, false, true);
           }
         });
 
-        // 5. RÈM NHUNG ĐỎ RƯỢU VANG TRÊN GPU (Xếp nếp dày 40 múi mượt mà, nằm hoàn toàn PHÍA TRƯỚC màn chiếu không xuyên thủng!)
+        // 5. RÈM NHUNG ĐỎ RƯỢU VANG TRÊN GPU (Xếp ly dày 88 múi mịn như vải thật)
         const mbCurtain = createMB();
-        const CSEGS = 40, CROWS = 8;
+        const CSEGS = 88, CROWS = 16;
         [-1, 1].forEach((side) => {
           const matCloth = side < 0 ? 4.1 : 4.2;
           const stride = CSEGS + 1;
@@ -18516,12 +18679,12 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
               const y = 1.06 + v * 5.90;
               for (let i = 0; i <= CSEGS; i++) {
                 const s = i / CSEGS;
-                const wave = Math.sin(s * Math.PI * 12.0);
+                const wave = Math.sin(s * Math.PI * 12.0) * 0.82 + Math.sin(s * Math.PI * 24.0 + v * 1.4) * 0.18;
                 mbCurtain.pos.push(s, y, zOff);
                 mbCurtain.norm.push(0, 0.03, nSign);
                 mbCurtain.col.push(0.48, 0.038, 0.072);
                 mbCurtain.mat.push(matCloth);
-                mbCurtain.ao.push(0.30 + 0.70 * (wave * 0.5 + 0.5));
+                mbCurtain.ao.push(0.28 + 0.72 * (wave * 0.5 + 0.5));
               }
             }
             for (let r = 0; r < CROWS; r++) {
@@ -18535,7 +18698,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           }
         });
 
-        // 6. GHẾ DA CÔNG THÁI HỌC 2 TÔNG MÀU LOTTE/CGV (Ốp lưng da/nhựa ĐEN MỜ + Tựa đầu & Đệm ĐỎ RƯỢU VANG bắt sáng viền!)
+        // 6. GHẾ DA CÔNG THÁI HỌC 3 HẠNG GHẾ ĐẶC TRƯNG (STANDARD A-C • VIP RECLINER D-E • SWEETBOX SOFA F)
         const mbChairs = createMB();
         const seatSlices = {};
         let rowFIndexStart = 0;
@@ -18543,8 +18706,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
         for (const s of seats3D) {
           if (s.row === "F" && s.col === 1) rowFIndexStart = mbChairs.idx.length;
 
-          // Tông màu thật như trong 4 bức ảnh: Thân ốp sau màu đen tuyền, đệm lòng & gối tựa đầu trên cùng màu đỏ thẫm sang trọng!
-          const shellBlack = [0.028, 0.026, 0.033];
+          const shellBlack = [0.026, 0.024, 0.032];
           let cushionRed, headCrimson;
           if (s.isCouple) {
             cushionRed  = [0.44, 0.045, 0.085];
@@ -18557,57 +18719,99 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             headCrimson = [0.46, 0.045, 0.070];
           }
 
-          const hw = s.isCouple ? 0.51 : 0.45;
-          // Chân đế thép đen mờ gắn sàn
-          if (!s.isCouple || s.pairSide === "L") {
-            const px = s.isCouple ? s.x + 0.54 : s.x;
-            addCylinder(mbChairs, px, s.y + 0.12, s.z + 0.06, 0.075, 0.11, 0.22, 8, [0.025, 0.025, 0.032], 0, 0.15, 0.50, false);
-          }
-
-          // Ốp lưng nhựa/da đen mờ phía sau ghế (không bị đổi màu vàng khi highlight ghế để giữ chuẩn chất liệu lưng ghế đen!)
+          const hw = s.isCouple ? 0.52 : 0.45;
           const backH = s.isCouple ? 0.36 : 0.34;
           const backY = s.y + 0.34 + backH;
-          addRoundedCushion(mbChairs, s.x, backY - 0.01, s.z + 0.335, hw * 0.92, backH * 1.02, 0.058, 0.52, 8, 5, shellBlack, 1.0, 0.16, 0.88, -0.17);
+          const headY = s.y + 0.35 + backH * 2.0 + 0.055;
 
-          // Vùng đệm ghế & gối tựa đầu ĐỎ RƯỢU VANG (lưu slice để O(1) đổi màu khi chọn vé trên sơ đồ)
-          const cushionFloatStart = mbChairs.col.length;
-          // Đệm ngồi êm ái
-          addRoundedCushion(mbChairs, s.x, s.y + 0.26, s.z + 0.01, hw * 0.92, 0.095, 0.36, 0.54, 8, 5, cushionRed, 1.0, 0.18, 0.92, 0.06);
-          // Đệm lưng múi giữa
-          addRoundedCushion(mbChairs, s.x, backY, s.z + 0.275, hw * 0.76, backH * 0.92, 0.078, 0.56, 8, 5, cushionRed, 1.0, 0.22, 0.95, -0.17);
-          // Hai cánh ôm vai đỏ sẫm bên sườn ghế (lấp ánh sáng đỏ bên hông giống hệt ảnh 1, 2, 4!)
+          // 6A. KẾT CẤU CƠ KHÍ GẦM GHẾ, CHÂN ĐẾ THÉP, BẢN LỀ & ỐP LƯNG COMPOSITE ĐEN (ngoài seatSlices)
           if (!s.isCouple || s.pairSide === "L") {
-            addRoundedCushion(mbChairs, s.x - hw * 0.82, backY + 0.02, s.z + 0.24, 0.082, backH * 0.88, 0.105, 0.58, 6, 4, headCrimson, 1.0, 0.24, 0.95, -0.17);
+            const px = s.isCouple ? s.x + 0.54 : s.x;
+            // Mặt bích tròn bắt sàn + trụ thép nâng + khung giằng thép ngang gầm ghế
+            addCylinder(mbChairs, px, s.y + 0.015, s.z + 0.06, 0.145, 0.165, 0.028, 12, [0.045, 0.046, 0.055], 2.0, 0.25, 0.72, true, false);
+            addCylinder(mbChairs, px, s.y + 0.125, s.z + 0.06, 0.072, 0.095, 0.21, 10, [0.025, 0.025, 0.032], 0, 0.15, 0.50, false);
+          }
+          addArchBox(mbChairs, s.x, s.y + 0.20, s.z + 0.02, hw * 0.72, 0.022, 0.16, [0.020, 0.020, 0.026], 0, 0.12, 0.45, 0.04);
+          // Cặp khớp bản lề kim loại kết nối gầm ghế và tựa lưng ở hai hông dưới
+          [-1, 1].forEach((side) => {
+            addCylinderAxis(mbChairs, s.x + side * (hw * 0.88), s.y + 0.28, s.z + 0.20, s.x + side * (hw * 0.96), s.y + 0.28, s.z + 0.20, 0.036, 0.036, 8, [0.16, 0.17, 0.20], 2.0, 0.40, 0.88, true, true);
+          });
+          // Ốp lưng nhựa/da đen mờ ôm trọn mặt sau & viền hậu gối đầu + tấm bảng số ghế kim loại tối
+          addRoundedCushion(mbChairs, s.x, backY - 0.01, s.z + 0.340, hw * 0.94, backH * 1.03, 0.060, 0.50, 12, 6, shellBlack, 1.0, 0.16, 0.88, -0.17);
+          addRoundedCushion(mbChairs, s.x, headY - 0.032, s.z + 0.398, hw * 0.90, 0.072, 0.048, 0.52, 10, 4, shellBlack, 1.0, 0.20, 0.82, -0.11);
+          addArchBox(mbChairs, s.x, headY - 0.02, s.z + 0.445, 0.055, 0.022, 0.008, [0.32, 0.28, 0.20], 2.0, 0.45, 0.90, 0.03);
+
+          // Vách ngăn riêng tư bọc nỉ/da uốn cong hai đầu ngoài hàng ghế đôi Sweetbox (F1-F2, F3-F4, F5-F6, F7-F8)
+          if (s.isCouple) {
+            const outerSide = s.pairSide === "L" ? -1 : 1;
+            const wx = s.x + outerSide * (hw + 0.08);
+            addRoundedCushion(mbChairs, wx, s.y + 0.62, s.z + 0.08, 0.042, 0.46, 0.44, 0.46, 8, 5, [0.055, 0.022, 0.036], 1.0, 0.20, 0.88, -0.06);
+          }
+
+          // 6B. VÙNG ĐỆM DA ĐỎ CÔNG THÁI HỌC ĐA MÚI (Nằm trọn trong seatSlices[s.id] để đổi màu O(1) khi chọn ghế)
+          const cushionFloatStart = mbChairs.col.length;
+          // Đệm ngồi chính + Gờ đỡ đùi cong phía trước (Waterfall front bolster) + 2 gờ ôm đùi hai bên
+          addRoundedCushion(mbChairs, s.x, s.y + 0.26, s.z + 0.02, hw * 0.88, 0.092, 0.34, 0.54, 12, 5, cushionRed, 1.0, 0.18, 0.92, 0.06);
+          addRoundedCushion(mbChairs, s.x, s.y + 0.235, s.z - 0.30, hw * 0.86, 0.068, 0.075, 0.68, 10, 4, headCrimson, 1.0, 0.26, 0.94, 0.22);
+          [-1, 1].forEach((bSide) => {
+            addRoundedCushion(mbChairs, s.x + bSide * (hw * 0.78), s.y + 0.29, s.z - 0.01, 0.075, 0.068, 0.31, 0.62, 6, 4, headCrimson, 1.0, 0.25, 0.94, 0.06);
+          });
+
+          // Đệm đỡ bắp chân riêng cho ghế hạng VIP Recliner (Hàng D–E)
+          if (s.isVIP) {
+            addRoundedCushion(mbChairs, s.x, s.y + 0.165, s.z - 0.38, hw * 0.76, 0.048, 0.115, 0.56, 8, 4, cushionRed, 1.0, 0.20, 0.88, -0.82);
+          }
+
+          // Gối đỡ thắt lưng (Lumbar) + 2 múi đệm lưng chần ngang + Hai cánh ôm vai dày dặn
+          addRoundedCushion(mbChairs, s.x, s.y + 0.44, s.z + 0.225, hw * 0.74, 0.105, 0.092, 0.62, 10, 4, headCrimson, 1.0, 0.26, 0.96, -0.14);
+          addRoundedCushion(mbChairs, s.x, backY - 0.02, s.z + 0.265, hw * 0.75, backH * 0.48, 0.078, 0.56, 10, 4, cushionRed, 1.0, 0.24, 0.95, -0.17);
+          addRoundedCushion(mbChairs, s.x, backY + backH * 0.44, s.z + 0.295, hw * 0.75, backH * 0.44, 0.076, 0.56, 10, 4, cushionRed, 1.0, 0.26, 0.96, -0.17);
+
+          if (!s.isCouple || s.pairSide === "L") {
+            addRoundedCushion(mbChairs, s.x - hw * 0.82, backY + 0.02, s.z + 0.235, 0.088, backH * 0.90, 0.112, 0.58, 8, 4, headCrimson, 1.0, 0.24, 0.95, -0.17);
           }
           if (!s.isCouple || s.pairSide === "R") {
-            addRoundedCushion(mbChairs, s.x + hw * 0.82, backY + 0.02, s.z + 0.24, 0.082, backH * 0.88, 0.105, 0.58, 6, 4, headCrimson, 1.0, 0.24, 0.95, -0.17);
+            addRoundedCushion(mbChairs, s.x + hw * 0.82, backY + 0.02, s.z + 0.235, 0.088, backH * 0.90, 0.112, 0.58, 8, 4, headCrimson, 1.0, 0.24, 0.95, -0.17);
           }
-          // Gối tựa đầu bo tròn trên đỉnh ghế màu ĐỎ RƯỢU VANG bắt viền ánh sáng màn chiếu (Iconic Lotte/CGV silhouette!)
-          const headY = s.y + 0.35 + backH * 2.0 + 0.055;
-          addRoundedCushion(mbChairs, s.x, headY, s.z + 0.355, hw * 0.88, 0.092, 0.086, 0.56, 10, 5, headCrimson, 1.0, 0.42, 1.0, -0.11);
+
+          // Đệm cầu nối liền khối giữa 2 ghế đôi Sweetbox (xóa khe hở tạo đúng băng Sofa đôi!)
+          if (s.isCouple && s.pairSide === "L") {
+            addRoundedCushion(mbChairs, s.x + 0.54, s.y + 0.265, s.z + 0.01, 0.16, 0.088, 0.34, 0.56, 8, 4, cushionRed, 1.0, 0.20, 0.92, 0.06);
+            addRoundedCushion(mbChairs, s.x + 0.54, backY, s.z + 0.275, 0.16, backH * 0.88, 0.078, 0.58, 8, 4, cushionRed, 1.0, 0.22, 0.94, -0.17);
+            addRoundedCushion(mbChairs, s.x + 0.54, headY, s.z + 0.355, 0.16, 0.085, 0.082, 0.56, 8, 4, headCrimson, 1.0, 0.40, 1.0, -0.11);
+          }
+
+          // Gối tựa đầu công thái học bo tròn (Iconic Lotte/CGV silhouette!)
+          addRoundedCushion(mbChairs, s.x, headY, s.z + 0.355, hw * 0.88, 0.094, 0.088, 0.58, 12, 6, headCrimson, 1.0, 0.42, 1.0, -0.11);
           const cushionFloatEnd = mbChairs.col.length;
           seatSlices[s.id] = { start: cushionFloatStart, len: cushionFloatEnd - cushionFloatStart };
 
-          // Ốp đen bọc nửa sau dưới của gối tựa đầu để chỉ lộ viền đỏ phía trên như ảnh thật!
-          addRoundedCushion(mbChairs, s.x, headY - 0.035, s.z + 0.395, hw * 0.89, 0.068, 0.048, 0.52, 8, 4, shellBlack, 1.0, 0.20, 0.82, -0.11);
-
-          // Tay vịn bọc da đen + Hộc để ly nước khép liền giữa các ghế
+          // 6C. TAY VỊN BỌC DA, NÚT CHỈNH GHẾ VIP & HỘC ĐỂ LY NƯỚC + NẮP VÒM + ỐNG HÚT GẬP 2 ĐOẠN
           const armCol = [0.042, 0.040, 0.048];
           const buildArm = (ax, withCup) => {
-            addRoundedCushion(mbChairs, ax, s.y + 0.43, s.z + 0.06, 0.058, 0.044, 0.31, 0.48, 6, 4, armCol, 1.0, 0.30, 0.90, 0);
-            addArchBox(mbChairs, ax, s.y + 0.25, s.z + 0.14, 0.042, 0.14, 0.10, [0.025, 0.025, 0.032], 0, 0.15, 0.65, 0.06);
-            const czCup = s.z - 0.22;
-            addCylinder(mbChairs, ax, s.y + 0.445, czCup, 0.052, 0.048, 0.065, 10, [0.08, 0.08, 0.10], 2.0, 0.4, 0.92, false);
-            addCylinder(mbChairs, ax, s.y + 0.455, czCup, 0.043, 0.043, 0.01, 10, [0.012, 0.012, 0.016], 0, 0.1, 0.15, true);
+            addRoundedCushion(mbChairs, ax, s.y + 0.435, s.z + 0.06, 0.060, 0.046, 0.32, 0.48, 8, 4, armCol, 1.0, 0.30, 0.90, 0);
+            addArchBox(mbChairs, ax, s.y + 0.25, s.z + 0.14, 0.044, 0.145, 0.105, [0.025, 0.025, 0.032], 0, 0.15, 0.65, 0.06);
+            // Viền nẹp champagne & 2 nút bấm chỉnh ghế điện trên tay vịn VIP
+            if (s.isVIP) {
+              addArchBox(mbChairs, ax, s.y + 0.415, s.z + 0.06, 0.063, 0.010, 0.27, [0.46, 0.38, 0.22], 2.0, 0.5, 0.92, 0.04);
+              addCylinder(mbChairs, ax - 0.014, s.y + 0.482, s.z - 0.06, 0.008, 0.008, 0.006, 8, [0.65, 0.68, 0.74], 2.0, 0.6, 0.95, true);
+              addCylinder(mbChairs, ax + 0.014, s.y + 0.482, s.z - 0.06, 0.008, 0.008, 0.006, 8, [0.95, 0.78, 0.28], 3.0, 1.0, 1.0, true);
+            }
+            const czCup = s.z - 0.225;
+            // Vành hộc để ly bằng kim loại xước + lòng hộc tối
+            addCylinder(mbChairs, ax, s.y + 0.445, czCup, 0.054, 0.049, 0.066, 12, [0.09, 0.09, 0.11], 2.0, 0.4, 0.92, false);
+            addCylinder(mbChairs, ax, s.y + 0.478, czCup, 0.056, 0.056, 0.006, 12, [0.22, 0.23, 0.27], 2.0, 0.55, 0.95, false);
+            addCylinder(mbChairs, ax, s.y + 0.456, czCup, 0.044, 0.044, 0.01, 12, [0.012, 0.012, 0.016], 0, 0.1, 0.15, true);
             if (withCup) {
-              // Ly nước rạp chiếu phim có nắp trắng mờ & ống hút
-              addCylinder(mbChairs, ax, s.y + 0.515, czCup, 0.040, 0.032, 0.125, 10, [0.68, 0.09, 0.14], 1.0, 0.38, 0.96, true);
-              addCylinder(mbChairs, ax, s.y + 0.580, czCup, 0.043, 0.043, 0.012, 10, [0.85, 0.86, 0.88], 0, 0.75, 1.0, true);
-              addCylinder(mbChairs, ax, s.y + 0.615, czCup, 0.004, 0.004, 0.065, 6, [0.88, 0.18, 0.22], 1.0, 0.7, 1.0, true);
+              // Ly nước rạp Lotte có vành gờ miệng ly, nắp vòm cong + ống hút gập 2 đoạn
+              addCylinder(mbChairs, ax, s.y + 0.515, czCup, 0.041, 0.032, 0.125, 12, [0.68, 0.09, 0.14], 1.0, 0.38, 0.96, true);
+              addCylinder(mbChairs, ax, s.y + 0.578, czCup, 0.044, 0.044, 0.011, 12, [0.88, 0.89, 0.92], 0, 0.78, 1.0, true);
+              addRoundedCushion(mbChairs, ax, s.y + 0.584, czCup, 0.040, 0.016, 0.040, 0.85, 8, 3, [0.84, 0.86, 0.90], 2.0, 0.65, 0.98, 0);
+              addCylinder(mbChairs, ax, s.y + 0.612, czCup, 0.0042, 0.0042, 0.052, 8, [0.90, 0.18, 0.22], 1.0, 0.7, 1.0, true);
+              addCylinderAxis(mbChairs, ax, s.y + 0.636, czCup, ax + 0.010, s.y + 0.655, czCup + 0.022, 0.0040, 0.0038, 8, [0.92, 0.20, 0.24], 1.0, 0.75, 1.0, true, true);
             }
           };
 
-          // Tránh vẽ trùng tay vịn giữa 2 ghế liền kề trong cùng một dãy
           const hasLeftNeighbor = !s.isCouple && (s.col === 2 || s.col === 4 || s.col === 5 || s.col === 6 || s.col === 8);
           if (!hasLeftNeighbor && (!s.isCouple || s.pairSide === "L")) {
             buildArm(s.x - 0.54, false);
@@ -18619,70 +18823,83 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
         }
 
         // =====================================================================
-        // 7. HỆ THỐNG CON NGƯỜI 3D GIẢI PHẪU LIỀN KHỐI CHÂN THỰC CAO (LOFTED ANATOMY)
-        // aMat = 8.0 (Trang phục vải có nếp gấp tự nhiên), 8.2 (Tóc nhiều lớp Anisotropic), 8.3 (Da người Subsurface)
-        // Chỉ render duy nhất khi có KHÁN GIẢ THẬT đang ngồi trong phòng!
+        // 7. HỆ THỐNG CON NGƯỜI 3D GIẢI PHẪU LIỀN KHỐI CHÂN THỰC CAO + NGŨ QUAN + PHỤ KIỆN
+        // aMat = 8.0 (Vải dệt), 8.2 (Tóc Anisotropic), 8.3 (Da Subsurface), 2.0 (Kính/Khóa kéo/Đồng hồ/Tai nghe)
         // =====================================================================
         function buildSeatedHumanBodyTpl(styleIdx) {
           const mb = createMB();
           const pantsCol = styleIdx === 1 ? [0.09, 0.115, 0.165] : (styleIdx === 3 ? [0.12, 0.11, 0.10] : [0.065, 0.065, 0.078]);
-          const shoeCol  = styleIdx === 0 ? [0.76, 0.76, 0.78] : (styleIdx === 2 ? [0.68, 0.66, 0.63] : [0.12, 0.12, 0.15]);
+          const shoeCol  = styleIdx === 0 ? [0.76, 0.76, 0.78] : (styleIdx === 2 ? [0.68, 0.66, 0.63] : [0.14, 0.14, 0.18]);
+          const soleCol  = [0.88, 0.88, 0.90];
 
-          // Khung chậu & hai chân gập tự nhiên theo độ dốc đệm ghế
-          addRoundedCushion(mb, 0.0, 0.345, 0.085, 0.174, 0.082, 0.132, 0.76, 10, 4, pantsCol, 1.0, 0.22, 0.80, 0.05);
+          // Khung chậu & hai chân gập tự nhiên + Gấu quần + Giày Sneaker có đế cao su tách lớp
+          addRoundedCushion(mb, 0.0, 0.345, 0.085, 0.174, 0.082, 0.132, 0.76, 12, 5, pantsCol, 1.0, 0.22, 0.80, 0.05);
           [-1, 1].forEach((side) => {
             const spread = side * (styleIdx === 2 ? 0.096 : 0.110);
-            addLimbCapsule(mb, side * 0.095, 0.355, 0.065, spread, 0.382, -0.295, 0.078, 0.064, 8, pantsCol, 1.0, 0.28, 0.90);
-            addRoundedCushion(mb, spread, 0.378, -0.312, 0.063, 0.058, 0.063, 0.82, 8, 4, pantsCol, 1.0, 0.36, 0.94, 0);
-            addLimbCapsule(mb, spread, 0.362, -0.312, spread * 0.95, 0.082, -0.385, 0.056, 0.041, 8, pantsCol, 1.0, 0.22, 0.82);
-            addRoundedCushion(mb, spread * 0.95, 0.048, -0.435, 0.050, 0.035, 0.106, 0.72, 8, 4, shoeCol, 1.0, 0.20, 0.86, 0.04);
+            addLimbCapsule(mb, side * 0.095, 0.355, 0.065, spread, 0.382, -0.295, 0.080, 0.065, 10, pantsCol, 1.0, 0.28, 0.90);
+            addRoundedCushion(mb, spread, 0.378, -0.312, 0.064, 0.058, 0.064, 0.82, 8, 4, pantsCol, 1.0, 0.36, 0.94, 0);
+            addLimbCapsule(mb, spread, 0.362, -0.312, spread * 0.95, 0.110, -0.380, 0.057, 0.043, 10, pantsCol, 1.0, 0.22, 0.82);
+            // Cổ tất + thân giày Sneaker + đế cao su trắng + mũi giày & lưỡi gà
+            addCylinder(mb, spread * 0.95, 0.085, -0.385, 0.036, 0.036, 0.045, 8, [0.84, 0.84, 0.86], 1.0, 0.25, 0.70, false);
+            addRoundedCushion(mb, spread * 0.95, 0.055, -0.430, 0.049, 0.032, 0.102, 0.70, 8, 4, shoeCol, 1.0, 0.22, 0.88, 0.04);
+            addArchBox(mb, spread * 0.95, 0.025, -0.432, 0.048, 0.011, 0.102, soleCol, 1.0, 0.25, 0.82, 0.10);
           });
 
-          // Thân trên giải phẫu liền khối (Eo -> Lồng ngực -> Bả vai -> Cầu vai Trapezius -> Cổ áo) có nếp vải tự nhiên
+          // Thân trên giải phẫu 10 vòng (Eo -> Bụng -> Lồng ngực -> Ngực trên -> Bả vai -> Cầu vai -> Cổ áo)
           const torsoRings = [
-            { y: 0.38, z: 0.085, rx: 0.162, rzF: 0.105, rzB: 0.110, ao: 0.26, colScale: 0.88 },
-            { y: 0.46, z: 0.098, rx: 0.168, rzF: 0.112, rzB: 0.114, ao: 0.36, colScale: 0.92 },
-            { y: 0.56, z: 0.118, rx: 0.184, rzF: 0.122, rzB: 0.118, ao: 0.50, colScale: 0.96 },
-            { y: 0.66, z: 0.140, rx: 0.202, rzF: 0.128, rzB: 0.120, ao: 0.68, colScale: 0.99 },
-            { y: 0.74, z: 0.158, rx: 0.214, rzF: 0.122, rzB: 0.118, ao: 0.82, colScale: 1.00 },
-            { y: 0.795, z: 0.170, rx: 0.196, rzF: 0.106, rzB: 0.108, ao: 0.92, colScale: 1.02 },
-            { y: 0.828, z: 0.176, rx: 0.142, rzF: 0.084, rzB: 0.090, ao: 0.96, colScale: 0.98 },
-            { y: 0.852, z: 0.180, rx: 0.086, rzF: 0.064, rzB: 0.068, ao: 0.88, colScale: 0.92 }
+            { y: 0.38,  z: 0.085, rx: 0.162, rzF: 0.105, rzB: 0.110, ao: 0.26, colScale: 0.88 },
+            { y: 0.44,  z: 0.094, rx: 0.165, rzF: 0.109, rzB: 0.112, ao: 0.32, colScale: 0.90 },
+            { y: 0.50,  z: 0.106, rx: 0.174, rzF: 0.116, rzB: 0.115, ao: 0.42, colScale: 0.94 },
+            { y: 0.57,  z: 0.120, rx: 0.186, rzF: 0.123, rzB: 0.118, ao: 0.54, colScale: 0.97 },
+            { y: 0.64,  z: 0.136, rx: 0.199, rzF: 0.128, rzB: 0.120, ao: 0.66, colScale: 0.99 },
+            { y: 0.71,  z: 0.151, rx: 0.210, rzF: 0.125, rzB: 0.119, ao: 0.78, colScale: 1.00 },
+            { y: 0.76,  z: 0.162, rx: 0.212, rzF: 0.116, rzB: 0.116, ao: 0.86, colScale: 1.01 },
+            { y: 0.80,  z: 0.171, rx: 0.188, rzF: 0.102, rzB: 0.105, ao: 0.93, colScale: 1.02 },
+            { y: 0.832, z: 0.177, rx: 0.136, rzF: 0.080, rzB: 0.086, ao: 0.96, colScale: 0.98 },
+            { y: 0.856, z: 0.180, rx: 0.084, rzF: 0.062, rzB: 0.066, ao: 0.88, colScale: 0.92 }
           ];
-          addLoftedOrganicMesh(mb, torsoRings, 14, [1.0, 1.0, 1.0], 8.0, 0.022, 5.0, true);
+          addLoftedOrganicMesh(mb, torsoRings, 18, [1.0, 1.0, 1.0], 8.0, 0.022, 6.0, true);
 
           if (styleIdx === 0) {
-            // Kiểu 0: Áo khoác Cardigan / Khăn choàng mềm khoác qua vai & rủ xuống đùi (nếp vải tự nhiên bắt sáng màn hình)
+            // Kiểu 0: Cardigan / Khăn choàng mềm khoác vai + Áo lót cổ tròn + Nẹp khuy dọc ngực + Vạt phủ đùi
             addLoftedOrganicMesh(mb, [
               { y: 0.56, z: 0.110, rx: 0.228, rzF: 0.136, rzB: 0.128, ao: 0.42, colScale: 0.96 },
               { y: 0.69, z: 0.146, rx: 0.236, rzF: 0.140, rzB: 0.132, ao: 0.72, colScale: 1.02 },
               { y: 0.79, z: 0.168, rx: 0.218, rzF: 0.120, rzB: 0.122, ao: 0.95, colScale: 1.04 },
               { y: 0.84, z: 0.180, rx: 0.135, rzF: 0.090, rzB: 0.096, ao: 0.98, colScale: 1.00 }
-            ], 14, [1.0, 0.99, 0.97], 8.0, 0.032, 6.0, false);
+            ], 16, [1.0, 0.99, 0.97], 8.0, 0.032, 6.0, false);
+            addArchBox(mb, 0.0, 0.66, 0.015, 0.022, 0.16, 0.012, [0.92, 0.90, 0.88], 1.0, 0.55, 0.92, 0.05);
             addRoundedCushion(mb, 0.0, 0.432, -0.145, 0.182, 0.044, 0.162, 0.74, 10, 4, [0.95, 0.93, 0.90], 8.0, 0.36, 0.94, 0.08);
           } else if (styleIdx === 1) {
-            // Kiểu 1: Áo Hoodie rạp phim có mũ vải xếp nếp phía sau gáy
+            // Kiểu 1: Hoodie rạp phim có mũ xếp nếp gáy + Túi kangaroo trước bụng + Dây rút đầu kim loại
             addLoftedOrganicMesh(mb, [
               { y: 0.805, z: 0.185, rx: 0.118, rzF: 0.072, rzB: 0.095, ao: 0.55, colScale: 0.88 },
               { y: 0.842, z: 0.222, rx: 0.146, rzF: 0.055, rzB: 0.115, ao: 0.82, colScale: 0.95 },
               { y: 0.878, z: 0.242, rx: 0.128, rzF: 0.042, rzB: 0.096, ao: 0.96, colScale: 1.00 }
-            ], 12, [0.94, 0.94, 0.97], 8.0, 0.035, 4.0, true);
+            ], 14, [0.94, 0.94, 0.97], 8.0, 0.035, 5.0, true);
+            addRoundedCushion(mb, 0.0, 0.49, 0.008, 0.125, 0.068, 0.032, 0.72, 8, 4, [0.92, 0.92, 0.96], 8.0, 0.40, 0.88, 0.06);
+            [-0.032, 0.032].forEach((dxCord) => {
+              addCylinderAxis(mb, dxCord, 0.83, 0.115, dxCord * 1.15, 0.70, 0.032, 0.0045, 0.0045, 6, [0.88, 0.88, 0.90], 1.0, 0.6, 0.95, true, true);
+              addCylinder(mb, dxCord * 1.15, 0.692, 0.030, 0.006, 0.006, 0.016, 6, [0.70, 0.72, 0.78], 2.0, 0.7, 0.98, true);
+            });
           } else if (styleIdx === 2) {
-            // Kiểu 2: Áo khoác Bomber cổ bo gân + áo thun trắng mờ bên trong
+            // Kiểu 2: Áo khoác Bomber cổ bo gân + Khóa kéo kim loại dọc giữa ngực + Áo thun trong
             addLoftedOrganicMesh(mb, [
               { y: 0.815, z: 0.168, rx: 0.108, rzF: 0.074, rzB: 0.078, ao: 0.65, colScale: 0.84 },
               { y: 0.855, z: 0.174, rx: 0.082, rzF: 0.064, rzB: 0.068, ao: 0.92, colScale: 0.88 }
-            ], 12, [0.88, 0.88, 0.92], 8.0, 0.0, 1.0, false);
+            ], 14, [0.88, 0.88, 0.92], 8.0, 0.0, 1.0, false);
             addRoundedCushion(mb, 0.0, 0.805, 0.082, 0.064, 0.048, 0.032, 0.78, 8, 4, [0.90, 0.90, 0.92], 1.0, 0.45, 0.94, -0.14);
+            addCylinderAxis(mb, 0.0, 0.42, -0.025, 0.0, 0.81, 0.082, 0.006, 0.006, 6, [0.64, 0.66, 0.72], 2.0, 0.65, 0.98, true, true);
           } else {
-            // Kiểu 3: Áo len cổ lọ / Sweater dệt kim ấm áp
+            // Kiểu 3: Áo len cổ lọ dệt kim dày + Gân cổ lọ
             addLoftedOrganicMesh(mb, [
               { y: 0.835, z: 0.176, rx: 0.078, rzF: 0.062, rzB: 0.065, ao: 0.68, colScale: 0.92 },
-              { y: 0.885, z: 0.173, rx: 0.066, rzF: 0.056, rzB: 0.058, ao: 0.92, colScale: 0.96 }
-            ], 12, [0.96, 0.96, 0.98], 8.0, 0.018, 8.0, false);
+              { y: 0.865, z: 0.174, rx: 0.071, rzF: 0.059, rzB: 0.061, ao: 0.82, colScale: 0.95 },
+              { y: 0.892, z: 0.173, rx: 0.066, rzF: 0.056, rzB: 0.058, ao: 0.92, colScale: 0.97 }
+            ], 14, [0.96, 0.96, 0.98], 8.0, 0.020, 10.0, false);
           }
 
-          // Hai cánh tay giải phẫu + bàn tay có lòng bàn tay, ngón cái & khối ngón tay khép tự nhiên
+          // Hai cánh tay giải phẫu + Cổ tay áo bo + Đồng hồ đeo tay (cổ tay trái) + Bàn tay 5 ngón tách rõ
           const armPoses = (styleIdx % 2 === 0)
             ? [
                 { sh: [-0.200, 0.765, 0.162], el: [-0.248, 0.545, 0.102], wr: [-0.145, 0.470, -0.118], hd: [-0.105, 0.464, -0.168], side: -1 },
@@ -18695,55 +18912,68 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
 
           armPoses.forEach((ap) => {
             addRoundedCushion(mb, ap.sh[0], ap.sh[1], ap.sh[2], 0.064, 0.068, 0.064, 0.84, 8, 4, [0.97, 0.97, 0.99], 8.0, 0.42, 0.96, 0);
-            addLimbCapsule(mb, ap.sh[0], ap.sh[1], ap.sh[2], ap.el[0], ap.el[1], ap.el[2], 0.057, 0.048, 8, [0.93, 0.93, 0.96], 8.0, 0.36, 0.92);
+            addLimbCapsule(mb, ap.sh[0], ap.sh[1], ap.sh[2], ap.el[0], ap.el[1], ap.el[2], 0.057, 0.048, 10, [0.93, 0.93, 0.96], 8.0, 0.36, 0.92);
             addRoundedCushion(mb, ap.el[0], ap.el[1], ap.el[2], 0.048, 0.046, 0.048, 0.85, 7, 4, [0.91, 0.91, 0.94], 8.0, 0.38, 0.90, 0);
-            addLimbCapsule(mb, ap.el[0], ap.el[1], ap.el[2], ap.wr[0], ap.wr[1], ap.wr[2], 0.046, 0.036, 8, [0.90, 0.90, 0.94], 8.0, 0.40, 0.94);
-            // Bàn tay giải phẫu (mu bàn tay + ngón cái + cụm ngón tay cong nhẹ)
-            addRoundedCushion(mb, ap.hd[0], ap.hd[1], ap.hd[2], 0.031, 0.018, 0.038, 0.82, 7, 4, [1.0, 1.0, 1.0], 8.3, 0.46, 0.96, 0.10);
-            addRoundedCushion(mb, ap.hd[0] - ap.side * 0.024, ap.hd[1] - 0.004, ap.hd[2] + 0.008, 0.012, 0.011, 0.022, 0.82, 6, 3, [0.96, 0.96, 0.96], 8.3, 0.42, 0.92, 0.18, ap.side * 0.25);
-            addRoundedCushion(mb, ap.hd[0], ap.hd[1] - 0.008, ap.hd[2] - 0.034, 0.028, 0.014, 0.022, 0.80, 7, 3, [0.95, 0.95, 0.95], 8.3, 0.38, 0.92, 0.38);
+            addLimbCapsule(mb, ap.el[0], ap.el[1], ap.el[2], ap.wr[0], ap.wr[1], ap.wr[2], 0.046, 0.036, 10, [0.90, 0.90, 0.94], 8.0, 0.40, 0.94);
+            // Bo cổ tay áo + Đồng hồ đeo tay ở cổ tay trái (side === -1)
+            addCylinderAxis(mb, ap.wr[0], ap.wr[1], ap.wr[2], ap.hd[0] * 0.55 + ap.wr[0] * 0.45, ap.wr[1] - 0.002, ap.hd[2] * 0.45 + ap.wr[2] * 0.55, 0.039, 0.037, 8, [0.84, 0.84, 0.88], 8.0, 0.42, 0.92, false, false);
+            if (ap.side < 0) {
+              addCylinder(mb, ap.wr[0] - 0.006, ap.wr[1] + 0.022, ap.wr[2] - 0.022, 0.017, 0.017, 0.008, 10, [0.68, 0.72, 0.78], 2.0, 0.65, 0.98, true);
+              addCylinder(mb, ap.wr[0] - 0.006, ap.wr[1] + 0.026, ap.wr[2] - 0.022, 0.013, 0.013, 0.004, 10, [0.04, 0.05, 0.08], 2.0, 0.50, 0.90, true);
+            }
+            // Mu bàn tay + Ngón cái + 4 ngón tay tách rõ khép cong tự nhiên
+            addRoundedCushion(mb, ap.hd[0], ap.hd[1], ap.hd[2], 0.030, 0.017, 0.034, 0.82, 8, 4, [1.0, 1.0, 1.0], 8.3, 0.46, 0.96, 0.10);
+            addLimbCapsule(mb, ap.hd[0] - ap.side * 0.022, ap.hd[1] - 0.002, ap.hd[2] + 0.010, ap.hd[0] - ap.side * 0.030, ap.hd[1] - 0.008, ap.hd[2] - 0.020, 0.009, 0.007, 5, [0.96, 0.96, 0.96], 8.3, 0.45, 0.94);
+            [-0.021, -0.007, 0.007, 0.021].forEach((fOff, fIdx) => {
+              const fLen = fIdx === 3 ? 0.026 : (fIdx === 1 ? 0.036 : 0.032);
+              addLimbCapsule(mb, ap.hd[0] + fOff, ap.hd[1] - 0.003, ap.hd[2] - 0.026, ap.hd[0] + fOff, ap.hd[1] - 0.013, ap.hd[2] - 0.026 - fLen, 0.0072, 0.0052, 5, [0.95, 0.95, 0.95], 8.3, 0.40, 0.92);
+            });
           });
 
           return mb;
         }
 
-        // 5 Mẫu Đầu + Khuôn Mặt Giải Phẫu Liền Khối + Mái Tóc Đa Lớp & Phụ Kiện (Xoay mượt quanh đốt sống cổ [0, 0.88, 0.175])
+        // 5 Mẫu Đầu + Ngũ Quan Đầy Đủ (Mắt có tròng bóng, Mí mắt, Lông mày, Mũi, Môi, Tai) + Mái Tóc Đa Lớp & Phụ Kiện
         function buildHumanHeadVariantTpl(variantIdx) {
           const mb = createMB();
           const isFem = (variantIdx === 1 || variantIdx === 2 || variantIdx === 3);
           const jawScale = isFem ? 0.93 : 1.0;
 
-          // Một lưới da liền mạch duy nhất từ Cổ -> Cằm -> Môi -> Gò má -> Hốc mắt -> Chân mày -> Trán -> Đỉnh sọ (Không vết nối!)
+          // Lưới da đầu-mặt-cổ liền khối 12 vòng mịn (segU = 20)
           const headSkinRings = [
             { y: 0.835, z: 0.184, rx: 0.056,              rzF: 0.054, rzB: 0.058, ao: 0.36, colScale: 0.90 },
             { y: 0.885, z: 0.178, rx: 0.050,              rzF: 0.049, rzB: 0.053, ao: 0.46, colScale: 0.93 },
-            { y: 0.932, z: 0.168, rx: 0.052 * jawScale,   rzF: 0.058, rzB: 0.056, ao: 0.54, colScale: 0.95 },
-            { y: 0.958, z: 0.150, rx: 0.060 * jawScale,   rzF: 0.082, rzB: 0.066, ao: 0.64, colScale: 0.97 }, // Cằm & xương hàm dưới
-            { y: 0.985, z: 0.148, rx: 0.074 * jawScale,   rzF: 0.089, rzB: 0.082, ao: 0.76, colScale: 0.99 }, // Khóe miệng & môi
-            { y: 1.016, z: 0.154, rx: 0.084 * jawScale,   rzF: 0.094, rzB: 0.098, ao: 0.86, colScale: 1.00 }, // Gò má & gáy dưới
-            { y: 1.046, z: 0.160, rx: 0.086,              rzF: 0.092, rzB: 0.106, ao: 0.90, colScale: 1.00, eyeSocket: 1.0 }, // Hốc mắt & chẩm sọ
-            { y: 1.068, z: 0.162, rx: 0.088,              rzF: 0.098, rzB: 0.108, ao: 0.95, colScale: 1.01 }, // Cung chân mày
-            { y: 1.098, z: 0.166, rx: 0.087,              rzF: 0.094, rzB: 0.106, ao: 0.98, colScale: 1.00 }, // Trán
+            { y: 0.928, z: 0.168, rx: 0.051 * jawScale,   rzF: 0.057, rzB: 0.055, ao: 0.54, colScale: 0.95 },
+            { y: 0.952, z: 0.151, rx: 0.058 * jawScale,   rzF: 0.080, rzB: 0.064, ao: 0.62, colScale: 0.97 },
+            { y: 0.974, z: 0.148, rx: 0.068 * jawScale,   rzF: 0.086, rzB: 0.075, ao: 0.72, colScale: 0.98 },
+            { y: 0.996, z: 0.150, rx: 0.078 * jawScale,   rzF: 0.091, rzB: 0.089, ao: 0.80, colScale: 1.00 },
+            { y: 1.022, z: 0.155, rx: 0.084 * jawScale,   rzF: 0.094, rzB: 0.100, ao: 0.87, colScale: 1.00 },
+            { y: 1.046, z: 0.160, rx: 0.086,              rzF: 0.092, rzB: 0.106, ao: 0.90, colScale: 1.00, eyeSocket: 1.0 },
+            { y: 1.068, z: 0.162, rx: 0.088,              rzF: 0.098, rzB: 0.108, ao: 0.95, colScale: 1.01 },
+            { y: 1.098, z: 0.166, rx: 0.087,              rzF: 0.094, rzB: 0.106, ao: 0.98, colScale: 1.00 },
             { y: 1.130, z: 0.172, rx: 0.074,              rzF: 0.078, rzB: 0.088, ao: 1.00, colScale: 1.00 },
             { y: 1.152, z: 0.176, rx: 0.038,              rzF: 0.040, rzB: 0.045, ao: 1.00, colScale: 1.00 }
           ];
-          addLoftedOrganicMesh(mb, headSkinRings, 15, [1.0, 1.0, 1.0], 8.3, 0.0, 1.0, true);
+          addLoftedOrganicMesh(mb, headSkinRings, 20, [1.0, 1.0, 1.0], 8.3, 0.0, 1.0, true);
 
-          // Sống mũi & chóp mũi thanh thoát tạo khối sáng nhiếp ảnh khi ngồi góc nghiêng
+          // Sống mũi + chóp mũi + 2 cánh mũi + môi trên/môi dưới giải phẫu
           addLoftedOrganicMesh(mb, [
-            { y: 1.012, z: 0.064, rx: 0.015, rzF: 0.016, rzB: 0.010, ao: 0.78, colScale: 0.99 },
-            { y: 1.026, z: 0.056, rx: 0.012, rzF: 0.020, rzB: 0.012, ao: 0.95, colScale: 1.02 },
+            { y: 1.010, z: 0.064, rx: 0.015, rzF: 0.016, rzB: 0.010, ao: 0.78, colScale: 0.99 },
+            { y: 1.026, z: 0.055, rx: 0.012, rzF: 0.021, rzB: 0.012, ao: 0.95, colScale: 1.02 },
             { y: 1.052, z: 0.066, rx: 0.010, rzF: 0.012, rzB: 0.010, ao: 0.92, colScale: 1.00 }
-          ], 8, [1.0, 1.0, 1.0], 8.3, 0.0, 1.0, true);
+          ], 10, [1.0, 1.0, 1.0], 8.3, 0.0, 1.0, true);
+          addRoundedCushion(mb, 0.0, 0.982, 0.064, 0.018, 0.007, 0.008, 0.75, 8, 3, [0.92, 0.62, 0.58], 8.3, 0.7, 0.95, 0);
 
-          // Hai vành tai giải phẫu nghiêng nhẹ theo hộp sọ (bắt ánh sáng Subsurface hồng ấm từ màn chiếu)
+          // Đôi mắt 3D (nhãn cầu bóng phản chiếu màn chiếu + mí trên + hai cung chân mày) & Tai giải phẫu
           [-1, 1].forEach((side) => {
-            addRoundedCushion(mb, side * 0.088, 1.034, 0.160, 0.013, 0.028, 0.019, 0.84, 7, 4, [0.95, 0.93, 0.92], 8.3, 0.44, 0.92, -0.10, side * -0.14);
+            addRoundedCushion(mb, side * 0.030, 1.045, 0.073, 0.010, 0.008, 0.008, 0.85, 7, 4, [0.04, 0.04, 0.05], 2.0, 0.75, 1.0, 0);
+            addLimbCapsule(mb, side * 0.016, 1.062, 0.069, side * 0.044, 1.065, 0.075, 0.0042, 0.0032, 5, [0.96, 0.96, 0.96], 8.2, 0.5, 0.95);
+            addRoundedCushion(mb, side * 0.088, 1.034, 0.160, 0.014, 0.029, 0.020, 0.84, 8, 4, [0.95, 0.93, 0.92], 8.3, 0.44, 0.92, -0.10, side * -0.14);
           });
 
-          // 5 kiểu tóc đa lớp có gợn sóng sợi tóc (foldAmp) bắt sáng viền Anisotropic chân thực như người thật
+          // 5 kiểu tóc đa lớp (segU = 20) + Phụ kiện hoàn chỉnh
           if (variantIdx === 0) {
-            // Kiểu 0: Tóc nam Layer Hàn Quốc cắt gọn gáy + Kính gọng kim loại siêu mảnh
+            // Kiểu 0: Tóc nam Layer Hàn Quốc + Gọng kính kim loại mảnh đầy đủ 2 mắt kính, cầu mũi & càng kính ôm tai
             addLoftedOrganicMesh(mb, [
               { y: 0.982, z: 0.218, rx: 0.070, rzF: 0.015, rzB: 0.056, ao: 0.36, colScale: 0.86 },
               { y: 1.032, z: 0.184, rx: 0.092, rzF: 0.048, rzB: 0.096, ao: 0.56, colScale: 0.94 },
@@ -18751,14 +18981,14 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
               { y: 1.118, z: 0.164, rx: 0.094, rzF: 0.102, rzB: 0.108, ao: 0.95, colScale: 1.03 },
               { y: 1.154, z: 0.172, rx: 0.068, rzF: 0.074, rzB: 0.082, ao: 1.00, colScale: 1.05 },
               { y: 1.170, z: 0.176, rx: 0.028, rzF: 0.032, rzB: 0.036, ao: 1.00, colScale: 1.05 }
-            ], 15, [1, 1, 1], 8.2, 0.020, 13.0, true);
+            ], 20, [1, 1, 1], 8.2, 0.022, 14.0, true);
             [-1, 1].forEach((side) => {
-              addCylinder(mb, side * 0.034, 1.046, 0.062, 0.019, 0.019, 0.003, 10, [0.78, 0.80, 0.86], 2.0, 0.85, 1.0, false, false);
-              addLimbCapsule(mb, side * 0.052, 1.048, 0.064, side * 0.088, 1.044, 0.156, 0.0022, 0.0020, 5, [0.72, 0.75, 0.82], 2.0, 0.75, 0.98);
+              addCylinderAxis(mb, side * 0.034, 1.046, 0.062, side * 0.034, 1.046, 0.058, 0.019, 0.019, 12, [0.78, 0.80, 0.86], 2.0, 0.85, 1.0, false, false);
+              addLimbCapsule(mb, side * 0.052, 1.048, 0.061, side * 0.088, 1.044, 0.156, 0.0022, 0.0020, 5, [0.72, 0.75, 0.82], 2.0, 0.75, 0.98);
             });
-            addLimbCapsule(mb, -0.015, 1.048, 0.061, 0.015, 1.048, 0.061, 0.0022, 0.0022, 5, [0.78, 0.80, 0.86], 2.0, 0.85, 1.0);
+            addLimbCapsule(mb, -0.015, 1.048, 0.060, 0.015, 1.048, 0.060, 0.0022, 0.0022, 5, [0.78, 0.80, 0.86], 2.0, 0.85, 1.0);
           } else if (variantIdx === 1) {
-            // Kiểu 1: Tóc nữ dài uốn sóng mềm xõa tự nhiên qua vai & lưng ghế
+            // Kiểu 1: Tóc nữ dài uốn sóng mềm qua vai
             addLoftedOrganicMesh(mb, [
               { y: 0.845, z: 0.228, rx: 0.114, rzF: 0.024, rzB: 0.072, ao: 0.34, colScale: 0.88 },
               { y: 0.935, z: 0.205, rx: 0.108, rzF: 0.052, rzB: 0.088, ao: 0.50, colScale: 0.94 },
@@ -18766,70 +18996,103 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
               { y: 1.085, z: 0.166, rx: 0.098, rzF: 0.098, rzB: 0.114, ao: 0.90, colScale: 1.02 },
               { y: 1.132, z: 0.170, rx: 0.084, rzF: 0.086, rzB: 0.098, ao: 0.98, colScale: 1.04 },
               { y: 1.164, z: 0.176, rx: 0.036, rzF: 0.038, rzB: 0.044, ao: 1.00, colScale: 1.05 }
-            ], 15, [1, 1, 1], 8.2, 0.026, 11.0, true);
+            ], 20, [1, 1, 1], 8.2, 0.028, 12.0, true);
             [-1, 1].forEach((side) => {
-              addLimbCapsule(mb, side * 0.082, 1.075, 0.125, side * 0.094, 0.885, 0.135, 0.028, 0.020, 7, [0.96, 0.96, 0.96], 8.2, 0.42, 0.96);
+              addLimbCapsule(mb, side * 0.082, 1.075, 0.125, side * 0.094, 0.885, 0.135, 0.028, 0.020, 8, [0.96, 0.96, 0.96], 8.2, 0.42, 0.96);
             });
           } else if (variantIdx === 2) {
-            // Kiểu 2: Tóc búi cao thanh lịch (High Bun) để lộ đường cổ thon gọn + tóc mai mềm
+            // Kiểu 2: Tóc búi cao thanh lịch + Kẹp cài ánh kim mảnh + Tóc mai mềm
             addLoftedOrganicMesh(mb, [
               { y: 0.995, z: 0.210, rx: 0.072, rzF: 0.020, rzB: 0.068, ao: 0.42, colScale: 0.90 },
               { y: 1.058, z: 0.174, rx: 0.094, rzF: 0.082, rzB: 0.110, ao: 0.74, colScale: 0.98 },
               { y: 1.112, z: 0.168, rx: 0.092, rzF: 0.094, rzB: 0.108, ao: 0.92, colScale: 1.02 },
               { y: 1.154, z: 0.176, rx: 0.056, rzF: 0.058, rzB: 0.068, ao: 1.00, colScale: 1.04 }
-            ], 14, [1, 1, 1], 8.2, 0.016, 14.0, true);
+            ], 18, [1, 1, 1], 8.2, 0.016, 14.0, true);
             addLoftedOrganicMesh(mb, [
               { y: 1.142, z: 0.222, rx: 0.044, rzF: 0.044, rzB: 0.046, ao: 0.68, colScale: 0.98 },
               { y: 1.178, z: 0.234, rx: 0.054, rzF: 0.054, rzB: 0.056, ao: 0.94, colScale: 1.04 },
               { y: 1.210, z: 0.238, rx: 0.032, rzF: 0.032, rzB: 0.034, ao: 1.00, colScale: 1.06 }
-            ], 12, [1, 1, 1], 8.2, 0.028, 9.0, true);
+            ], 14, [1, 1, 1], 8.2, 0.028, 9.0, true);
+            addCylinder(mb, 0.0, 1.148, 0.224, 0.046, 0.046, 0.010, 12, [0.85, 0.68, 0.26], 2.0, 0.7, 0.98, false, false);
             [-1, 1].forEach((side) => {
               addLimbCapsule(mb, side * 0.080, 1.068, 0.118, side * 0.084, 0.985, 0.122, 0.016, 0.008, 6, [0.96, 0.96, 0.96], 8.2, 0.46, 0.94);
             });
           } else if (variantIdx === 3) {
-            // Kiểu 3: Tóc Bob ôm cằm hiện đại + Tai nghe chụp đầu Studio ánh kim mờ
+            // Kiểu 3: Tóc Bob ôm cằm + Tai nghe Studio đầy đủ 2 củ tai & Quai chụp đầu vòm nối liền qua đỉnh đầu!
             addLoftedOrganicMesh(mb, [
               { y: 0.965, z: 0.185, rx: 0.098, rzF: 0.056, rzB: 0.088, ao: 0.40, colScale: 0.90 },
               { y: 1.035, z: 0.172, rx: 0.102, rzF: 0.078, rzB: 0.112, ao: 0.72, colScale: 0.98 },
               { y: 1.095, z: 0.166, rx: 0.099, rzF: 0.098, rzB: 0.114, ao: 0.92, colScale: 1.02 },
               { y: 1.142, z: 0.172, rx: 0.076, rzF: 0.078, rzB: 0.088, ao: 0.99, colScale: 1.04 },
               { y: 1.164, z: 0.176, rx: 0.034, rzF: 0.036, rzB: 0.040, ao: 1.00, colScale: 1.05 }
-            ], 15, [1, 1, 1], 8.2, 0.018, 12.0, true);
+            ], 20, [1, 1, 1], 8.2, 0.018, 12.0, true);
             [-1, 1].forEach((side) => {
-              addRoundedCushion(mb, side * 0.103, 1.036, 0.160, 0.020, 0.040, 0.034, 0.76, 8, 4, [0.18, 0.19, 0.23], 2.0, 0.58, 0.98, 0);
+              addRoundedCushion(mb, side * 0.103, 1.036, 0.160, 0.022, 0.042, 0.036, 0.76, 10, 4, [0.22, 0.23, 0.28], 2.0, 0.58, 0.98, 0);
+              addCylinderAxis(mb, side * 0.094, 1.036, 0.160, side * 0.100, 1.036, 0.160, 0.038, 0.038, 10, [0.04, 0.04, 0.05], 1.0, 0.4, 0.85, false, false);
             });
+            // Quai chụp đầu vòm nối liền 2 bên tai nghe (7 đoạn vòm mượt qua đỉnh đầu)
+            const arcPts = [];
+            for (let ai = 0; ai <= 6; ai++) {
+              const ang = (ai / 6) * Math.PI;
+              arcPts.push([-Math.cos(ang) * 0.104, 1.058 + Math.sin(ang) * 0.125, 0.164]);
+            }
+            for (let ai = 0; ai < arcPts.length - 1; ai++) {
+              addLimbCapsule(mb, arcPts[ai][0], arcPts[ai][1], arcPts[ai][2], arcPts[ai + 1][0], arcPts[ai + 1][1], arcPts[ai + 1][2], 0.011, 0.011, 6, [0.22, 0.23, 0.28], 2.0, 0.65, 0.98);
+            }
           } else {
-            // Kiểu 4: Tóc uốn bồng rẽ ngôi tự nhiên (Curtain Perm) bắt viền sáng đỉnh đầu sống động
+            // Kiểu 4: Tóc uốn bồng rẽ ngôi tự nhiên + Lọn tóc mái 2 bên
             addLoftedOrganicMesh(mb, [
               { y: 0.975, z: 0.218, rx: 0.076, rzF: 0.022, rzB: 0.064, ao: 0.38, colScale: 0.88 },
               { y: 1.035, z: 0.180, rx: 0.096, rzF: 0.064, rzB: 0.104, ao: 0.64, colScale: 0.96 },
               { y: 1.088, z: 0.164, rx: 0.102, rzF: 0.106, rzB: 0.116, ao: 0.88, colScale: 1.02 },
               { y: 1.132, z: 0.168, rx: 0.088, rzF: 0.096, rzB: 0.104, ao: 0.98, colScale: 1.05 },
               { y: 1.166, z: 0.174, rx: 0.038, rzF: 0.042, rzB: 0.046, ao: 1.00, colScale: 1.06 }
-            ], 15, [1, 1, 1], 8.2, 0.028, 10.0, true);
+            ], 20, [1, 1, 1], 8.2, 0.028, 12.0, true);
           }
           return mb;
         }
 
-        // Cơ thể Góc Nhìn Thứ Nhất của CHÍNH BẠN (Không có đầu/cổ để không bao giờ che camera, thấy đầu gối, vạt áo khoác đắp đùi & hai tay trên tay vịn khi nhìn xuống như Ảnh 1, 2, 4!)
+        // Cơ thể Góc Nhìn Thứ Nhất của CHÍNH BẠN (Giày sneaker có đế trắng + Đồng hồ trên cổ tay trái + Bàn tay 5 ngón thật)
         const mbSelfPov = createMB();
         [-1, 1].forEach((side) => {
           const sx = side * 0.115;
-          addLimbCapsule(mbSelfPov, side * 0.10, 0.35, 0.02, sx, 0.385, -0.30, 0.078, 0.066, 8, [0.09, 0.10, 0.13], 1.0, 0.28, 0.90);
-          addRoundedCushion(mbSelfPov, sx, 0.38, -0.32, 0.064, 0.060, 0.064, 0.72, 7, 4, [0.10, 0.11, 0.14], 1.0, 0.35, 0.94, 0);
-          addLimbCapsule(mbSelfPov, sx, 0.36, -0.32, sx * 0.96, 0.08, -0.39, 0.056, 0.042, 8, [0.08, 0.09, 0.12], 1.0, 0.22, 0.82);
-          addRoundedCushion(mbSelfPov, sx * 0.96, 0.048, -0.44, 0.052, 0.036, 0.108, 0.62, 7, 4, [0.18, 0.18, 0.22], 1.0, 0.22, 0.86, 0.04);
-          // Cẳng tay & bàn tay nghỉ tự nhiên trên tay vịn ghế
-          addLimbCapsule(mbSelfPov, side * 0.26, 0.51, -0.01, side * 0.23, 0.48, -0.18, 0.046, 0.037, 8, [0.22, 0.23, 0.27], 8.0, 0.38, 0.94);
-          addRoundedCushion(mbSelfPov, side * 0.22, 0.472, -0.22, 0.034, 0.022, 0.046, 0.70, 6, 4, [0.82, 0.65, 0.55], 8.3, 0.42, 0.94, 0.06);
+          addLimbCapsule(mbSelfPov, side * 0.10, 0.35, 0.02, sx, 0.385, -0.30, 0.080, 0.067, 10, [0.09, 0.10, 0.13], 1.0, 0.28, 0.90);
+          addRoundedCushion(mbSelfPov, sx, 0.38, -0.32, 0.065, 0.060, 0.065, 0.72, 8, 4, [0.10, 0.11, 0.14], 1.0, 0.35, 0.94, 0);
+          addLimbCapsule(mbSelfPov, sx, 0.36, -0.32, sx * 0.96, 0.10, -0.388, 0.056, 0.043, 10, [0.08, 0.09, 0.12], 1.0, 0.22, 0.82);
+          addRoundedCushion(mbSelfPov, sx * 0.96, 0.052, -0.435, 0.052, 0.034, 0.106, 0.64, 8, 4, [0.18, 0.18, 0.22], 1.0, 0.22, 0.88, 0.04);
+          addArchBox(mbSelfPov, sx * 0.96, 0.022, -0.436, 0.050, 0.011, 0.106, [0.85, 0.85, 0.88], 1.0, 0.25, 0.82, 0.08);
+          // Cẳng tay + Bo cổ tay áo + Đồng hồ cổ tay trái + Bàn tay 5 ngón nghỉ tự nhiên trên tay vịn
+          addLimbCapsule(mbSelfPov, side * 0.26, 0.51, -0.01, side * 0.23, 0.48, -0.18, 0.046, 0.037, 10, [0.22, 0.23, 0.27], 8.0, 0.38, 0.94);
+          addCylinderAxis(mbSelfPov, side * 0.236, 0.486, -0.146, side * 0.228, 0.478, -0.186, 0.040, 0.038, 10, [0.16, 0.17, 0.20], 8.0, 0.45, 0.92, false, false);
+          if (side < 0) {
+            addCylinder(mbSelfPov, -0.230, 0.502, -0.176, 0.018, 0.018, 0.008, 12, [0.72, 0.75, 0.80], 2.0, 0.65, 0.98, true);
+            addCylinder(mbSelfPov, -0.230, 0.506, -0.176, 0.014, 0.014, 0.004, 12, [0.04, 0.05, 0.08], 2.0, 0.50, 0.90, true);
+          }
+          addRoundedCushion(mbSelfPov, side * 0.22, 0.472, -0.22, 0.032, 0.018, 0.038, 0.76, 8, 4, [0.82, 0.65, 0.55], 8.3, 0.42, 0.94, 0.06);
+          addLimbCapsule(mbSelfPov, side * 0.20, 0.470, -0.21, side * 0.184, 0.464, -0.246, 0.009, 0.007, 6, [0.80, 0.63, 0.53], 8.3, 0.42, 0.94);
+          [-0.020, -0.006, 0.008, 0.022].forEach((fOff, fIdx) => {
+            const fLen = fIdx === 3 ? 0.026 : (fIdx === 1 ? 0.036 : 0.032);
+            addLimbCapsule(mbSelfPov, side * 0.22 + fOff, 0.469, -0.248, side * 0.22 + fOff, 0.458, -0.248 - fLen, 0.0075, 0.0055, 5, [0.80, 0.63, 0.53], 8.3, 0.40, 0.92);
+          });
         });
-        // Nếp áo khoác mềm phủ nhẹ ngang đùi (giống hệt phần tiền cảnh dưới cùng trong Ảnh 1 & Ảnh 2!)
-        addRoundedCushion(mbSelfPov, 0.02, 0.428, -0.19, 0.175, 0.042, 0.135, 0.58, 8, 4, [0.24, 0.23, 0.26], 8.0, 0.34, 0.92, 0.10, -0.06);
+        addRoundedCushion(mbSelfPov, 0.02, 0.428, -0.19, 0.175, 0.042, 0.135, 0.58, 10, 5, [0.24, 0.23, 0.26], 8.0, 0.34, 0.92, 0.10, -0.06);
 
-        // Hộp Bắp Rang Bơ đặt trên đùi/tay vịn
+        // Hộp Bắp Rang Bơ có viền gờ miệng + sọc trang trí & 14 hạt bắp phồng thật
         const mbPopcorn = createMB();
-        addCylinder(mbPopcorn, 0.145, 0.495, -0.14, 0.064, 0.048, 0.145, 10, [0.78, 0.11, 0.15], 1.0, 0.42, 0.96, false);
-        addRoundedCushion(mbPopcorn, 0.145, 0.575, -0.14, 0.062, 0.032, 0.062, 0.76, 8, 4, [0.96, 0.82, 0.34], 1.0, 0.62, 1.0, 0.0);
+        addCylinder(mbPopcorn, 0.145, 0.495, -0.14, 0.066, 0.048, 0.145, 14, [0.78, 0.11, 0.15], 1.0, 0.42, 0.96, false);
+        addCylinder(mbPopcorn, 0.145, 0.568, -0.14, 0.069, 0.069, 0.012, 14, [0.92, 0.78, 0.26], 2.0, 0.65, 1.0, false);
+        addCylinder(mbPopcorn, 0.145, 0.495, -0.14, 0.060, 0.051, 0.024, 14, [0.95, 0.94, 0.90], 1.0, 0.55, 0.96, false);
+        const kernels = [
+          [0, 0.006, 0, 0.022], [-0.030, 0.002, -0.018, 0.019], [0.028, 0.004, -0.016, 0.020],
+          [-0.014, 0.010, 0.026, 0.018], [0.022, 0.008, 0.022, 0.019], [-0.040, -0.004, 0.012, 0.017],
+          [0.040, -0.004, 0.006, 0.017], [-0.008, -0.002, -0.036, 0.018], [0.014, 0.016, -0.004, 0.017],
+          [-0.018, 0.014, -0.010, 0.016], [0.004, 0.022, 0.010, 0.016], [-0.028, 0.004, 0.024, 0.016],
+          [0.032, -0.002, -0.030, 0.015], [0.006, -0.004, 0.040, 0.016]
+        ];
+        kernels.forEach(([kx, ky, kz, kr], kIdx) => {
+          const kc = kIdx % 2 === 0 ? [0.98, 0.85, 0.36] : [0.99, 0.92, 0.60];
+          addRoundedCushion(mbPopcorn, 0.145 + kx, 0.576 + ky, -0.14 + kz, kr, kr * 0.85, kr, 0.82, 6, 4, kc, 1.0, 0.58, 1.0, kIdx * 0.4, kIdx * 0.3);
+        });
 
         const avBodyVariants = [0, 1, 2, 3].map(buildSeatedHumanBodyTpl);
         const avHeadVariants = [0, 1, 2, 3, 4].map(buildHumanHeadVariantTpl);
@@ -18880,7 +19143,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
         probeOff.width = 16; probeOff.height = 9;
         const probeCtx = probeOff.getContext("2d", { willReadFrequently: true });
 
-        const DUST_COUNT = 48;
+        const DUST_COUNT = 88;
         const dustSeeds = Array.from({ length: DUST_COUNT }, () => ({
           t: Math.random(), u: (Math.random() - 0.5) * 2, v: (Math.random() - 0.5) * 2, sp: 0.12 + Math.random() * 0.24, ph: Math.random() * 6.28
         }));
@@ -19416,24 +19679,40 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
                 return;
               }
 
-              // Rãnh nỉ tiêu âm tường (mat = 6)
+              // Kết cấu vi mô giải tích: Rãnh nỉ tiêu âm tường (6), Thảm nhung Lotte (7), Da ghế sần (1), Vải dệt chéo (8.0), Kim loại xước (2.0)
               if (vMat > 5.5 && vMat < 6.5) {
                 float slat = vWorldPos.z * 28.0;
                 float g = sin(slat);
                 N = normalize(N + vec3(0.0, 0.0, cos(slat) * 0.34));
                 ao *= (0.70 + 0.30 * smoothstep(-0.8, 0.6, g));
               }
-              // Hoa văn xoáy thảm nhung đỏ Lotte trên bậc thang lối đi (mat = 7)
               if (vMat > 6.5 && vMat < 7.5) {
                 float swirl = sin(vWorldPos.x * 7.5 + sin(vWorldPos.z * 6.0) * 1.8) * cos(vWorldPos.z * 7.5 - cos(vWorldPos.x * 6.0) * 1.8);
                 float carpetPattern = smoothstep(0.15, 0.75, swirl);
                 baseAlbedo = mix(baseAlbedo * 0.78, baseAlbedo * 1.36 + vec3(0.06, 0.015, 0.01), carpetPattern * 0.55);
                 baseAlbedo *= (0.92 + 0.14 * hash21(floor(vWorldPos.xz * 110.0)));
               }
-              // Nếp dệt vải tinh tế trên áo khoác / khăn choàng của khán giả (mat = 8.0)
+              if (vMat > 0.5 && vMat < 1.5) {
+                // Vân hạt da ghế công thái học đa tần số (pebbled full-grain leather)
+                vec2 pCell = (vWorldPos.xz + vec2(vWorldPos.y * 0.7, -vWorldPos.y * 0.45)) * 185.0;
+                float grainA = hash21(floor(pCell)) - 0.5;
+                float grainB = sin(pCell.x * 2.1 + grainA * 3.1) * cos(pCell.y * 2.1 - grainA * 2.7);
+                N = normalize(N + vec3(grainA * 0.055, grainB * 0.045, (grainA + grainB) * 0.035));
+                baseAlbedo *= (0.975 + 0.045 * grainB);
+              }
+              if (vMat > 1.8 && vMat < 2.5) {
+                // Vân kim loại phay xước anodized (Brushed Metal Micro-Normal)
+                float brush = sin(vWorldPos.x * 240.0 + vWorldPos.z * 190.0);
+                N = normalize(N + vec3(brush * 0.025, 0.0, -brush * 0.025));
+                baseAlbedo *= (0.97 + 0.04 * brush);
+              }
               if (vMat > 7.85 && vMat < 8.10) {
-                float weave = sin(vWorldPos.x * 85.0 + vWorldPos.y * 65.0) * 0.025;
-                baseAlbedo *= (0.98 + weave);
+                // Vải dệt chéo 2 chiều tinh tế (Twill weave)
+                float weaveA = sin(vWorldPos.x * 115.0 + vWorldPos.y * 85.0);
+                float weaveB = cos(vWorldPos.z * 115.0 - vWorldPos.y * 85.0);
+                float weave = (weaveA * 0.55 + weaveB * 0.45) * 0.032;
+                N = normalize(N + vec3(weave * 0.45, weave * 0.30, 0.0));
+                baseAlbedo *= (0.975 + weave);
               }
 
               // ÁNH SÁNG TÁN XẠ THỜI GIAN THỰC TỪ MÀN CHIẾU (tự động khép dịu về 0 khi đóng rèm nhung!)
@@ -19539,31 +19818,35 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
                 float forwardScatter = smoothstep(-0.25, 0.88, dot(-V, dirC));
                 float topFacing = clamp(N.y * 0.65 + 0.35, 0.0, 1.0);
                 if (isHair) {
-                  // Phản xạ sợi tóc Anisotropic + Halo viền tóc óng mượt nổi bật trên nền tối
+                  // Phản xạ sợi tóc Anisotropic 2 dải Kajiya-Kay + vân sợi dọc óng mượt
+                  float strandVar = 0.88 + 0.24 * sin(vWorldPos.x * 260.0 + vWorldPos.z * 190.0);
                   float hairRim = pow(1.0 - ndv, 2.25) * (0.45 + 0.55 * topFacing);
-                  float anisoSheen = pow(1.0 - abs(N.y * 0.82 - 0.22), 8.0) * max(dot(N, dirC) + 0.35, 0.0);
-                  color += (localScrCol * (0.52 * hairRim * (0.65 + 0.65 * forwardScatter) + 0.16 * anisoSheen) * scrGate) * ao;
+                  float anisoPri = pow(1.0 - abs(N.y * 0.82 - 0.22), 10.0) * max(dot(N, dirC) + 0.35, 0.0);
+                  float anisoSec = pow(1.0 - abs(N.y * 0.74 + 0.14), 16.0) * max(dot(N, dirC) + 0.20, 0.0);
+                  color += (localScrCol * strandVar * (0.54 * hairRim * (0.65 + 0.65 * forwardScatter) + 0.18 * anisoPri + 0.10 * anisoSec) * scrGate) * ao;
                 } else if (isSkin) {
                   float skinRim = pow(1.0 - ndv, 2.8) * (0.4 + 0.6 * forwardScatter);
-                  color += (localScrCol * 0.34 * skinRim + localScrCol * pow(ndh, 22.0) * 0.14) * scrGate * ao;
+                  color += (localScrCol * 0.34 * skinRim + localScrCol * pow(ndh, 24.0) * 0.15) * scrGate * ao;
                 } else if (isCloth) {
-                  // Nếp vải hoodie / khăn choàng bắt sáng viền dịu như nhung cotton (giống hệt vai áo trong Ảnh 2 & 4!)
                   float clothRim = pow(1.0 - ndv, 2.65) * (0.45 + 0.55 * topFacing);
-                  color += (localScrCol * baseAlbedo * 0.72 * clothRim * (0.55 + 0.55 * forwardScatter) * scrGate) * ao;
+                  color += (localScrCol * baseAlbedo * 0.74 * clothRim * (0.55 + 0.55 * forwardScatter) * scrGate) * ao;
                 } else {
-                  // Viền da đỏ trên đỉnh gối tựa đầu ghế trước bắt sáng màn chiếu ấm áp (giống hệt hàng ghế trước trong Ảnh 1, 2, 4!)
-                  float leatherRim = pow(1.0 - ndv, 2.85) * topFacing;
-                  color += (mix(baseAlbedo * 1.6, localScrCol * 0.65 + baseAlbedo, 0.55) * leatherRim * (0.34 * scrGate + 0.18 * uLights)
-                            + localScrCol * pow(ndh, 20.0) * 0.14 * scrGate) * ao;
+                  // Da ghế thật phản quang kép (lớp sheen mềm rộng + điểm specular sắc nét ở gờ đệm)
+                  float leatherRim = pow(1.0 - ndv, 2.75) * topFacing;
+                  float leatherSpecWide = pow(ndh, 14.0) * 0.10;
+                  float leatherSpecTight = pow(ndh, 46.0) * 0.16;
+                  color += (mix(baseAlbedo * 1.65, localScrCol * 0.65 + baseAlbedo, 0.55) * leatherRim * (0.36 * scrGate + 0.20 * uLights)
+                            + localScrCol * (leatherSpecWide + leatherSpecTight) * scrGate) * ao;
                 }
               }
 
-              // Tia phản chiếu sắc nét trên gọng kính mảnh, vành đèn âm trần & giá loa; ánh nhung tơ trên nếp rèm sân khấu
+              // Tia phản chiếu sắc nét trên kim loại phay xước & tuyết nhung micro-sheen trên nếp rèm
               if (isMetal) {
-                color += (localScrCol * pow(ndh, 42.0) * 0.85 * scrGate + baseAlbedo * fresnel * 0.25 * scrGate);
+                color += (localScrCol * (pow(ndh, 48.0) * 0.92 + pow(ndh, 12.0) * 0.18) * scrGate + baseAlbedo * fresnel * 0.32 * scrGate);
               } else if (isCurtainVelvet) {
-                float velvetRim = pow(1.0 - ndv, 2.35);
-                color += baseAlbedo * vec3(1.45, 0.85, 0.95) * velvetRim * 0.36 * ao;
+                float velvetNap = 0.88 + 0.24 * hash21(floor(vWorldPos.xy * 140.0));
+                float velvetRim = pow(1.0 - ndv, 2.25);
+                color += baseAlbedo * vec3(1.48, 0.85, 0.95) * velvetRim * 0.40 * velvetNap * ao;
               }
 
               // Phản chiếu mờ sàn đen trước màn chiếu
@@ -19719,15 +20002,15 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
 
           avatarGPU = { bPos: gl.createBuffer(), bNorm: gl.createBuffer(), bCol: gl.createBuffer(), bMat: gl.createBuffer(), bAO: gl.createBuffer(), bIdx: gl.createBuffer(), count: 0 };
 
-          // Màn chiếu phẳng cong cực nhẹ chuẩn Multiplex hiện đại (độ cong 0.34m tinh tế thay vì cong gắt)
+          // Màn chiếu phẳng cong cực nhẹ chuẩn Multiplex hiện đại (chia lưới mịn 64 cột)
           const scrVerts = [], scrUVs = [], scrIdx = [];
-          for (let i = 0; i <= 32; i++) {
-            const u = i / 32;
+          for (let i = 0; i <= 64; i++) {
+            const u = i / 64;
             const x = -6.48 + u * 12.96;
             const z = -10.02 - Math.cos((u - 0.5) * Math.PI) * 0.34;
             scrVerts.push(x, 1.15, z, x, 6.87, z);
             scrUVs.push(u, 1.0, u, 0.0);
-            if (i < 32) { const b = i * 2; scrIdx.push(b, b + 1, b + 3, b, b + 3, b + 2); }
+            if (i < 64) { const b = i * 2; scrIdx.push(b, b + 1, b + 3, b, b + 3, b + 2); }
           }
           scrBuffers = {
             bPos: mkB(new Float32Array(scrVerts), gl.ARRAY_BUFFER),
@@ -19808,7 +20091,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           }
           if (st.obsW < 20 || st.obsH < 20) return;
           const crowdCount = Object.keys(st.occupied).length;
-          const maxDpr = st.isSoftwareGL ? 0.85 : (crowdCount >= 24 ? 1.15 : (crowdCount >= 10 ? 1.25 : 1.35));
+          const maxDpr = st.isSoftwareGL ? 0.85 : (crowdCount >= 28 ? 1.45 : (crowdCount >= 12 ? 1.70 : 2.0));
           st.dpr = Math.max(0.65, Math.min(window.devicePixelRatio || 1, maxDpr) * st.dynScale);
           st.W = st.obsW; st.H = st.obsH;
           const pw = Math.round(st.W * st.dpr), ph = Math.round(st.H * st.dpr);
