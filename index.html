@@ -3543,6 +3543,42 @@
     body.theater-dimmed .imax-projector-beam {
       opacity: 0.88;
     }
+    /* Đèn rạp tự động sáng dần khi phim còn 1 phút cuối (--cv-outro-light: 0 -> 1) */
+    body.theater-dimmed.cv-outro-lighting:not(.cv-3d-screening-active) #room-view {
+      position: relative;
+    }
+    body.theater-dimmed.cv-outro-lighting:not(.cv-3d-screening-active) #room-view::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(ellipse 75% 48% at 50% 0%, rgba(255, 224, 152, 0.92) 0%, rgba(245, 197, 24, 0.34) 48%, rgba(255, 200, 110, 0.0) 84%);
+      opacity: calc(var(--cv-outro-light, 0) * 0.34);
+      transition: opacity 0.25s linear;
+    }
+    body.theater-dimmed.cv-outro-lighting .ceiling-spot {
+      opacity: calc(0.38 + var(--cv-outro-light, 0) * 0.62) !important;
+      box-shadow: 0 0 calc(12px + var(--cv-outro-light, 0) * 18px) rgba(255, 214, 120, calc(0.25 + var(--cv-outro-light, 0) * 0.65)) !important;
+    }
+    body.theater-dimmed.cv-outro-lighting .ceiling-cove-led {
+      opacity: calc(0.30 + var(--cv-outro-light, 0) * 0.70) !important;
+    }
+    body.theater-dimmed.cv-outro-lighting .wall-sconce-beam {
+      opacity: calc(0.42 + var(--cv-outro-light, 0) * 0.58) !important;
+    }
+    body.theater-dimmed.cv-outro-lighting .wall-left,
+    body.theater-dimmed.cv-outro-lighting .wall-right {
+      filter: brightness(calc(0.55 + var(--cv-outro-light, 0) * 0.45)) contrast(calc(1.12 - var(--cv-outro-light, 0) * 0.12)) !important;
+    }
+    body.theater-dimmed.cv-outro-lighting .cinema-curtain-l,
+    body.theater-dimmed.cv-outro-lighting .cinema-curtain-r {
+      filter: brightness(calc(0.58 + var(--cv-outro-light, 0) * 0.42)) contrast(calc(1.12 - var(--cv-outro-light, 0) * 0.12)) !important;
+    }
+    body.theater-dimmed.cv-outro-lighting .imax-projector-beam {
+      opacity: calc(0.88 - var(--cv-outro-light, 0) * 0.68) !important;
+    }
     /* Phối cảnh bậc thang Stadium hạ dần từ F (cao/gần nhất) -> A (thấp/sát màn) + chất liệu nhung vẫn rõ mã ghế khi tắt đèn */
     body.theater-dimmed .seat-row-tier {
       background: linear-gradient(180deg, rgba(16, 14, 20, 0.88) 0%, rgba(9, 8, 13, 0.96) 100%) !important;
@@ -18052,6 +18088,53 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       return "rowF";
     }
 
+    // Đường cong Dimmer điện ảnh: khi phim còn <= 60s cuối (và tổng thời lượng > 61s), đèn sáng mượt 0 -> 1
+    function computeCinemaOutroLightLevel(cur, dur) {
+      if (!Number.isFinite(dur) || dur <= 61 || !Number.isFinite(cur) || cur <= 0.5) return 0.0;
+      const remaining = Math.max(0, dur - cur);
+      if (remaining > 60) return 0.0;
+      const p = Math.min(1, Math.max(0, (60 - remaining) / 60));
+      const smooth = p * p * (3.0 - 2.0 * p);
+      return Math.pow(smooth, 1.25);
+    }
+    window.computeCinemaOutroLightLevel = computeCinemaOutroLightLevel;
+
+    let lastAppliedOutroCssLight = -1;
+    let outroNotifiedMovieKey = "";
+    function syncCinemaOutroLightsUI(cur, dur, room) {
+      const dimmedActive = Boolean(typeof state !== "undefined" && state.dimmed);
+      const level = dimmedActive ? computeCinemaOutroLightLevel(cur, dur) : 0.0;
+      const isLitOutro = dimmedActive && Number.isFinite(dur) && dur > 61 && Number.isFinite(cur) && cur > 0.5 && (dur - cur) <= 60;
+      if (isLitOutro) {
+        if (!document.body.classList.contains("cv-outro-lighting")) {
+          document.body.classList.add("cv-outro-lighting");
+        }
+        if (Math.abs(level - lastAppliedOutroCssLight) >= 0.005) {
+          lastAppliedOutroCssLight = level;
+          document.body.style.setProperty("--cv-outro-light", level.toFixed(3));
+        }
+        const mKey = `${room?.id || state?.currentRoomId || "room"}:${room?.movieTitle || ""}`;
+        if (outroNotifiedMovieKey !== mKey) {
+          outroNotifiedMovieKey = mKey;
+          if (typeof showToast === "function") {
+            showToast("💡 Phim còn 1 phút — đèn rạp đang bật sáng dần...", "info");
+          }
+        }
+      } else {
+        if (document.body.classList.contains("cv-outro-lighting")) {
+          document.body.classList.remove("cv-outro-lighting");
+        }
+        if (lastAppliedOutroCssLight !== 0) {
+          lastAppliedOutroCssLight = 0;
+          document.body.style.setProperty("--cv-outro-light", "0");
+        }
+        if (!dimmedActive || !Number.isFinite(dur) || !Number.isFinite(cur) || (dur - cur) > 75 || cur <= 0.5) {
+          outroNotifiedMovieKey = "";
+        }
+      }
+      return level;
+    }
+
     // =========================================================================
     // HỆ THỐNG RẠP 3D WEBGL PBR THẾ HỆ MỚI — MÔ PHỎNG RẠP LOTTE/CGV ĐỜI THỰC 99%
     // Kiến trúc Multiplex Đen Mờ • Bậc Thang LED Xanh/Đỏ & Đèn Rọi Thảm • Ghế Da Đen-Đỏ
@@ -19798,6 +19881,8 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           curtainTarget: 1.0,
           lightsLevel: 0.0,
           lightsTarget: 0.0,
+          outroLightLevel: 0.0,
+          outroRemainingSec: -1,
           movieTitle: "CINEVERSE LOTTE • IMAX LASER",
           posterUrl: "",
           posterImg: null,
@@ -21216,8 +21301,29 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           resize(false);
           const t = nowMs * 0.001;
 
-          const dlLights = st.lightsTarget - st.lightsLevel;
-          st.lightsLevel += dlLights * 0.11;
+          let autoOutroLevel = 0.0;
+          let autoOutroRem = -1;
+          let activeTex = posterTexture;
+          let activeAspect = 0.0;
+          let posterZoom = 1.0;
+          if (cfg.useLiveVideo) {
+            const videoEl = document.getElementById("html5-video-player");
+            const hostPausedCurtain = document.getElementById("screen-velvet-curtain")?.classList.contains("curtain-closed");
+            const isUpcoming = !document.getElementById("upcoming-overlay")?.classList.contains("hidden");
+            if (videoEl && !videoEl.classList.contains("hidden") && !isUpcoming) {
+              const vDur = videoEl.duration || 0;
+              const vCur = videoEl.currentTime || 0;
+              if (Number.isFinite(vDur) && vDur > 61 && vCur > 0.5) {
+                autoOutroRem = Math.max(0, vDur - vCur);
+                autoOutroLevel = computeCinemaOutroLightLevel(vCur, vDur);
+              }
+            }
+            st.outroLightLevel = autoOutroLevel;
+            st.outroRemainingSec = autoOutroRem;
+          }
+          const effectiveLightsTarget = Math.max(st.lightsTarget, autoOutroLevel);
+          const dlLights = effectiveLightsTarget - st.lightsLevel;
+          st.lightsLevel += dlLights * (cfg.useLiveVideo ? 0.055 : 0.11);
 
           const dlCurtain = st.curtainTarget - st.curtainOpen;
           st.curtainOpen += dlCurtain * 0.085;
@@ -21226,9 +21332,6 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           const dlFocus = targetFocus - st.focusBlend;
           st.focusBlend += dlFocus * 0.16;
 
-          let activeTex = posterTexture;
-          let activeAspect = 0.0;
-          let posterZoom = 1.0;
           if (cfg.useLiveVideo) {
             const videoEl = document.getElementById("html5-video-player");
             const hostPausedCurtain = document.getElementById("screen-velvet-curtain")?.classList.contains("curtain-closed");
@@ -21793,6 +21896,15 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
         spawnSeatReaction(seatId, emoji) {
           if (!roomInst.st.initialized) return;
           roomInst.spawnEmoji3D(seatId, emoji);
+        },
+        getOutroLightState() {
+          const st = roomInst.st;
+          return {
+            level: st.outroLightLevel || 0,
+            remainingSec: st.outroRemainingSec,
+            lightsLevel: st.lightsLevel || 0,
+            active: (st.outroLightLevel || 0) > 0 || (st.outroRemainingSec >= 0 && st.outroRemainingSec <= 60)
+          };
         },
         syncRoomState() {
           const roomId = state.currentRoomId;
@@ -23742,6 +23854,8 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
 
           // Tự động hiển thị phụ đề Song ngữ Tiếng Việt & Tiếng Anh cho mọi video đang phát
           renderSubtitleAtTime(room, cur);
+          // Tự động bật sáng dần đèn rạp khi phim còn <= 1 phút cuối
+          syncCinemaOutroLightsUI(cur, dur, room);
           // Tự động lưu lịch sử đang xem dở (throttle 4s/lần để không tốn CPU)
           saveWatchProgressForCurrentVideo(false);
         };
@@ -23751,6 +23865,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
     }
 
     function stopRoomVideoPlayer() {
+      syncCinemaOutroLightsUI(0, 0, null);
       if (roomVideoLoadTimeoutTimer) {
         clearTimeout(roomVideoLoadTimeoutTimer);
         roomVideoLoadTimeoutTimer = null;
@@ -23947,6 +24062,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       }
       if (videoEl && videoEl.duration) {
         videoEl.currentTime = (parseFloat(percent) / 100) * videoEl.duration;
+        syncCinemaOutroLightsUI(videoEl.currentTime || 0, videoEl.duration, typeof getEffectiveRoom === "function" && state.currentRoomId ? getEffectiveRoom(state.currentRoomId) : null);
         saveWatchProgressForCurrentVideo(true);
         broadcastRoomVideoSync("seek");
       }
@@ -25689,6 +25805,15 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       }
 
       document.body.classList.toggle("theater-dimmed", state.dimmed);
+      if (!state.dimmed) {
+        syncCinemaOutroLightsUI(0, 0, null);
+      } else {
+        const vElOutro = document.getElementById("html5-video-player");
+        if (vElOutro && vElOutro.duration) {
+          const curRoom = typeof getEffectiveRoom === "function" && state.currentRoomId ? getEffectiveRoom(state.currentRoomId) : null;
+          syncCinemaOutroLightsUI(vElOutro.currentTime || 0, vElOutro.duration, curRoom);
+        }
+      }
       if (state.dimmed) {
         state.dimmedScreenRatio = "17-9";
         document.body.setAttribute("data-screen-ratio", "17-9");
