@@ -18756,9 +18756,38 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
         addArchBox(mbBase, 0, 6.95, -9.68, 7.42, 0.028, 0.04, [0.16, 0.16, 0.19], 2.0, 0.55, 0.90, 0.03);
         addArchBox(mbBase, -7.54, 4.05, -9.58, 0.98, 3.98, 0.44, [0.014, 0.014, 0.018], 0, 0.18, 0.48, 0.03);
         addArchBox(mbBase,  7.54, 4.05, -9.58, 0.98, 3.98, 0.44, [0.014, 0.014, 0.018], 0, 0.18, 0.48, 0.03);
-        // Lá tiêu âm cánh gà dọc hai bên mép màn chiếu
+        // Lá tiêu âm cánh gà dọc hai bên mép màn chiếu + Khung viền màn chiếu IMAX Titanium phay xước & Cột dây nhung sân khấu
         [-6.68, -6.86, 6.68, 6.86].forEach((bx) => {
           addArchBox(mbBase, bx, 4.05, -9.52, 0.035, 3.30, 0.14, [0.022, 0.022, 0.027], 6.0, 0.22, 0.68, 0.04);
+        });
+        // Khung Titanium cong 16 đoạn ôm viền màn chiếu IMAX + 2 trụ nẹp đứng hai mép màn chiếu
+        for (let fi = 0; fi < 16; fi++) {
+          const u0 = fi / 16, u1 = (fi + 1) / 16;
+          const x0 = -6.54 + u0 * 13.08, x1 = -6.54 + u1 * 13.08;
+          const z0 = -9.98 - Math.cos((u0 - 0.5) * Math.PI) * 0.34;
+          const z1 = -9.98 - Math.cos((u1 - 0.5) * Math.PI) * 0.34;
+          addCylinderAxis(mbBase, x0, 6.905, z0, x1, 6.905, z1, 0.028, 0.028, 8, [0.16, 0.17, 0.20], 2.0, 0.45, 0.94, false, false);
+          addCylinderAxis(mbBase, x0, 1.115, z0, x1, 1.115, z1, 0.028, 0.028, 8, [0.16, 0.17, 0.20], 2.0, 0.45, 0.94, false, false);
+        }
+        [-6.54, 6.54].forEach((fxSide) => {
+          addArchBox(mbBase, fxSide, 4.01, -9.98, 0.042, 2.92, 0.036, [0.14, 0.15, 0.18], 2.0, 0.38, 0.92, 0.06);
+        });
+        // Cột trụ rào nhung đồng thau VIP hai cánh mũi sân khấu (Velvet Rope Stanchions)
+        [-1, 1].forEach((side) => {
+          const xOut = side * 6.85, xIn = side * 4.85, zSt = -7.88;
+          [xOut, xIn].forEach((sxPost) => {
+            addCylinder(mbBase, sxPost, 0.288, zSt, 0.125, 0.135, 0.016, 12, [0.54, 0.43, 0.22], 2.0, 0.45, 0.96, true, false);
+            addCylinder(mbBase, sxPost, 0.58, zSt, 0.019, 0.022, 0.58, 10, [0.58, 0.46, 0.24], 2.0, 0.55, 0.98, true, false);
+            addRoundedCushion(mbBase, sxPost, 0.89, zSt, 0.030, 0.030, 0.030, 0.90, 8, 4, [0.64, 0.52, 0.28], 2.0, 0.65, 1.0, 0);
+          });
+          const ropePts = [];
+          for (let ri = 0; ri <= 8; ri++) {
+            const rt = ri / 8;
+            const rx = xOut + (xIn - xOut) * rt;
+            const sag = Math.sin(rt * Math.PI) * 0.14;
+            ropePts.push([rx, 0.84 - sag, zSt]);
+          }
+          addPipingTube(mbBase, ropePts, 0.016, 7, [0.46, 0.045, 0.085], 1.30, 0.85, true);
         });
 
         // CỬA THOÁT HIỂM ĐÔI CHỐNG CHÁY BÊN PHẢI MÀN CHIẾU + THANH ĐẨY INOX + HỘP ĐÈN EXIT ĐA LỚP
@@ -19410,21 +19439,25 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
         // =====================================================================
         function buildSeatedHumanBodyTpl(styleIdx) {
           const mb = createMB();
-          const pantsCol = styleIdx === 1 ? [0.09, 0.115, 0.165] : (styleIdx === 3 ? [0.12, 0.11, 0.10] : [0.065, 0.065, 0.078]);
+          const pantsCol = styleIdx === 1 ? [0.075, 0.095, 0.140] : (styleIdx === 3 ? [0.105, 0.095, 0.088] : [0.055, 0.055, 0.068]);
           const shoeCol  = styleIdx === 0 ? [0.76, 0.76, 0.78] : (styleIdx === 2 ? [0.68, 0.66, 0.63] : [0.14, 0.14, 0.18]);
           const soleCol  = [0.88, 0.88, 0.90];
 
-          // Khung chậu & hai chân gập tự nhiên + Gấu quần + Giày Sneaker có đế cao su tách lớp
-          addRoundedCushion(mb, 0.0, 0.345, 0.085, 0.174, 0.082, 0.132, 0.76, 12, 5, pantsCol, 1.0, 0.22, 0.80, 0.05);
+          // Khung chậu & hai chân gập tự nhiên (vải dệt twill 8.0) + Thắt lưng + Giày Sneaker đa lớp
+          addRoundedCushion(mb, 0.0, 0.345, 0.085, 0.174, 0.082, 0.132, 0.76, 12, 5, pantsCol, 8.0, 0.22, 0.80, 0.05);
+          addArchBox(mb, 0.0, 0.398, 0.020, 0.028, 0.015, 0.010, [0.42, 0.44, 0.48], 2.0, 0.55, 0.96, 0.05);
           [-1, 1].forEach((side) => {
             const spread = side * (styleIdx === 2 ? 0.096 : 0.110);
-            addLimbCapsule(mb, side * 0.095, 0.355, 0.065, spread, 0.382, -0.295, 0.080, 0.065, 10, pantsCol, 1.0, 0.28, 0.90);
-            addRoundedCushion(mb, spread, 0.378, -0.312, 0.064, 0.058, 0.064, 0.82, 8, 4, pantsCol, 1.0, 0.36, 0.94, 0);
-            addLimbCapsule(mb, spread, 0.362, -0.312, spread * 0.95, 0.110, -0.380, 0.057, 0.043, 10, pantsCol, 1.0, 0.22, 0.82);
-            // Cổ tất + thân giày Sneaker + đế cao su trắng + mũi giày & lưỡi gà
-            addCylinder(mb, spread * 0.95, 0.085, -0.385, 0.036, 0.036, 0.045, 8, [0.84, 0.84, 0.86], 1.0, 0.25, 0.70, false);
+            addLimbCapsule(mb, side * 0.095, 0.355, 0.065, spread, 0.382, -0.295, 0.080, 0.065, 10, pantsCol, 8.0, 0.28, 0.90);
+            addRoundedCushion(mb, spread, 0.378, -0.312, 0.064, 0.058, 0.064, 0.82, 8, 4, pantsCol, 8.0, 0.36, 0.94, 0);
+            addLimbCapsule(mb, spread, 0.362, -0.312, spread * 0.95, 0.110, -0.380, 0.057, 0.043, 10, pantsCol, 8.0, 0.22, 0.82);
+            // Gấu quần gập + Cổ tất + Thân giày Sneaker da + Gót đệm + Lưỡi gà & dây buộc + Đế cao su
+            addCylinder(mb, spread * 0.95, 0.112, -0.380, 0.046, 0.046, 0.018, 8, pantsCol, 8.0, 0.28, 0.86, false, false);
+            addCylinder(mb, spread * 0.95, 0.085, -0.385, 0.036, 0.036, 0.045, 8, [0.84, 0.84, 0.86], 8.0, 0.25, 0.70, false);
             addRoundedCushion(mb, spread * 0.95, 0.055, -0.430, 0.049, 0.032, 0.102, 0.70, 8, 4, shoeCol, 1.0, 0.22, 0.88, 0.04);
-            addArchBox(mb, spread * 0.95, 0.025, -0.432, 0.048, 0.011, 0.102, soleCol, 1.0, 0.25, 0.82, 0.10);
+            addRoundedCushion(mb, spread * 0.95, 0.064, -0.355, 0.038, 0.022, 0.028, 0.76, 8, 3, [0.22, 0.22, 0.26], 1.0, 0.35, 0.88, 0);
+            addArchBox(mb, spread * 0.95, 0.082, -0.422, 0.024, 0.008, 0.026, [0.92, 0.92, 0.94], 8.0, 0.65, 0.96, 0.06);
+            addArchBox(mb, spread * 0.95, 0.025, -0.432, 0.048, 0.011, 0.102, soleCol, 0.0, 0.25, 0.82, 0.10);
           });
 
           // Thân trên giải phẫu 10 vòng (Eo -> Bụng -> Lồng ngực -> Ngực trên -> Bả vai -> Cầu vai -> Cổ áo)
@@ -19470,8 +19503,11 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
               { y: 0.815, z: 0.168, rx: 0.108, rzF: 0.074, rzB: 0.078, ao: 0.65, colScale: 0.84 },
               { y: 0.855, z: 0.174, rx: 0.082, rzF: 0.064, rzB: 0.068, ao: 0.92, colScale: 0.88 }
             ], 14, [0.88, 0.88, 0.92], 8.0, 0.0, 1.0, false);
-            addRoundedCushion(mb, 0.0, 0.805, 0.082, 0.064, 0.048, 0.032, 0.78, 8, 4, [0.90, 0.90, 0.92], 1.0, 0.45, 0.94, -0.14);
+            addRoundedCushion(mb, 0.0, 0.805, 0.082, 0.064, 0.048, 0.032, 0.78, 8, 4, [0.90, 0.90, 0.92], 8.0, 0.45, 0.94, -0.14);
             addCylinderAxis(mb, 0.0, 0.42, -0.025, 0.0, 0.81, 0.082, 0.006, 0.006, 6, [0.64, 0.66, 0.72], 2.0, 0.65, 0.98, true, true);
+            [-0.042, 0.042].forEach((lx) => {
+              addPipingTube(mb, [[lx * 1.35, 0.82, 0.095], [lx, 0.68, 0.040], [lx * 0.65, 0.45, -0.015]], 0.007, 5, [0.82, 0.82, 0.86], 8.0, 0.88, true);
+            });
           } else {
             // Kiểu 3: Áo len cổ lọ dệt kim dày + Gân cổ lọ
             addLoftedOrganicMesh(mb, [
@@ -19567,6 +19603,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             [-1, 1].forEach((side) => {
               addCylinderAxis(mb, side * 0.034, 1.046, 0.062, side * 0.034, 1.046, 0.058, 0.019, 0.019, 12, [0.78, 0.80, 0.86], 2.0, 0.85, 1.0, false, false);
               addLimbCapsule(mb, side * 0.052, 1.048, 0.061, side * 0.088, 1.044, 0.156, 0.0022, 0.0020, 5, [0.72, 0.75, 0.82], 2.0, 0.75, 0.98);
+              addLimbCapsule(mb, side * 0.025, 1.135, 0.095, side * 0.062, 1.078, 0.072, 0.015, 0.009, 6, [0.96, 0.96, 0.96], 8.2, 0.68, 0.98);
             });
             addLimbCapsule(mb, -0.015, 1.048, 0.060, 0.015, 1.048, 0.060, 0.0022, 0.0022, 5, [0.78, 0.80, 0.86], 2.0, 0.85, 1.0);
           } else if (variantIdx === 1) {
@@ -19638,11 +19675,11 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
         const mbSelfPov = createMB();
         [-1, 1].forEach((side) => {
           const sx = side * 0.115;
-          addLimbCapsule(mbSelfPov, side * 0.10, 0.35, 0.02, sx, 0.385, -0.30, 0.080, 0.067, 10, [0.09, 0.10, 0.13], 1.0, 0.28, 0.90);
-          addRoundedCushion(mbSelfPov, sx, 0.38, -0.32, 0.065, 0.060, 0.065, 0.72, 8, 4, [0.10, 0.11, 0.14], 1.0, 0.35, 0.94, 0);
-          addLimbCapsule(mbSelfPov, sx, 0.36, -0.32, sx * 0.96, 0.10, -0.388, 0.056, 0.043, 10, [0.08, 0.09, 0.12], 1.0, 0.22, 0.82);
+          addLimbCapsule(mbSelfPov, side * 0.10, 0.35, 0.02, sx, 0.385, -0.30, 0.080, 0.067, 10, [0.09, 0.10, 0.13], 8.0, 0.28, 0.90);
+          addRoundedCushion(mbSelfPov, sx, 0.38, -0.32, 0.065, 0.060, 0.065, 0.72, 8, 4, [0.10, 0.11, 0.14], 8.0, 0.35, 0.94, 0);
+          addLimbCapsule(mbSelfPov, sx, 0.36, -0.32, sx * 0.96, 0.10, -0.388, 0.056, 0.043, 10, [0.08, 0.09, 0.12], 8.0, 0.22, 0.82);
           addRoundedCushion(mbSelfPov, sx * 0.96, 0.052, -0.435, 0.052, 0.034, 0.106, 0.64, 8, 4, [0.18, 0.18, 0.22], 1.0, 0.22, 0.88, 0.04);
-          addArchBox(mbSelfPov, sx * 0.96, 0.022, -0.436, 0.050, 0.011, 0.106, [0.85, 0.85, 0.88], 1.0, 0.25, 0.82, 0.08);
+          addArchBox(mbSelfPov, sx * 0.96, 0.022, -0.436, 0.050, 0.011, 0.106, [0.85, 0.85, 0.88], 0.0, 0.25, 0.82, 0.08);
           // Cẳng tay + Bo cổ tay áo + Đồng hồ cổ tay trái + Bàn tay 5 ngón nghỉ tự nhiên trên tay vịn
           addLimbCapsule(mbSelfPov, side * 0.26, 0.51, -0.01, side * 0.23, 0.48, -0.18, 0.046, 0.037, 10, [0.22, 0.23, 0.27], 8.0, 0.38, 0.94);
           addCylinderAxis(mbSelfPov, side * 0.236, 0.486, -0.146, side * 0.228, 0.478, -0.186, 0.040, 0.038, 10, [0.16, 0.17, 0.20], 8.0, 0.45, 0.92, false, false);
@@ -20268,6 +20305,56 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
               return fract(p.x * p.y);
             }
 
+            float D_GGX(float ndh, float rough) {
+              float a = rough * rough;
+              float a2 = a * a;
+              float denom = ndh * ndh * (a2 - 1.0) + 1.0;
+              return a2 / max(3.14159265 * denom * denom, 0.0001);
+            }
+
+            float G_Smith(float ndv, float ndl, float rough) {
+              float r = rough + 1.0;
+              float k = (r * r) * 0.125;
+              float gv = ndv / (ndv * (1.0 - k) + k);
+              float gl = ndl / (ndl * (1.0 - k) + k);
+              return gv * gl;
+            }
+
+            vec3 F_Schlick(float cosTheta, vec3 F0) {
+              float p = clamp(1.0 - cosTheta, 0.0, 1.0);
+              float p2 = p * p;
+              return F0 + (1.0 - F0) * (p2 * p2 * p);
+            }
+
+            vec3 F_SchlickRoughness(float cosTheta, vec3 F0, float rough) {
+              float p = clamp(1.0 - cosTheta, 0.0, 1.0);
+              float p2 = p * p;
+              return F0 + (max(vec3(1.0 - rough), F0) - F0) * (p2 * p2 * p);
+            }
+
+            vec3 evalCookTorrancePBR(vec3 N, vec3 V, vec3 L, vec3 albedoLin, float rough, float metallic, vec3 F0, float clearcoat, vec3 lightCol) {
+              float ndl = max(dot(N, L), 0.0);
+              if (ndl <= 0.0001) return vec3(0.0);
+              float ndv = max(dot(N, V), 0.04);
+              vec3 H = normalize(L + V);
+              float ndh = max(dot(N, H), 0.0);
+              float vdh = max(dot(V, H), 0.0);
+              float D = D_GGX(ndh, rough);
+              float G = G_Smith(ndv, ndl, rough);
+              vec3 F = F_Schlick(vdh, F0);
+              vec3 spec = (D * G * F) / max(4.0 * ndv * ndl, 0.001);
+              if (clearcoat > 0.001) {
+                float Dc = D_GGX(ndh, 0.17);
+                float Gc = G_Smith(ndv, ndl, 0.17);
+                float qf = max(1.0 - vdh, 0.0001);
+                float qf2 = qf * qf;
+                float Fc = 0.04 + 0.96 * (qf2 * qf2 * qf);
+                spec += vec3((Dc * Gc * Fc * clearcoat) / max(4.0 * ndv * ndl, 0.001));
+              }
+              vec3 kD = (vec3(1.0) - F) * (1.0 - metallic);
+              return (kD * (albedoLin * 0.31830989) + spec * 1.15) * lightCol * ndl;
+            }
+
             vec3 evalWallWasher(vec3 lp, vec3 N, bool sideMatch, float power) {
               if (power < 0.002) return vec3(0.0);
               vec3 toL = lp - vWorldPos;
@@ -20302,28 +20389,64 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
                 return;
               }
 
-              // Kết cấu vi mô giải tích: Rãnh nỉ tiêu âm tường (6), Thảm nhung Lotte (7), Da ghế sần (1), Vải dệt chéo (8.0), Kim loại xước (2.0)
+              bool isCloth = (vMat > 7.85 && vMat < 8.10);
+              bool isHair  = (vMat > 8.15 && vMat < 8.25);
+              bool isSkin  = (vMat > 8.25 && vMat < 8.40);
+              bool isHuman = (isCloth || isHair || isSkin);
+              bool isMetal = (vMat > 1.8 && vMat < 2.5);
+              bool isLeather = (vMat > 0.5 && vMat <= 1.22);
+              bool isCocoon  = (vMat >= 1.22 && vMat < 1.45);
+              bool isCurtainVelvet = (vMat > 4.05 && vMat < 4.25);
+              bool isCarpet = (vMat > 6.5 && vMat < 7.5);
+              bool isFloorOrCarpet = (vMat < 0.45 && vWorldPos.y < 3.4) || isCarpet;
+
+              // Thông số PBR vật lý chuẩn UE5 cho từng bề mặt
+              float rough = 0.84;
+              float metallic = 0.0;
+              float clearcoat = 0.0;
+              float sheenWeight = 0.0;
+
+              // Kết cấu vi mô giải tích + biến thiên Roughness & Micro-Normal theo từng chất liệu
               if (vMat > 5.5 && vMat < 6.5) {
                 float slat = vWorldPos.z * 28.0;
                 float g = sin(slat);
                 N = normalize(N + vec3(0.0, 0.0, cos(slat) * 0.34));
                 ao *= (0.70 + 0.30 * smoothstep(-0.8, 0.6, g));
+                rough = mix(0.88, 0.68, g * 0.5 + 0.5);
               }
-              if (vMat > 6.5 && vMat < 7.5) {
+              if (isCarpet) {
                 float swirl = sin(vWorldPos.x * 7.5 + sin(vWorldPos.z * 6.0) * 1.8) * cos(vWorldPos.z * 7.5 - cos(vWorldPos.x * 6.0) * 1.8);
                 float carpetPattern = smoothstep(0.15, 0.75, swirl);
-                baseAlbedo = mix(baseAlbedo * 0.78, baseAlbedo * 1.36 + vec3(0.06, 0.015, 0.01), carpetPattern * 0.55);
-                baseAlbedo *= (0.92 + 0.14 * hash21(floor(vWorldPos.xz * 110.0)));
+                float carpetNap = hash21(floor(vWorldPos.xz * 125.0));
+                baseAlbedo = mix(baseAlbedo * 0.76, baseAlbedo * 1.38 + vec3(0.06, 0.014, 0.01), carpetPattern * 0.55);
+                baseAlbedo *= (0.91 + 0.16 * carpetNap);
+                N = normalize(N + vec3((carpetNap - 0.5) * 0.08, 0.0, (fract(carpetNap * 13.7) - 0.5) * 0.08));
+                rough = mix(0.92, 0.74, carpetPattern * 0.6 + carpetNap * 0.4);
+                sheenWeight = 0.28;
               }
-              if (vMat > 0.5 && vMat <= 1.22) {
-                // Vân hạt da ghế công thái học đa tần số (pebbled full-grain leather)
+              if (isFloorOrCarpet && vWorldPos.z > -5.5 && vWorldPos.z < 7.2) {
+                // Bóng tiếp xúc chân hàng ghế & khe bậc thang trên sàn thảm (Grounded Contact Shadow)
+                float rFloat = clamp(floor((vWorldPos.z + 5.12) / 1.94), 0.0, 5.0);
+                float zSeatRow = -4.20 + rFloat * 1.94;
+                float dSeatZ = abs(vWorldPos.z - zSeatRow);
+                float inBay = smoothstep(0.68, 1.02, abs(abs(vWorldPos.x) - 3.02));
+                float yTopRow = 0.25 + rFloat * 0.49;
+                float floorMask = 1.0 - smoothstep(yTopRow + 0.02, yTopRow + 0.14, vWorldPos.y);
+                ao *= (1.0 - 0.56 * exp(-dSeatZ * dSeatZ * 7.8) * inBay * floorMask);
+                float dRiser = abs(vWorldPos.z - (-5.12 + rFloat * 1.94));
+                ao *= (1.0 - 0.28 * exp(-dRiser * dRiser * 42.0));
+              }
+              if (isLeather) {
+                // Da bò Nappa + Lỗ thông hơi vi mô + Biến thiên độ nhám vật lý
                 vec2 pCell = (vWorldPos.xz + vec2(vWorldPos.y * 0.7, -vWorldPos.y * 0.45)) * 185.0;
                 float grainA = hash21(floor(pCell)) - 0.5;
                 float grainB = sin(pCell.x * 2.1 + grainA * 3.1) * cos(pCell.y * 2.1 - grainA * 2.7);
-                N = normalize(N + vec3(grainA * 0.055, grainB * 0.045, (grainA + grainB) * 0.035));
+                N = normalize(N + vec3(grainA * 0.058, grainB * 0.048, (grainA + grainB) * 0.036));
                 baseAlbedo *= (0.975 + 0.045 * grainB);
+                rough = clamp(0.36 + grainA * 0.10 - N.y * 0.06, 0.26, 0.52);
+                clearcoat = 0.28;
                 if (vMat > 1.08) {
-                  // Da chần chỉ quả trám cho đệm VIP & Sweetbox (rãnh chỉ lõm + phồng múi đệm + mũi chỉ khâu)
+                  // Da chần chỉ quả trám + Mũi chỉ khâu + Lỗ thoát khí Nappa (Perforated Leather Micro-Pores)
                   vec2 qUV = vec2((vWorldPos.x + vWorldPos.y * 1.15 - vWorldPos.z * 0.45) * 14.5, (vWorldPos.x - vWorldPos.y * 1.15 + vWorldPos.z * 0.45) * 14.5);
                   vec2 qF = fract(qUV) - 0.5;
                   float dX = abs(qF.x), dY = abs(qF.y);
@@ -20331,36 +20454,61 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
                   float qCrease = smoothstep(0.0, 0.14, dSeam);
                   float tuftDirX = dX < dY ? sign(qF.x) : 0.0;
                   float tuftDirY = dY <= dX ? sign(qF.y) : 0.0;
-                  float ridgeSlope = exp(-dSeam * 18.0) * 0.24;
+                  float ridgeSlope = exp(-dSeam * 18.0) * 0.26;
                   N = normalize(N + vec3(tuftDirX * ridgeSlope, tuftDirY * ridgeSlope * 0.75, 0.0));
-                  ao *= mix(0.42, 1.04, qCrease);
+                  ao *= mix(0.40, 1.04, qCrease);
+                  float poreMask = smoothstep(0.10, 0.18, dSeam);
+                  vec2 poreCell = fract(qUV * 7.0) - 0.5;
+                  float pore = 1.0 - smoothstep(0.18, 0.34, length(poreCell));
+                  ao *= (1.0 - pore * 0.14 * poreMask);
                   float stitchDash = step(0.45, fract((dX < dY ? qUV.y : qUV.x) * 8.0)) * (1.0 - smoothstep(0.0, 0.035, dSeam));
                   baseAlbedo = mix(baseAlbedo, baseAlbedo * 1.48 + vec3(0.06, 0.02, 0.02), stitchDash * 0.55);
+                  rough = mix(0.54, clamp(0.32 + pore * 0.14, 0.26, 0.48), qCrease);
+                  clearcoat = mix(0.06, 0.34, qCrease);
                 }
               }
-              if (vMat >= 1.22 && vMat < 1.45) {
-                // Vải nỉ tiêu âm dệt dày (Woven Acoustic Boucle) cho mặt ngoài vách kén Sweetbox
+              if (isCocoon) {
                 vec2 wCell = vWorldPos.zy * 145.0 + vec2(vWorldPos.x * 95.0, 0.0);
                 float wTex = sin(wCell.x) * cos(wCell.y);
-                N = normalize(N + vec3(wTex * 0.04, cos(wCell.y) * 0.03, sin(wCell.x) * 0.04));
+                N = normalize(N + vec3(wTex * 0.045, cos(wCell.y) * 0.035, sin(wCell.x) * 0.045));
                 baseAlbedo *= (0.94 + 0.08 * wTex);
+                rough = 0.86;
+                sheenWeight = 0.45;
               }
-              if (vMat > 1.8 && vMat < 2.5) {
-                // Vân kim loại phay xước anodized (Brushed Metal Micro-Normal)
+              if (isMetal) {
                 float brush = sin(vWorldPos.x * 240.0 + vWorldPos.z * 190.0);
-                N = normalize(N + vec3(brush * 0.025, 0.0, -brush * 0.025));
+                N = normalize(N + vec3(brush * 0.028, 0.0, -brush * 0.028));
                 baseAlbedo *= (0.97 + 0.04 * brush);
+                metallic = 0.92;
+                rough = clamp(0.24 + brush * 0.05, 0.18, 0.34);
               }
-              if (vMat > 7.85 && vMat < 8.10) {
-                // Vải dệt chéo 2 chiều tinh tế (Twill weave)
+              if (isCurtainVelvet) {
+                float velvetNap = 0.88 + 0.24 * hash21(floor(vWorldPos.xy * 140.0));
+                baseAlbedo *= velvetNap;
+                rough = 0.88;
+                sheenWeight = 0.65;
+              }
+              if (isCloth) {
                 float weaveA = sin(vWorldPos.x * 115.0 + vWorldPos.y * 85.0);
                 float weaveB = cos(vWorldPos.z * 115.0 - vWorldPos.y * 85.0);
                 float weave = (weaveA * 0.55 + weaveB * 0.45) * 0.032;
-                N = normalize(N + vec3(weave * 0.45, weave * 0.30, 0.0));
+                N = normalize(N + vec3(weave * 0.48, weave * 0.32, 0.0));
                 baseAlbedo *= (0.975 + weave);
+                rough = 0.85;
+                sheenWeight = 0.38;
+              } else if (isSkin) {
+                rough = 0.44;
+              } else if (isHair) {
+                rough = 0.36;
+              } else if (vMat > 4.5 && vMat < 5.5) {
+                rough = 0.24;
               }
 
-              // ÁNH SÁNG TÁN XẠ THỜI GIAN THỰC TỪ MÀN CHIẾU (tự động khép dịu về 0 khi đóng rèm nhung!)
+              // Đưa albedo về không gian tuyến tính cân chỉnh theo thang vật liệu rạp thực tế
+              vec3 albedoLin = pow(max(baseAlbedo, vec3(0.0015)), vec3(1.55));
+              vec3 F0 = mix(vec3(0.04), albedoLin, metallic);
+
+              // ÁNH SÁNG MÀN CHIẾU IMAX THỜI GIAN THỰC + INTER-ROW OCCLUSION
               float scrGate = smoothstep(0.02, 0.94, uCurtainOpen);
               vec3 scrPosL = vec3(-4.5, 3.95, -10.05);
               vec3 scrPosC = vec3( 0.0, 3.95, -10.35);
@@ -20369,37 +20517,36 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
               float attL = 1.0 / (1.0 + 0.015 * dot(dL, dL));
               float attC = 1.0 / (1.0 + 0.011 * dot(dC, dC));
               float attR = 1.0 / (1.0 + 0.015 * dot(dR, dR));
-              vec3 dirC = normalize(dC);
+              vec3 dirL = normalize(dL), dirC = normalize(dC), dirR = normalize(dR);
 
-              // Wrap-lighting tự nhiên cho da người (8.3) và vải áo (8.0) để không bị gắt bóng đen cứng
-              bool isCloth = (vMat > 7.85 && vMat < 8.10);
-              bool isHair  = (vMat > 8.15 && vMat < 8.25);
-              bool isSkin  = (vMat > 8.25 && vMat < 8.40);
-              bool isHuman = (isCloth || isHair || isSkin);
-              float wrap = isSkin ? 0.42 : (isHuman ? 0.30 : 0.18);
+              float wrap = isSkin ? 0.42 : (isHuman ? 0.30 : 0.20);
+              vec3 localScrCol = vWorldPos.x < -1.6 ? mix(uScreenColC, uScreenColL, 0.65) : (vWorldPos.x > 1.6 ? mix(uScreenColC, uScreenColR, 0.65) : uScreenColC);
 
-              vec3 screenIrr = (
-                uScreenColL * (max((dot(N, normalize(dL)) + wrap) / (1.0 + wrap), 0.0) * 0.88 + 0.12) * attL +
-                uScreenColC * (max((dot(N, dirC) + wrap) / (1.0 + wrap), 0.0) * 1.05 + 0.16) * attC +
-                uScreenColR * (max((dot(N, normalize(dR)) + wrap) / (1.0 + wrap), 0.0) * 0.88 + 0.12) * attR
-              ) * 1.52 * scrGate;
+              // Thành phần phản xạ tán xạ mềm rộng từ cả 3 vùng màn chiếu (Linear Indirect Bounce)
+              vec3 screenBounce = (
+                uScreenColL * (max((dot(N, dirL) + wrap) / (1.0 + wrap), 0.0) * 0.85 + 0.15) * attL +
+                uScreenColC * (max((dot(N, dirC) + wrap) / (1.0 + wrap), 0.0) * 1.05 + 0.18) * attC +
+                uScreenColR * (max((dot(N, dirR) + wrap) / (1.0 + wrap), 0.0) * 0.85 + 0.15) * attR
+              ) * 0.95 * scrGate;
 
-              // Quầng sáng hắt nhẹ lên vòm trần đen mờ và hốc màn chiếu (giống hệt vùng trần sáng dịu trong Ảnh 1, 2, 4!)
+              // Ánh sáng trực tiếp Cook-Torrance GGX từ màn chiếu (tạo điểm phản quang chân thực trên da & kim loại)
+              vec3 directScr = evalCookTorrancePBR(N, V, dirC, albedoLin, rough, metallic, F0, clearcoat, uScreenColC * (attC * 3.15 * scrGate));
+
+              // Quầng sáng hắt trần & hốc màn chiếu
               if (vWorldPos.y > 7.1) {
                 float ceilGrazing = exp(-max(0.0, vWorldPos.z - (-9.8)) * 0.16);
-                screenIrr += uScreenColC * ceilGrazing * 0.55 * scrGate;
+                screenBounce += uScreenColC * ceilGrazing * 0.58 * scrGate;
               }
               if (vWorldPos.z < -9.35) {
                 float haloMask = exp(-max(0.0, vWorldPos.z - (-10.15)) * 2.1);
-                screenIrr += uScreenColC * haloMask * 0.24 * scrGate;
+                screenBounce += uScreenColC * haloMask * 0.26 * scrGate;
               }
 
-              // Ánh sáng xanh ngọc hắt nhẹ quanh hốc biển EXIT bên phải màn chiếu (x=7.36, y=3.04, z=-9.44)
+              // Ánh sáng xanh ngọc biển EXIT & Đèn rọi lối đi
               vec3 dExit = vec3(7.32, 2.98, -9.38) - vWorldPos;
               float exitD2 = dot(dExit, dExit);
-              vec3 exitGlow = exitD2 < 5.5 ? vec3(0.04, 0.88, 0.38) * (0.28 / (1.0 + 3.2 * exitD2)) : vec3(0.0);
+              vec3 exitGlow = exitD2 < 5.5 ? vec3(0.03, 0.82, 0.34) * (0.28 / (1.0 + 3.2 * exitD2)) : vec3(0.0);
 
-              // Quầng đèn rọi tròn trắng ấm trên mặt thảm bậc thang 2 lối đi (x = ±2.86 ở hàng B, D, F — đúng chấm đèn sáng tròn trong Ảnh 1 & 2!)
               vec3 aislePool = vec3(0.0);
               if (vWorldPos.y < 3.5 && (abs(abs(vWorldPos.x) - 2.95) < 1.05)) {
                 float axSign = vWorldPos.x < 0.0 ? -2.86 : 2.86;
@@ -20408,17 +20555,16 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
                   vec3 puckPos = vec3(axSign, 0.28 + rIdxF * 0.49, -5.12 + rIdxF * 1.94 + 0.52);
                   vec3 dp = vWorldPos - puckPos;
                   float dist2 = dp.x * dp.x + dp.z * dp.z + dp.y * dp.y * 4.0;
-                  aislePool += vec3(1.0, 0.90, 0.72) * exp(-dist2 * 14.0) * 0.75;
+                  aislePool += vec3(1.0, 0.86, 0.62) * exp(-dist2 * 14.0) * 0.72;
                 }
-                // Ánh xanh lá li ti hắt sát mép bậc thang từ bảng số ghế LED xanh
                 float edgeDist = abs(abs(vWorldPos.x) - 3.58);
                 if (edgeDist < 0.35) {
-                  aislePool += vec3(0.03, 0.75, 0.28) * exp(-edgeDist * 12.0) * 0.14;
+                  aislePool += vec3(0.02, 0.72, 0.24) * exp(-edgeDist * 12.0) * 0.14;
                 }
               }
 
-              // Đèn tường chỉ bật khi uLights > 0 (bật đèn rạp); khi tắt đèn xem phim = 0.0 tuyệt đối!
-              float lampPow = pow(clamp(uLights, 0.0, 1.0), 1.4) * 1.45;
+              // HỆ ĐÈN RẠP KHI BẬT ĐÈN: Wall Washers + O(1) Nearest Ceiling Downlight IES Spotlights (Cook-Torrance GGX)
+              float lampPow = pow(clamp(uLights, 0.0, 1.0), 1.35) * 1.55;
               bool sideL = (vWorldPos.x < -8.25);
               bool sideR = (vWorldPos.x >  8.25);
               vec3 sconceLight = lampPow > 0.002 ? (
@@ -20430,98 +20576,95 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
                 evalWallWasher(vec3( 8.42, 3.85,  4.9), N, sideR, lampPow)
               ) : vec3(0.0);
 
-              // Nền tối sâu thẳm chân thực khi tắt đèn (0.0065 thay vì 0.052 sáng giả tạo!)
-              vec3 houseLight = mix(vec3(0.007, 0.007, 0.010), vec3(0.74, 0.66, 0.56), uLights) * (max(N.y, 0.0) * 0.65 + 0.35);
+              vec3 spotPBR = vec3(0.0);
+              if (uLights > 0.005) {
+                float sxLight = abs(vWorldPos.x) > 3.225 ? (vWorldPos.x < 0.0 ? -4.8 : 4.8) : (vWorldPos.x < 0.0 ? -1.65 : 1.65);
+                float szLight = clamp(floor((vWorldPos.z + 7.4) / 2.8 + 0.5), 0.0, 4.0) * 2.8 - 7.4;
+                float syLight = 7.92 - (-1.2 - szLight) * 0.055;
+                vec3 toSpot = vec3(sxLight, syLight, szLight) - vWorldPos;
+                float d2S = dot(toSpot, toSpot);
+                vec3 Lspot = toSpot * inversesqrt(max(d2S, 0.0001));
+                float iesCone = smoothstep(0.28, 0.86, Lspot.y);
+                float spotAtt = iesCone / (1.0 + 0.055 * d2S);
+                spotPBR = evalCookTorrancePBR(N, V, Lspot, albedoLin, rough, metallic, F0, clearcoat, vec3(1.0, 0.86, 0.60) * (spotAtt * 7.8 * uLights));
+              }
 
-              bool isMetal = (vMat > 1.8 && vMat < 2.5);
-              bool isCurtainVelvet = (vMat > 4.05 && vMat < 4.25);
-              vec3 envLight = vec3(0.005, 0.005, 0.008) + houseLight + screenIrr + sconceLight + aislePool + exitGlow;
+              // Ánh sáng vòm trần rạp & nền tối sâu chuẩn rạp thực
+              vec3 houseBounce = mix(vec3(0.003, 0.003, 0.005), vec3(0.68, 0.58, 0.46), uLights) * (max(N.y, 0.0) * 0.65 + 0.35);
+              vec3 envIrr = vec3(0.003, 0.003, 0.005) + houseBounce + screenBounce + sconceLight + aislePool + exitGlow;
               if (isCurtainVelvet) {
-                // Đèn hắt diềm sân khấu dịu nhẹ chiếu xuống rèm nhung đỏ rượu vang khi đóng rèm trong phòng tối
                 float headerWash = exp(-max(0.0, 6.95 - vWorldPos.y) * 0.28) * 0.42 + exp(-max(0.0, vWorldPos.y - 1.10) * 0.55) * 0.16;
-                envLight += vec3(1.0, 0.72, 0.48) * headerWash * (1.0 - scrGate * 0.78);
+                envIrr += vec3(1.0, 0.72, 0.48) * headerWash * (1.0 - scrGate * 0.78);
               }
-
-              // Subsurface tán xạ hồng ấm dưới da người thật (tai, má, cổ, bàn tay)
               if (isSkin) {
-                float sss = clamp(0.35 - dot(N, dirC), 0.0, 1.0) * 0.22 * scrGate;
-                envLight += uScreenColC * vec3(1.05, 0.52, 0.38) * sss;
+                float sss = clamp(0.35 - dot(N, dirC), 0.0, 1.0) * 0.24 * scrGate;
+                envIrr += uScreenColC * vec3(1.05, 0.52, 0.38) * sss;
               }
 
-              vec3 color = isMetal
-                ? baseAlbedo * (vec3(0.04, 0.04, 0.05) + sconceLight * 0.60 + houseLight * 0.70 + screenIrr * 0.55) * ao
-                : baseAlbedo * envLight * ao;
+              vec3 diffuseBounce = albedoLin * (1.0 - metallic * 0.88) * envIrr;
+              vec3 color = (diffuseBounce + directScr + spotPBR) * ao;
 
+              float ndv = max(dot(N, V), 0.0);
               vec3 Hscr = normalize(dirC + V);
               float ndh = max(dot(N, Hscr), 0.0);
-              float ndv = max(dot(N, V), 0.0);
-              float fresnel = pow(1.0 - ndv, 3.4);
-              vec3 localScrCol = vWorldPos.x < -1.6 ? mix(uScreenColC, uScreenColL, 0.65) : (vWorldPos.x > 1.6 ? mix(uScreenColC, uScreenColR, 0.65) : uScreenColC);
 
-              // TÁN XẠ VIỀN MÀN CHIẾU (SCREEN-RIM BACKSCATTER) LÊN ĐỈNH GHẾ DA ĐỎ, TÓC, VAI ÁO CHOÀNG & DA NGƯỜI (Linh hồn của 4 bức ảnh thật!)
-              if ((vMat > 0.5 && vMat <= 1.22) || isHuman) {
-                float forwardScatter = smoothstep(-0.25, 0.88, dot(-V, dirC));
-                float topFacing = clamp(N.y * 0.65 + 0.35, 0.0, 1.0);
-                if (isHair) {
-                  // Phản xạ sợi tóc Anisotropic 2 dải Kajiya-Kay + vân sợi dọc óng mượt
-                  float strandVar = 0.88 + 0.24 * sin(vWorldPos.x * 260.0 + vWorldPos.z * 190.0);
-                  float hairRim = pow(1.0 - ndv, 2.25) * (0.45 + 0.55 * topFacing);
-                  float anisoPri = pow(1.0 - abs(N.y * 0.82 - 0.22), 10.0) * max(dot(N, dirC) + 0.35, 0.0);
-                  float anisoSec = pow(1.0 - abs(N.y * 0.74 + 0.14), 16.0) * max(dot(N, dirC) + 0.20, 0.0);
-                  color += (localScrCol * strandVar * (0.54 * hairRim * (0.65 + 0.65 * forwardScatter) + 0.18 * anisoPri + 0.10 * anisoSec) * scrGate) * ao;
-                } else if (isSkin) {
-                  float skinRim = pow(1.0 - ndv, 2.8) * (0.4 + 0.6 * forwardScatter);
-                  color += (localScrCol * 0.34 * skinRim + localScrCol * pow(ndh, 24.0) * 0.15) * scrGate * ao;
-                } else if (isCloth) {
-                  float clothRim = pow(1.0 - ndv, 2.65) * (0.45 + 0.55 * topFacing);
-                  color += (localScrCol * baseAlbedo * 0.74 * clothRim * (0.55 + 0.55 * forwardScatter) * scrGate) * ao;
-                } else {
-                  // Da ghế thật phản quang kép (lớp sheen mềm rộng + điểm specular sắc nét ở gờ đệm + phản quang đèn trần rạp)
-                  float leatherRim = pow(1.0 - ndv, 2.75) * topFacing;
-                  float leatherSpecWide = pow(ndh, 14.0) * 0.10;
-                  float leatherSpecTight = pow(ndh, 46.0) * 0.16;
-                  vec3 Hceil = normalize(vec3(0.0, 1.0, -0.15) + V);
-                  float houseSpec = uLights > 0.01 ? pow(max(dot(N, Hceil), 0.0), 20.0) * 0.14 * uLights : 0.0;
-                  color += (mix(baseAlbedo * 1.65, localScrCol * 0.65 + baseAlbedo, 0.55) * leatherRim * (0.36 * scrGate + 0.22 * uLights)
-                            + localScrCol * (leatherSpecWide + leatherSpecTight) * scrGate
-                            + vec3(1.0, 0.88, 0.68) * houseSpec) * ao;
-                }
-              }
-
-              // Tia phản chiếu sắc nét trên kim loại phay xước, vải nỉ kén Sweetbox & tuyết nhung micro-sheen trên nếp rèm
-              if (isMetal) {
-                vec3 HceilM = normalize(vec3(0.0, 1.0, -0.15) + V);
-                float ndhm = max(dot(N, HceilM), 0.0);
-                vec3 metalHouse = uLights > 0.01 ? vec3(1.0, 0.90, 0.72) * (pow(ndhm, 36.0) * 0.42 + pow(ndhm, 10.0) * 0.10) * uLights * ao : vec3(0.0);
-                color += (localScrCol * (pow(ndh, 48.0) * 0.92 + pow(ndh, 12.0) * 0.18) * scrGate + baseAlbedo * fresnel * 0.32 * scrGate + metalHouse);
-              } else if (vMat >= 1.22 && vMat < 1.45) {
-                float cocoonRim = pow(1.0 - ndv, 2.35);
-                color += mix(baseAlbedo * 1.45, localScrCol * 0.42 + baseAlbedo, 0.45) * cocoonRim * 0.28 * ao * (0.25 + 0.75 * scrGate);
-              } else if (isCurtainVelvet) {
-                float velvetNap = 0.88 + 0.24 * hash21(floor(vWorldPos.xy * 140.0));
-                float velvetRim = pow(1.0 - ndv, 2.25);
-                color += baseAlbedo * vec3(1.48, 0.85, 0.95) * velvetRim * 0.40 * velvetNap * ao;
-              }
-
-              // Phản chiếu mờ sàn đen trước màn chiếu
-              if (vMat > 4.5 && vMat < 5.5 && N.y > 0.7) {
-                vec3 R = reflect(-V, vec3(0.0, 1.0, 0.0));
+              // PHẢN CHIẾU MÔI TRƯỜNG MÀN CHIẾU THỜI GIAN THỰC (Lumen-style Screen Ray-Plane IBL)
+              if (rough < 0.56 && scrGate > 0.01) {
+                vec3 R = reflect(-V, N);
                 if (R.z < -0.05) {
                   float tHit = (-10.12 - vWorldPos.z) / R.z;
-                  vec3 hit = vWorldPos + R * tHit;
-                  float u = (hit.x + 6.48) / 12.96, v = 1.0 - (hit.y - 1.15) / 5.72;
-                  if (u > 0.0 && u < 1.0 && v > 0.0 && v < 1.0) {
-                    vec3 refl = texture2D(uScreenTex, vec2(clamp(u, 0.02, 0.98), clamp(v, 0.02, 0.98))).rgb;
-                    float distFade = exp(-max(0.0, vWorldPos.z - (-9.6)) * 0.65);
-                    color += refl * distFade * (0.12 + 0.22 * fresnel) * scrGate;
+                  if (tHit > 0.0) {
+                    vec3 hit = vWorldPos + R * tHit;
+                    float ru = (hit.x + 6.48) / 12.96;
+                    float rv = 1.0 - (hit.y - 1.15) / 5.72;
+                    if (ru > -0.08 && ru < 1.08 && rv > -0.08 && rv < 1.08) {
+                      vec2 ruv = vec2(clamp(ru, 0.02, 0.98), clamp(rv, 0.02, 0.98));
+                      float edgeMask = smoothstep(-0.08, 0.05, ru) * smoothstep(1.08, 0.95, ru) * smoothstep(-0.08, 0.05, rv) * smoothstep(1.08, 0.95, rv);
+                      float blurOff = rough * 0.045;
+                      vec3 ibl = (
+                        texture2D(uScreenTex, ruv).rgb +
+                        texture2D(uScreenTex, clamp(ruv + vec2(blurOff, blurOff * 0.5), 0.01, 0.99)).rgb +
+                        texture2D(uScreenTex, clamp(ruv - vec2(blurOff, blurOff * 0.5), 0.01, 0.99)).rgb
+                      ) * 0.333333;
+                      ibl = pow(max(ibl, vec3(0.0005)), vec3(1.55));
+                      vec3 F_ibl = F_SchlickRoughness(ndv, F0, rough);
+                      float distFade = exp(-max(0.0, tHit - 2.0) * 0.070);
+                      float iblBoost = (vMat > 4.5 && vMat < 5.5) ? 0.55 : (isMetal ? 0.90 : 0.52);
+                      color += ibl * F_ibl * edgeMask * distFade * iblBoost * scrGate * ao;
+                    }
                   }
                 }
               }
 
-              // ACES Filmic Tone Mapping chuẩn điện ảnh giữ độ tương phản sâu đen tuyền của phòng chiếu thật
+              // TÁN XẠ VIỀN MÀN CHIẾU & SHEEN VẢI NHUNG CHẤT LƯỢNG CAO
+              if (sheenWeight > 0.01) {
+                float clothSheen = pow(1.0 - ndv, 2.45);
+                vec3 sheenTint = isCurtainVelvet ? albedoLin * vec3(1.6, 0.9, 1.0) : mix(albedoLin * 1.45, localScrCol * 0.35 + albedoLin, 0.40);
+                color += sheenTint * clothSheen * sheenWeight * (0.28 + 0.72 * max(scrGate, uLights)) * ao;
+              }
+              if (isHuman) {
+                float forwardScatter = smoothstep(-0.25, 0.88, dot(-V, dirC));
+                float topFacing = clamp(N.y * 0.65 + 0.35, 0.0, 1.0);
+                if (isHair) {
+                  float strandVar = 0.88 + 0.24 * sin(vWorldPos.x * 260.0 + vWorldPos.z * 190.0);
+                  float hairRim = pow(1.0 - ndv, 2.25) * (0.45 + 0.55 * topFacing);
+                  float anisoPri = pow(1.0 - abs(N.y * 0.82 - 0.22), 10.0) * max(dot(N, dirC) + 0.35, 0.0);
+                  float anisoSec = pow(1.0 - abs(N.y * 0.74 + 0.14), 16.0) * max(dot(N, dirC) + 0.20, 0.0);
+                  color += (localScrCol * strandVar * (0.50 * hairRim * (0.65 + 0.65 * forwardScatter) + 0.20 * anisoPri + 0.12 * anisoSec) * scrGate) * ao;
+                } else if (isSkin) {
+                  float skinRim = pow(1.0 - ndv, 2.8) * (0.4 + 0.6 * forwardScatter);
+                  color += (localScrCol * 0.30 * skinRim + localScrCol * pow(ndh, 28.0) * 0.14) * scrGate * ao;
+                }
+              } else if (isLeather) {
+                float topFacing = clamp(N.y * 0.65 + 0.35, 0.0, 1.0);
+                float leatherRim = pow(1.0 - ndv, 2.85) * topFacing;
+                color += mix(albedoLin * 1.55, localScrCol * 0.58 + albedoLin, 0.52) * leatherRim * (0.34 * scrGate + 0.16 * uLights) * ao;
+              }
+
+              // ACES Filmic Tone Mapping -> Gamma sRGB -> Dither hạt phim khử vệt banding
               color = (color * (2.51 * color + 0.03)) / (color * (2.43 * color + 0.59) + 0.14);
-              color = pow(clamp(color, 0.0, 1.0), vec3(0.96));
-              float filmGrain = (hash21(gl_FragCoord.xy + fract(uTime)) - 0.5) * 0.008;
+              color = pow(clamp(color, 0.0001, 1.0), vec3(0.54));
+              float filmGrain = (hash21(gl_FragCoord.xy + fract(uTime)) - 0.5) * 0.007;
               gl_FragColor = vec4(clamp(color + filmGrain, 0.0, 1.0), 1.0);
             }
           `);
