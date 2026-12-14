@@ -18129,6 +18129,47 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
         return Math.sign(x) * Math.pow(Math.abs(x), p);
       }
 
+      // Chuẩn hóa chiều quấn tam giác Outward CCW khớp với vector pháp tuyến đỉnh (cho phép bật gl.CULL_FACE an toàn 100%)
+      function enforceOutwardWinding(pos, norm, idx) {
+        for (let i = 0; i < idx.length; i += 3) {
+          const ia = idx[i], ib = idx[i + 1], ic = idx[i + 2];
+          const a = ia * 3, b = ib * 3, c = ic * 3;
+          const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
+          const vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+          const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+          const nx = norm[a] + norm[b] + norm[c], ny = norm[a + 1] + norm[b + 1] + norm[c + 1], nz = norm[a + 2] + norm[b + 2] + norm[c + 2];
+          if (cx * nx + cy * ny + cz * nz < -1e-9) {
+            idx[i + 1] = ic;
+            idx[i + 2] = ib;
+          }
+        }
+      }
+
+      function finalizeStaticMesh(mb) {
+        enforceOutwardWinding(mb.pos, mb.norm, mb.idx);
+        return {
+          pos: new Float32Array(mb.pos),
+          norm: new Float32Array(mb.norm),
+          col: new Float32Array(mb.col),
+          mat: new Float32Array(mb.mat),
+          ao: new Float32Array(mb.ao),
+          idx: mb.idx
+        };
+      }
+
+      function finalizeTplMesh(mb) {
+        enforceOutwardWinding(mb.pos, mb.norm, mb.idx);
+        return {
+          pos: new Float32Array(mb.pos),
+          norm: new Float32Array(mb.norm),
+          col: new Float32Array(mb.col),
+          mat: new Float32Array(mb.mat),
+          ao: new Float32Array(mb.ao),
+          idx: new Uint16Array(mb.idx),
+          vCount: mb.vCount
+        };
+      }
+
       // Hàm dựng bề mặt giải phẫu hữu cơ liền khối (Lofted Anatomical Surface) với pháp tuyến giải tích dP/du × dP/dv mượt tuyệt đối
       function addLoftedOrganicMesh(mb, rings, segU, rgb, mat, foldAmp = 0.0, foldFreq = 6.0, closeTop = false) {
         const R = rings.length;
@@ -18952,417 +18993,415 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           }
         });
 
-        // 6. GHẾ RẠP MULTIPLEX GIẢI PHẪU CHI TIẾT ĐỜI THỰC TỪNG BỘ PHẬN (STANDARD • VIP RECLINER • SWEETBOX COCOON)
-        const mbChairs = createMB();
-        const seatSlices = {};
-        const rowChunks = [];
-        let curChunkRow = null, curChunkFirstVert = 0, curChunkIdxStart = 0;
-        let rowFIndexStart = 0;
+        // 6. GHẾ RẠP MULTIPLEX GIẢI PHẪU CHI TIẾT ĐỜI THỰC TỪNG BỘ PHẬN (CHUẨN HÓA KHUÔN MẪU TEMPLATE STAMPING ~8X NHANH HƠN)
+        const shellBlack = [0.023, 0.022, 0.029];
+        const shellLip   = [0.044, 0.042, 0.054];
+        const steelDark  = [0.055, 0.058, 0.070];
+        const steelBrushed = [0.24, 0.25, 0.29];
+        const champagne  = [0.56, 0.45, 0.24];
+        const boltSteel  = [0.48, 0.50, 0.56];
+        const floorShadowCol = [0.010, 0.008, 0.012];
+        const armCol = [0.036, 0.035, 0.044];
 
-        for (let si = 0; si < seats3D.length; si++) {
-          const s = seats3D[si];
-          if (s.row !== curChunkRow) {
-            if (curChunkRow !== null) {
-              rowChunks.push({
-                row: curChunkRow,
-                isCouple: curChunkRow === "F",
-                firstVert: curChunkFirstVert,
-                vertCount: mbChairs.vCount - curChunkFirstVert,
-                idxLocal: mbChairs.idx.slice(curChunkIdxStart).map((ix) => ix - curChunkFirstVert)
-              });
-            }
-            curChunkRow = s.row;
-            curChunkFirstVert = mbChairs.vCount;
-            curChunkIdxStart = mbChairs.idx.length;
-          }
-          if (s.row === "F" && s.col === 1) rowFIndexStart = mbChairs.idx.length;
+        const PAL_STD = { cushion: [0.29, 0.036, 0.054], head: [0.46, 0.045, 0.070], pipe: [0.58, 0.068, 0.098] };
+        const PAL_VIP = { cushion: [0.37, 0.038, 0.060], head: [0.52, 0.048, 0.076], pipe: [0.64, 0.072, 0.110] };
+        const PAL_CPL = { cushion: [0.43, 0.042, 0.082], head: [0.56, 0.052, 0.100], pipe: [0.68, 0.078, 0.135] };
 
-          const shellBlack = [0.023, 0.022, 0.029];
-          const shellLip   = [0.044, 0.042, 0.054];
-          const steelDark  = [0.055, 0.058, 0.070];
-          const steelBrushed = [0.24, 0.25, 0.29];
-          const champagne  = [0.56, 0.45, 0.24];
-          const boltSteel  = [0.48, 0.50, 0.56];
+        const buildStdOrVipPreTpl = (isVIP) => {
+          const mb = createMB();
+          const hw = isVIP ? 0.46 : 0.44;
+          const backY = 0.34 + (isVIP ? 0.35 : 0.34);
+          const headY = backY + (isVIP ? 0.41 : 0.39);
+          const floorY = -0.008;
 
-          let cushionRed, headCrimson, pipingRed;
-          if (s.isCouple) {
-            cushionRed  = [0.43, 0.042, 0.082];
-            headCrimson = [0.56, 0.052, 0.100];
-            pipingRed   = [0.68, 0.078, 0.135];
-          } else if (s.isVIP) {
-            cushionRed  = [0.37, 0.038, 0.060];
-            headCrimson = [0.52, 0.048, 0.076];
-            pipingRed   = [0.64, 0.072, 0.110];
-          } else {
-            cushionRed  = [0.29, 0.036, 0.054];
-            headCrimson = [0.46, 0.045, 0.070];
-            pipingRed   = [0.58, 0.068, 0.098];
-          }
+          // Vành bóng tiếp xúc thảm sàn (khử cảm giác ghế nổi khi bật đèn rạp)
+          addArchBox(mb, 0, floorY + 0.0015, isVIP ? 0.02 : 0.09, isVIP ? 0.38 : 0.29, 0.0015, isVIP ? 0.28 : 0.155, floorShadowCol, 0, 0.05, 0.06, 0.05);
 
-          const floorY = s.y - 0.008; // Bề mặt thảm rạp tại bậc hàng ghế
-          const outerSide = s.isCouple ? (s.pairSide === "L" ? -1 : 1) : 0;
-          const pairCenterX = s.isCouple ? (s.x - outerSide * 0.54) : s.x;
-          const hw = s.isCouple ? 0.48 : (s.isVIP ? 0.46 : 0.44);
-          const cushCX = s.isCouple ? (s.x - outerSide * 0.06) : s.x;
-          const backY = s.y + 0.34 + (s.isCouple ? 0.36 : (s.isVIP ? 0.35 : 0.34));
-          const headY = backY + (s.isCouple ? 0.42 : (s.isVIP ? 0.41 : 0.39));
-
-          // ===================================================================
-          // 6A. KẾT CẤU CƠ KHÍ DƯỚI GẦM, CHÂN ĐẾ BẮT SÀN, CƠ CẤU LẬT & ỐP LƯNG (ngoài seatSlices)
-          // ===================================================================
-          if (!s.isCouple) {
-            if (!s.isVIP) {
-              // HẠNG THƯỜNG (A–C): Đế thép bầu dục bắt sàn + 4 bu-lông lục giác + 2 chân trụ nghiêng + cơ cấu đối trọng lật đệm + gân gia cường
-              addArchBox(mbChairs, s.x, floorY + 0.009, s.z + 0.09, 0.25, 0.009, 0.125, steelDark, 0, 0.18, 0.55, 0.14);
-              [[-0.20, 0.07], [0.20, 0.07], [-0.20, -0.07], [0.20, -0.07]].forEach(([bx, bz]) => {
-                addCylinder(mbChairs, s.x + bx, floorY + 0.022, s.z + 0.09 + bz, 0.014, 0.016, 0.012, 6, boltSteel, 2.0, 0.55, 0.96, true, false);
-              });
-              // Cặp trụ thép ống hình thang nghiêng từ đế lên trục xoay đệm
-              [-0.17, 0.17].forEach((lx) => {
-                addCylinderAxis(mbChairs, s.x + lx * 1.12, floorY + 0.018, s.z + 0.09, s.x + lx, s.y + 0.23, s.z + 0.13, 0.026, 0.024, 8, steelDark, 0, 0.18, 0.62, false, true);
-              });
-              // Dầm thép hộp ngang + cụm bản lề đối trọng lật ghế hai hông + 2 chốt trục inox sáng
-              addArchBox(mbChairs, s.x, s.y + 0.215, s.z + 0.12, hw * 0.86, 0.018, 0.032, steelDark, 2.0, 0.20, 0.65, 0.04);
-              [-1, 1].forEach((side) => {
-                addArchBox(mbChairs, s.x + side * (hw * 0.88), s.y + 0.255, s.z + 0.16, 0.022, 0.048, 0.056, [0.06, 0.06, 0.075], 2.0, 0.25, 0.72, 0.05);
-                addCylinderAxis(mbChairs, s.x + side * (hw * 0.86), s.y + 0.262, s.z + 0.15, s.x + side * (hw * 0.94), s.y + 0.262, s.z + 0.15, 0.019, 0.019, 10, steelBrushed, 2.0, 0.45, 0.94, true, true);
-              });
-              // Vỏ khay nhựa PP đen ốp kín gầm nệm ngồi kèm 3 gân chịu lực dọc dưới đáy
-              addArchBox(mbChairs, s.x, s.y + 0.196, s.z - 0.03, hw * 0.80, 0.014, 0.27, shellBlack, 0, 0.10, 0.40, 0.05);
-              [-0.20, 0.0, 0.20].forEach((rxRib) => {
-                addArchBox(mbChairs, s.x + rxRib, s.y + 0.179, s.z - 0.03, 0.014, 0.008, 0.24, shellLip, 0, 0.08, 0.35, 0.03);
-              });
-            } else {
-              // HẠNG VIP RECLINER (D–E): Khung đế chữ H thép nặng + 4 bu-lông + Cơ cấu kéo cắt kéo Scissor-Linkage + Xi-lanh mô-tơ điện
-              addArchBox(mbChairs, s.x, floorY + 0.010, s.z + 0.02, 0.34, 0.010, 0.25, steelDark, 0, 0.18, 0.52, 0.08);
-              [[-0.29, 0.19], [0.29, 0.19], [-0.29, -0.19], [0.29, -0.19]].forEach(([bx, bz]) => {
-                addCylinder(mbChairs, s.x + bx, floorY + 0.024, s.z + 0.02 + bz, 0.015, 0.017, 0.012, 6, boltSteel, 2.0, 0.55, 0.96, true, false);
-              });
-              [-0.27, 0.27].forEach((lx) => {
-                addArchBox(mbChairs, s.x + lx, floorY + 0.022, s.z - 0.02, 0.028, 0.012, 0.27, steelDark, 2.0, 0.22, 0.65, 0.04);
-                // Thanh giằng cắt kéo Scissor Linkage nối từ gầm ghế ra đệm đỡ bắp chân
-                addCylinderAxis(mbChairs, s.x + lx, s.y + 0.12, s.z + 0.08, s.x + lx * 0.96, s.y + 0.20, s.z - 0.25, 0.013, 0.013, 8, steelBrushed, 2.0, 0.35, 0.88, true, true);
-                addCylinderAxis(mbChairs, s.x + lx, s.y + 0.20, s.z - 0.02, s.x + lx * 0.96, s.y + 0.115, s.z - 0.28, 0.012, 0.012, 8, steelBrushed, 2.0, 0.30, 0.85, true, true);
-                addCylinder(mbChairs, s.x + lx * 0.98, s.y + 0.16, s.z - 0.14, 0.018, 0.018, 0.028, 8, steelBrushed, 2.0, 0.50, 0.94, true, true);
-              });
-              // Xi-lanh mô-tơ đẩy điện ở trục tâm gầm ghế VIP
-              addCylinderAxis(mbChairs, s.x, s.y + 0.135, s.z + 0.14, s.x, s.y + 0.165, s.z - 0.18, 0.034, 0.028, 10, [0.035, 0.036, 0.045], 2.0, 0.25, 0.72, true, true);
-              addCylinderAxis(mbChairs, s.x, s.y + 0.165, s.z - 0.18, s.x, s.y + 0.175, s.z - 0.27, 0.016, 0.016, 8, steelBrushed, 2.0, 0.45, 0.92, true, true);
-              addArchBox(mbChairs, s.x, s.y + 0.202, s.z - 0.01, hw * 0.84, 0.015, 0.29, shellBlack, 0, 0.12, 0.42, 0.04);
-            }
-
-            // VỎ NHỰA / DA ĐEN ỐP LƯNG SAU UỐN CONG CHỮ S + VIỀN BẢO VỆ + 3 GÂN ÂM HỌC + THẺ SỐ GHẾ (nhìn trực diện từ hàng sau!)
-            const rearShellZ0 = s.z + 0.295;
-            addErgonomicSeatLoft(mbChairs, [
-              { cx: s.x, cy: s.y + 0.24, cz: rearShellZ0 - 0.035, hw: hw * 0.86, thickF: 0.018, thickB: 0.028, round: 0.52, ao: 0.35 },
-              { cx: s.x, cy: s.y + 0.44, cz: rearShellZ0 - 0.012, hw: hw * 0.92, thickF: 0.018, thickB: 0.036, round: 0.52, cupCurve: 0.012, ao: 0.55 },
-              { cx: s.x, cy: backY,      cz: rearShellZ0 + 0.036, hw: hw * 0.94, thickF: 0.018, thickB: 0.040, round: 0.54, cupCurve: 0.018, ao: 0.78 },
-              { cx: s.x, cy: headY - 0.12, cz: rearShellZ0 + 0.072, hw: hw * 0.91, thickF: 0.018, thickB: 0.036, round: 0.54, cupCurve: 0.014, ao: 0.88 },
-              { cx: s.x, cy: headY + 0.08, cz: rearShellZ0 + 0.105, hw: hw * 0.84, thickF: 0.016, thickB: 0.028, round: 0.58, ao: 0.94 }
-            ], 12, shellBlack, s.isVIP ? 1.0 : 0.0, [0.0, 0.0, -1.0]);
-
-            // Đường viền bảo vệ gờ mép vỏ nhựa / da đen chạy ôm quanh mép ngoài lưng ghế
-            addPipingTube(mbChairs, [
-              [s.x - hw * 0.86, s.y + 0.27, s.z + 0.270],
-              [s.x - hw * 0.93, s.y + 0.46, s.z + 0.296],
-              [s.x - hw * 0.94, backY,      s.z + 0.342],
-              [s.x - hw * 0.88, headY - 0.04, s.z + 0.386],
-              [s.x - hw * 0.54, headY + 0.095, s.z + 0.408],
-              [s.x,             headY + 0.112, s.z + 0.412],
-              [s.x + hw * 0.54, headY + 0.095, s.z + 0.408],
-              [s.x + hw * 0.88, headY - 0.04, s.z + 0.386],
-              [s.x + hw * 0.94, backY,      s.z + 0.342],
-              [s.x + hw * 0.93, s.y + 0.46, s.z + 0.296],
-              [s.x + hw * 0.86, s.y + 0.27, s.z + 0.270]
-            ], 0.014, 7, shellLip, 0, 0.72, true);
-
-            // 3 đường gân âm học / chịu lực ngang sau vỏ lưng (Thường) hoặc thanh nẹp Champagne sang trọng (VIP)
-            if (s.isVIP) {
-              addArchBox(mbChairs, s.x, headY - 0.10, s.z + 0.404, hw * 0.82, 0.011, 0.008, champagne, 2.0, 0.55, 0.96, 0.04);
-            } else {
-              [0.52, 0.68, 0.84].forEach((ryOff) => {
-                const rzOff = 0.312 + (ryOff - 0.52) * 0.19;
-                addArchBox(mbChairs, s.x, s.y + ryOff, s.z + rzOff, hw * 0.70, 0.009, 0.009, shellLip, 0, 0.35, 0.75, 0.03);
-              });
-            }
-            // Cụm thẻ bảng số ghế kim loại xước + 2 đinh tán nhỏ sau gối tựa đầu
-            addArchBox(mbChairs, s.x, headY - 0.008, s.z + 0.422, 0.062, 0.026, 0.007, steelDark, 2.0, 0.40, 0.86, 0.04);
-            addArchBox(mbChairs, s.x, headY - 0.008, s.z + 0.427, 0.050, 0.018, 0.004, champagne, 2.0, 0.60, 0.98, 0.03);
-            [-0.038, 0.038].forEach((rxPin) => {
-              addCylinderAxis(mbChairs, s.x + rxPin, headY - 0.008, s.z + 0.427, s.x + rxPin, headY - 0.008, s.z + 0.432, 0.0032, 0.0032, 6, boltSteel, 2.0, 0.70, 1.0, false, true);
+          if (!isVIP) {
+            addArchBox(mb, 0, floorY + 0.009, 0.09, 0.25, 0.009, 0.125, steelDark, 0, 0.18, 0.55, 0.14);
+            [[-0.20, 0.07], [0.20, 0.07], [-0.20, -0.07], [0.20, -0.07]].forEach(([bx, bz]) => {
+              addCylinder(mb, bx, floorY + 0.022, 0.09 + bz, 0.014, 0.016, 0.012, 6, boltSteel, 2.0, 0.55, 0.96, true, false);
+            });
+            [-0.17, 0.17].forEach((lx) => {
+              addCylinderAxis(mb, lx * 1.12, floorY + 0.018, 0.09, lx, 0.23, 0.13, 0.026, 0.024, 8, steelDark, 0, 0.18, 0.62, false, true);
+            });
+            addArchBox(mb, 0, 0.215, 0.12, hw * 0.86, 0.018, 0.032, steelDark, 2.0, 0.20, 0.65, 0.04);
+            [-1, 1].forEach((side) => {
+              addArchBox(mb, side * (hw * 0.88), 0.255, 0.16, 0.022, 0.048, 0.056, [0.06, 0.06, 0.075], 2.0, 0.25, 0.72, 0.05);
+              addCylinderAxis(mb, side * (hw * 0.86), 0.262, 0.15, side * (hw * 0.94), 0.262, 0.15, 0.019, 0.019, 10, steelBrushed, 2.0, 0.45, 0.94, true, true);
+            });
+            addArchBox(mb, 0, 0.196, -0.03, hw * 0.80, 0.014, 0.27, shellBlack, 0, 0.10, 0.40, 0.05);
+            [-0.20, 0.0, 0.20].forEach((rxRib) => {
+              addArchBox(mb, rxRib, 0.179, -0.03, 0.014, 0.008, 0.24, shellLip, 0, 0.08, 0.35, 0.03);
             });
           } else {
-            // HẠNG SWEETBOX KÉN ĐÔI (Hàng F): Chân bệ sofa + Vỏ kén bán riêng tư bọc nỉ tiêu âm (mat = 1.30) + Vách riêng tư 2 bên cao ngang đầu
-            if (s.pairSide === "L") {
-              // Chân bệ đế thép & nẹp chân Champagne cho cả cặp đôi F1-F2 / F3-F4 / F5-F6 / F7-F8
-              addArchBox(mbChairs, pairCenterX, floorY + 0.045, s.z + 0.05, 0.98, 0.045, 0.34, [0.022, 0.020, 0.028], 0, 0.14, 0.48, 0.04);
-              addArchBox(mbChairs, pairCenterX, floorY + 0.088, s.z - 0.285, 0.99, 0.010, 0.012, champagne, 2.0, 0.55, 0.94, 0.03);
-              // Bề mặt vỏ lưng kén liền khối dài 2.08m chạy suốt phía sau 2 ghế (khép kín tuyệt đối không hở sau lưng!)
-              addErgonomicSeatLoft(mbChairs, [
-                { cx: pairCenterX, cy: s.y + 0.22, cz: s.z + 0.275, hw: 1.02, thickF: 0.020, thickB: 0.032, round: 0.48, ao: 0.38 },
-                { cx: pairCenterX, cy: s.y + 0.48, cz: s.z + 0.305, hw: 1.04, thickF: 0.020, thickB: 0.038, round: 0.48, ao: 0.58 },
-                { cx: pairCenterX, cy: backY + 0.04, cz: s.z + 0.352, hw: 1.05, thickF: 0.020, thickB: 0.040, round: 0.48, ao: 0.78 },
-                { cx: pairCenterX, cy: headY + 0.10, cz: s.z + 0.415, hw: 1.03, thickF: 0.018, thickB: 0.032, round: 0.52, ao: 0.94 }
-              ], 14, [0.068, 0.024, 0.038], 1.30, [0.0, 0.0, -1.0]);
-              // Đường gân chỉ viền đỉnh kén & Thẻ biển số đôi mạ Champagne ở tâm sau lưng kén
-              addPipingTube(mbChairs, [
-                [pairCenterX - 1.01, s.y + 0.24, s.z + 0.28],
-                [pairCenterX - 1.04, headY + 0.115, s.z + 0.42],
-                [pairCenterX + 1.04, headY + 0.115, s.z + 0.42],
-                [pairCenterX + 1.01, s.y + 0.24, s.z + 0.28]
-              ], 0.015, 7, [0.22, 0.055, 0.085], 1.0, 0.85, true);
-              addArchBox(mbChairs, pairCenterX, headY + 0.01, s.z + 0.445, 0.095, 0.028, 0.008, steelDark, 2.0, 0.45, 0.88, 0.04);
-              addArchBox(mbChairs, pairCenterX, headY + 0.01, s.z + 0.451, 0.080, 0.019, 0.004, champagne, 2.0, 0.65, 0.98, 0.03);
-            }
-
-            // Vách ngăn riêng tư cao ngang đầu ở mép NGOÀI của từng nửa đôi (tuyệt đối nằm trong ±0.532m tính từ s.x để không bao giờ đâm vào cặp bên cạnh!)
-            const wallX = s.x + outerSide * 0.514;
-            addErgonomicSeatLoft(mbChairs, [
-              { cx: wallX, cy: s.y + 0.12, cz: s.z + 0.06, hw: 0.020, thickF: 0.34, thickB: 0.26, round: 0.48, ao: 0.35 },
-              { cx: wallX, cy: s.y + 0.44, cz: s.z + 0.08, hw: 0.022, thickF: 0.32, thickB: 0.28, round: 0.48, ao: 0.62 },
-              { cx: wallX, cy: backY + 0.06, cz: s.z + 0.14, hw: 0.022, thickF: 0.26, thickB: 0.26, round: 0.52, ao: 0.82 },
-              { cx: wallX, cy: headY + 0.10, cz: s.z + 0.25, hw: 0.019, thickF: 0.15, thickB: 0.18, round: 0.58, ao: 0.95 }
-            ], 12, [0.068, 0.024, 0.038], 1.30, [0.0, 0.0, -1.0]);
-            // Viền gân nổi mặt trước vách ngăn riêng tư kén Sweetbox
-            addPipingTube(mbChairs, [
-              [wallX, s.y + 0.14, s.z - 0.275],
-              [wallX, s.y + 0.44, s.z - 0.240],
-              [wallX, backY + 0.06, s.z - 0.120],
-              [wallX, headY + 0.105, s.z + 0.098],
-              [wallX, headY + 0.112, s.z + 0.415]
-            ], 0.015, 7, [0.30, 0.065, 0.105], 1.0, 0.85, true);
+            addArchBox(mb, 0, floorY + 0.010, 0.02, 0.34, 0.010, 0.25, steelDark, 0, 0.18, 0.52, 0.08);
+            [[-0.29, 0.19], [0.29, 0.19], [-0.29, -0.19], [0.29, -0.19]].forEach(([bx, bz]) => {
+              addCylinder(mb, bx, floorY + 0.024, 0.02 + bz, 0.015, 0.017, 0.012, 6, boltSteel, 2.0, 0.55, 0.96, true, false);
+            });
+            [-0.27, 0.27].forEach((lx) => {
+              addArchBox(mb, lx, floorY + 0.022, -0.02, 0.028, 0.012, 0.27, steelDark, 2.0, 0.22, 0.65, 0.04);
+              addCylinderAxis(mb, lx, 0.12, 0.08, lx * 0.96, 0.20, -0.25, 0.013, 0.013, 8, steelBrushed, 2.0, 0.35, 0.88, true, true);
+              addCylinderAxis(mb, lx, 0.20, -0.02, lx * 0.96, 0.115, -0.28, 0.012, 0.012, 8, steelBrushed, 2.0, 0.30, 0.85, true, true);
+              addCylinder(mb, lx * 0.98, 0.16, -0.14, 0.018, 0.018, 0.028, 8, steelBrushed, 2.0, 0.50, 0.94, true, true);
+            });
+            addCylinderAxis(mb, 0, 0.135, 0.14, 0, 0.165, -0.18, 0.034, 0.028, 10, [0.035, 0.036, 0.045], 2.0, 0.25, 0.72, true, true);
+            addCylinderAxis(mb, 0, 0.165, -0.18, 0, 0.175, -0.27, 0.016, 0.016, 8, steelBrushed, 2.0, 0.45, 0.92, true, true);
+            addArchBox(mb, 0, 0.202, -0.01, hw * 0.84, 0.015, 0.29, shellBlack, 0, 0.12, 0.42, 0.04);
+            // Nẹp tai kim loại Champagne đặc trưng ở 2 hông gối tựa đầu VIP
+            const backW = hw * 0.89;
+            [-1, 1].forEach((side) => {
+              addArchBox(mb, side * (backW * 0.94), headY - 0.005, 0.340, 0.010, 0.062, 0.026, champagne, 2.0, 0.55, 0.96, 0.05);
+            });
           }
 
-          // ===================================================================
-          // 6B. VÙNG NỆM DA CÔNG THÁI HỌC ĐA LỚP + GÂN CHỈ NỔI 3D (Nằm trọn trong seatSlices[s.id] để đổi màu O(1))
-          // ===================================================================
-          const cushionFloatStart = mbChairs.col.length;
+          const rearShellZ0 = 0.295;
+          addErgonomicSeatLoft(mb, [
+            { cx: 0, cy: 0.24, cz: rearShellZ0 - 0.035, hw: hw * 0.86, thickF: 0.018, thickB: 0.028, round: 0.52, ao: 0.35 },
+            { cx: 0, cy: 0.44, cz: rearShellZ0 - 0.012, hw: hw * 0.92, thickF: 0.018, thickB: 0.036, round: 0.52, cupCurve: 0.012, ao: 0.55 },
+            { cx: 0, cy: backY, cz: rearShellZ0 + 0.036, hw: hw * 0.94, thickF: 0.018, thickB: 0.040, round: 0.54, cupCurve: 0.018, ao: 0.78 },
+            { cx: 0, cy: headY - 0.12, cz: rearShellZ0 + 0.072, hw: hw * 0.91, thickF: 0.018, thickB: 0.036, round: 0.54, cupCurve: 0.014, ao: 0.88 },
+            { cx: 0, cy: headY + 0.08, cz: rearShellZ0 + 0.105, hw: hw * 0.84, thickF: 0.016, thickB: 0.028, round: 0.58, ao: 0.94 }
+          ], 12, shellBlack, isVIP ? 1.0 : 0.0, [0.0, 0.0, -1.0]);
 
-          // 1) Đệm ngồi công thái học đúc lạnh (Thác nước trước gập gối + Gờ ôm đùi 2 bên + Đường gân viền 3D)
-          const panMat = (s.isVIP || s.isCouple) ? 1.15 : 1.0;
-          const panWidth = hw * (s.isCouple ? 0.995 : 0.86);
-          const bolsterIn  = s.isCouple ? 0.008 : 0.026;
-          const bolsterOut = s.isCouple ? 0.028 : 0.026;
+          addPipingTube(mb, [
+            [-hw * 0.86, 0.27, 0.270], [-hw * 0.93, 0.46, 0.296], [-hw * 0.94, backY, 0.342],
+            [-hw * 0.88, headY - 0.04, 0.386], [-hw * 0.54, headY + 0.095, 0.408], [0, headY + 0.112, 0.412],
+            [hw * 0.54, headY + 0.095, 0.408], [hw * 0.88, headY - 0.04, 0.386], [hw * 0.94, backY, 0.342],
+            [hw * 0.93, 0.46, 0.296], [hw * 0.86, 0.27, 0.270]
+          ], 0.014, 7, shellLip, 0, 0.72, true);
+
+          if (isVIP) {
+            addArchBox(mb, 0, headY - 0.10, 0.404, hw * 0.82, 0.011, 0.008, champagne, 2.0, 0.55, 0.96, 0.04);
+          } else {
+            [0.52, 0.68, 0.84].forEach((ryOff) => {
+              const rzOff = 0.312 + (ryOff - 0.52) * 0.19;
+              addArchBox(mb, 0, ryOff, rzOff, hw * 0.70, 0.009, 0.009, shellLip, 0, 0.35, 0.75, 0.03);
+            });
+          }
+          addArchBox(mb, 0, headY - 0.008, 0.422, 0.062, 0.026, 0.007, steelDark, 2.0, 0.40, 0.86, 0.04);
+          addArchBox(mb, 0, headY - 0.008, 0.427, 0.050, 0.018, 0.004, champagne, 2.0, 0.60, 0.98, 0.03);
+          [-0.038, 0.038].forEach((rxPin) => {
+            addCylinderAxis(mb, rxPin, headY - 0.008, 0.427, rxPin, headY - 0.008, 0.432, 0.0032, 0.0032, 6, boltSteel, 2.0, 0.70, 1.0, false, true);
+          });
+          return finalizeTplMesh(mb);
+        };
+
+        // Khuôn vỏ kén đôi chung (đặt tại sL = 0, nên tâm đôi là +0.54)
+        const buildCouplePairShellTpl = () => {
+          const mb = createMB();
+          const pcx = 0.54, floorY = -0.008;
+          const backY = 0.34 + 0.36, headY = backY + 0.42;
+          // Vành bóng tiếp xúc thảm rộng suốt bệ đôi
+          addArchBox(mb, pcx, floorY + 0.0015, 0.05, 1.04, 0.0015, 0.38, floorShadowCol, 0, 0.05, 0.06, 0.04);
+          addArchBox(mb, pcx, floorY + 0.045, 0.05, 0.98, 0.045, 0.34, [0.022, 0.020, 0.028], 0, 0.14, 0.48, 0.04);
+          addArchBox(mb, pcx, floorY + 0.088, -0.285, 0.99, 0.010, 0.012, champagne, 2.0, 0.55, 0.94, 0.03);
+          addErgonomicSeatLoft(mb, [
+            { cx: pcx, cy: 0.22, cz: 0.275, hw: 1.02, thickF: 0.020, thickB: 0.032, round: 0.48, ao: 0.38 },
+            { cx: pcx, cy: 0.48, cz: 0.305, hw: 1.04, thickF: 0.020, thickB: 0.038, round: 0.48, ao: 0.58 },
+            { cx: pcx, cy: backY + 0.04, cz: 0.352, hw: 1.05, thickF: 0.020, thickB: 0.040, round: 0.48, ao: 0.78 },
+            { cx: pcx, cy: headY + 0.10, cz: 0.415, hw: 1.03, thickF: 0.018, thickB: 0.032, round: 0.52, ao: 0.94 }
+          ], 14, [0.068, 0.024, 0.038], 1.30, [0.0, 0.0, -1.0]);
+          addPipingTube(mb, [
+            [pcx - 1.01, 0.24, 0.28], [pcx - 1.04, headY + 0.115, 0.42],
+            [pcx + 1.04, headY + 0.115, 0.42], [pcx + 1.01, 0.24, 0.28]
+          ], 0.015, 7, [0.22, 0.055, 0.085], 1.0, 0.85, true);
+          addArchBox(mb, pcx, headY + 0.01, 0.445, 0.095, 0.028, 0.008, steelDark, 2.0, 0.45, 0.88, 0.04);
+          addArchBox(mb, pcx, headY + 0.01, 0.451, 0.080, 0.019, 0.004, champagne, 2.0, 0.65, 0.98, 0.03);
+          return finalizeTplMesh(mb);
+        };
+
+        // Vách riêng tư ngoài + Gối tựa góc trang trí Sweetbox cho nửa Trái/Phải
+        const buildCoupleSidePreTpl = (outerSide) => {
+          const mb = createMB();
+          const backY = 0.34 + 0.36, headY = backY + 0.42;
+          const wallX = outerSide * 0.514;
+          addErgonomicSeatLoft(mb, [
+            { cx: wallX, cy: 0.12, cz: 0.06, hw: 0.020, thickF: 0.34, thickB: 0.26, round: 0.48, ao: 0.35 },
+            { cx: wallX, cy: 0.44, cz: 0.08, hw: 0.022, thickF: 0.32, thickB: 0.28, round: 0.48, ao: 0.62 },
+            { cx: wallX, cy: backY + 0.06, cz: 0.14, hw: 0.022, thickF: 0.26, thickB: 0.26, round: 0.52, ao: 0.82 },
+            { cx: wallX, cy: headY + 0.10, cz: 0.25, hw: 0.019, thickF: 0.15, thickB: 0.18, round: 0.58, ao: 0.95 }
+          ], 12, [0.068, 0.024, 0.038], 1.30, [0.0, 0.0, -1.0]);
+          addPipingTube(mb, [
+            [wallX, 0.14, -0.275], [wallX, 0.44, -0.240],
+            [wallX, backY + 0.06, -0.120], [wallX, headY + 0.105, 0.098], [wallX, headY + 0.112, 0.415]
+          ], 0.015, 7, [0.30, 0.065, 0.105], 1.0, 0.85, true);
+          // Gối tựa góc nhung rượu vang êm mềm & thanh viền LED hắt ấm dịu dọc mép kén trong
+          addRoundedCushion(mb, outerSide * 0.315, 0.415, 0.155, 0.095, 0.092, 0.048, 0.66, 8, 4, [0.54, 0.062, 0.108], 1.30, 0.45, 0.96, -0.18, outerSide * 0.24);
+          addArchBox(mb, outerSide * 0.488, 0.372, -0.02, 0.004, 0.004, 0.18, [0.88, 0.62, 0.22], 3.0, 1.0, 1.0, 0.02);
+          return finalizeTplMesh(mb);
+        };
+
+        const buildCushionTpl = (kind) => {
+          const mb = createMB();
+          const isCouple = kind === "coupleL" || kind === "coupleR";
+          const isVIP = kind === "vip";
+          const outerSide = kind === "coupleL" ? -1 : (kind === "coupleR" ? 1 : 0);
+          const pairCenterX = isCouple ? (-outerSide * 0.54) : 0.0;
+          const pal = isCouple ? PAL_CPL : (isVIP ? PAL_VIP : PAL_STD);
+          const hw = isCouple ? 0.48 : (isVIP ? 0.46 : 0.44);
+          const cushCX = isCouple ? (-outerSide * 0.06) : 0.0;
+          const backY = 0.34 + (isCouple ? 0.36 : (isVIP ? 0.35 : 0.34));
+          const headY = backY + (isCouple ? 0.42 : (isVIP ? 0.41 : 0.39));
+
+          const panMat = (isVIP || isCouple) ? 1.15 : 1.0;
+          const panWidth = hw * (isCouple ? 0.995 : 0.86);
+          const bolsterIn  = isCouple ? 0.008 : 0.026;
+          const bolsterOut = isCouple ? 0.028 : 0.026;
           const bL = outerSide === -1 ? bolsterOut : (outerSide === 1 ? bolsterIn : 0.026);
           const bR = outerSide === 1  ? bolsterOut : (outerSide === -1 ? bolsterIn : 0.026);
 
-          addErgonomicSeatLoft(mbChairs, [
-            { cx: cushCX, cy: s.y + 0.220, cz: s.z - 0.305, hw: panWidth * 0.93, thickF: 0.042, thickB: 0.024, round: 0.58, ao: 0.65, colScale: 1.04 },
-            { cx: cushCX, cy: s.y + 0.256, cz: s.z - 0.272, hw: panWidth * 0.97, thickF: 0.064, thickB: 0.036, round: 0.58, bolsterL: bL * 0.7, bolsterR: bR * 0.7, centerDip: 0.008, ao: 0.86, colScale: 1.06 },
-            { cx: cushCX, cy: s.y + 0.264, cz: s.z - 0.145, hw: panWidth,        thickF: 0.068, thickB: 0.052, round: 0.58, bolsterL: bL,       bolsterR: bR,       centerDip: 0.012, ao: 0.90, colScale: 1.02 },
-            { cx: cushCX, cy: s.y + 0.256, cz: s.z - 0.005, hw: panWidth,        thickF: 0.066, thickB: 0.054, round: 0.58, bolsterL: bL,       bolsterR: bR,       centerDip: 0.014, seamDepth: 0.009, ao: 0.82, colScale: 0.98 },
-            { cx: cushCX, cy: s.y + 0.250, cz: s.z + 0.135, hw: panWidth * 0.96, thickF: 0.062, thickB: 0.050, round: 0.58, bolsterL: bL * 0.8, bolsterR: bR * 0.8, centerDip: 0.010, ao: 0.68, colScale: 0.94 },
-            { cx: cushCX, cy: s.y + 0.252, cz: s.z + 0.220, hw: panWidth * 0.90, thickF: 0.050, thickB: 0.036, round: 0.62, ao: 0.50, colScale: 0.88 }
-          ], 16, cushionRed, panMat, [0.0, 1.0, 0.0]);
+          addErgonomicSeatLoft(mb, [
+            { cx: cushCX, cy: 0.220, cz: -0.305, hw: panWidth * 0.93, thickF: 0.042, thickB: 0.024, round: 0.58, ao: 0.65, colScale: 1.04 },
+            { cx: cushCX, cy: 0.256, cz: -0.272, hw: panWidth * 0.97, thickF: 0.064, thickB: 0.036, round: 0.58, bolsterL: bL * 0.7, bolsterR: bR * 0.7, centerDip: 0.008, ao: 0.86, colScale: 1.06 },
+            { cx: cushCX, cy: 0.264, cz: -0.145, hw: panWidth,        thickF: 0.068, thickB: 0.052, round: 0.58, bolsterL: bL,       bolsterR: bR,       centerDip: 0.012, ao: 0.90, colScale: 1.02 },
+            { cx: cushCX, cy: 0.256, cz: -0.005, hw: panWidth,        thickF: 0.066, thickB: 0.054, round: 0.58, bolsterL: bL,       bolsterR: bR,       centerDip: 0.014, seamDepth: 0.009, ao: 0.82, colScale: 0.98 },
+            { cx: cushCX, cy: 0.250, cz:  0.135, hw: panWidth * 0.96, thickF: 0.062, thickB: 0.050, round: 0.58, bolsterL: bL * 0.8, bolsterR: bR * 0.8, centerDip: 0.010, ao: 0.68, colScale: 0.94 },
+            { cx: cushCX, cy: 0.252, cz:  0.220, hw: panWidth * 0.90, thickF: 0.050, thickB: 0.036, round: 0.62, ao: 0.50, colScale: 0.88 }
+          ], 16, pal.cushion, panMat, [0.0, 1.0, 0.0]);
 
-          // Đường gân da may viền nổi chạy quanh mép nệm ngồi (Sweetbox nối kín tại tâm pairCenterX!)
           const panPipePts = [];
-          if (!s.isCouple) {
+          if (!isCouple) {
             panPipePts.push(
-              [cushCX - panWidth * 0.90, s.y + 0.305, s.z + 0.14],
-              [cushCX - panWidth * 0.97, s.y + 0.318, s.z - 0.04],
-              [cushCX - panWidth * 0.96, s.y + 0.312, s.z - 0.255],
-              [cushCX - panWidth * 0.82, s.y + 0.268, s.z - 0.316],
-              [cushCX,                   s.y + 0.262, s.z - 0.322],
-              [cushCX + panWidth * 0.82, s.y + 0.268, s.z - 0.316],
-              [cushCX + panWidth * 0.96, s.y + 0.312, s.z - 0.255],
-              [cushCX + panWidth * 0.97, s.y + 0.318, s.z - 0.04],
-              [cushCX + panWidth * 0.90, s.y + 0.305, s.z + 0.14]
+              [cushCX - panWidth * 0.90, 0.305, 0.14], [cushCX - panWidth * 0.97, 0.318, -0.04],
+              [cushCX - panWidth * 0.96, 0.312, -0.255], [cushCX - panWidth * 0.82, 0.268, -0.316],
+              [cushCX, 0.262, -0.322], [cushCX + panWidth * 0.82, 0.268, -0.316],
+              [cushCX + panWidth * 0.96, 0.312, -0.255], [cushCX + panWidth * 0.97, 0.318, -0.04],
+              [cushCX + panWidth * 0.90, 0.305, 0.14]
             );
-          } else if (s.pairSide === "L") {
+          } else if (kind === "coupleL") {
             panPipePts.push(
-              [cushCX - panWidth * 0.92, s.y + 0.305, s.z + 0.14],
-              [cushCX - panWidth * 0.96, s.y + 0.318, s.z - 0.04],
-              [cushCX - panWidth * 0.94, s.y + 0.312, s.z - 0.255],
-              [cushCX - panWidth * 0.78, s.y + 0.268, s.z - 0.316],
-              [pairCenterX,              s.y + 0.262, s.z - 0.322]
+              [cushCX - panWidth * 0.92, 0.305, 0.14], [cushCX - panWidth * 0.96, 0.318, -0.04],
+              [cushCX - panWidth * 0.94, 0.312, -0.255], [cushCX - panWidth * 0.78, 0.268, -0.316],
+              [pairCenterX, 0.262, -0.322]
             );
           } else {
             panPipePts.push(
-              [pairCenterX,              s.y + 0.262, s.z - 0.322],
-              [cushCX + panWidth * 0.78, s.y + 0.268, s.z - 0.316],
-              [cushCX + panWidth * 0.94, s.y + 0.312, s.z - 0.255],
-              [cushCX + panWidth * 0.96, s.y + 0.318, s.z - 0.04],
-              [cushCX + panWidth * 0.92, s.y + 0.305, s.z + 0.14]
+              [pairCenterX, 0.262, -0.322], [cushCX + panWidth * 0.78, 0.268, -0.316],
+              [cushCX + panWidth * 0.94, 0.312, -0.255], [cushCX + panWidth * 0.96, 0.318, -0.04],
+              [cushCX + panWidth * 0.92, 0.305, 0.14]
             );
           }
-          addPipingTube(mbChairs, panPipePts, 0.0095, 6, pipingRed, 1.0, 0.92, true);
+          addPipingTube(mb, panPipePts, 0.0095, 6, pal.pipe, 1.0, 0.92, true);
 
-          // 2) BỆ ĐỆM ĐỠ BẮP CHÂN CHỈNH ĐIỆN RIÊNG CHO HẠNG VIP RECLINER (Hàng D–E, nằm gọn sau bắp chân nhân vật)
-          if (s.isVIP) {
-            addErgonomicSeatLoft(mbChairs, [
-              { cx: cushCX, cy: s.y + 0.105, cz: s.z - 0.318, hw: panWidth * 0.84, thickF: 0.028, thickB: 0.018, round: 0.56, ao: 0.72, colScale: 0.96 },
-              { cx: cushCX, cy: s.y + 0.172, cz: s.z - 0.296, hw: panWidth * 0.88, thickF: 0.036, thickB: 0.022, round: 0.56, centerDip: 0.006, ao: 0.84, colScale: 1.02 },
-              { cx: cushCX, cy: s.y + 0.228, cz: s.z - 0.275, hw: panWidth * 0.88, thickF: 0.034, thickB: 0.020, round: 0.58, ao: 0.88, colScale: 1.04 }
-            ], 12, cushionRed, 1.15, [0.0, -0.30, -0.95]);
-            addPipingTube(mbChairs, [
-              [cushCX - panWidth * 0.84, s.y + 0.225, s.z - 0.298],
-              [cushCX - panWidth * 0.82, s.y + 0.112, s.z - 0.335],
-              [cushCX,                   s.y + 0.106, s.z - 0.338],
-              [cushCX + panWidth * 0.82, s.y + 0.112, s.z - 0.335],
-              [cushCX + panWidth * 0.84, s.y + 0.225, s.z - 0.298]
-            ], 0.0085, 6, pipingRed, 1.0, 0.90, true);
+          if (isVIP) {
+            addErgonomicSeatLoft(mb, [
+              { cx: cushCX, cy: 0.105, cz: -0.318, hw: panWidth * 0.84, thickF: 0.028, thickB: 0.018, round: 0.56, ao: 0.72, colScale: 0.96 },
+              { cx: cushCX, cy: 0.172, cz: -0.296, hw: panWidth * 0.88, thickF: 0.036, thickB: 0.022, round: 0.56, centerDip: 0.006, ao: 0.84, colScale: 1.02 },
+              { cx: cushCX, cy: 0.228, cz: -0.275, hw: panWidth * 0.88, thickF: 0.034, thickB: 0.020, round: 0.58, ao: 0.88, colScale: 1.04 }
+            ], 12, pal.cushion, 1.15, [0.0, -0.30, -0.95]);
+            addPipingTube(mb, [
+              [cushCX - panWidth * 0.84, 0.225, -0.298], [cushCX - panWidth * 0.82, 0.112, -0.335],
+              [cushCX, 0.106, -0.338], [cushCX + panWidth * 0.82, 0.112, -0.335], [cushCX + panWidth * 0.84, 0.225, -0.298]
+            ], 0.0085, 6, pal.pipe, 1.0, 0.90, true);
           }
 
-          // 3) TỰA LƯNG CÔNG THÁI HỌC CHỮ S LIỀN MẠCH + GỐI THẮT LƯNG + 3 RÃNH CHỈ CHẦN SÂU 3D + GỐI ĐẦU TAI ÔM
-          const backW = hw * (s.isCouple ? 0.992 : 0.89);
-          const wingIn  = s.isCouple ? 0.006 : 0.038;
-          const wingOut = s.isCouple ? 0.044 : (s.isVIP ? 0.048 : 0.038);
+          const backW = hw * (isCouple ? 0.992 : 0.89);
+          const wingIn  = isCouple ? 0.006 : 0.038;
+          const wingOut = isCouple ? 0.044 : (isVIP ? 0.048 : 0.038);
           const wL = outerSide === -1 ? wingOut : (outerSide === 1 ? wingIn : wingOut);
           const wR = outerSide === 1  ? wingOut : (outerSide === -1 ? wingIn : wingOut);
-          const seam = (s.isVIP || s.isCouple) ? 0.012 : 0.015;
-          const headBoost = s.isVIP ? 0.022 : (s.isCouple ? 0.020 : 0.014);
+          const seam = (isVIP || isCouple) ? 0.012 : 0.015;
+          const headBoost = isVIP ? 0.022 : (isCouple ? 0.020 : 0.014);
 
-          addErgonomicSeatLoft(mbChairs, [
-            { cx: cushCX, cy: s.y + 0.305, cz: s.z + 0.242, hw: backW * 0.94, thickF: 0.056, thickB: 0.022, round: 0.56, bolsterL: wL * 0.55, bolsterR: wR * 0.55, ao: 0.58, colScale: 0.94 },
-            { cx: cushCX, cy: s.y + 0.425, cz: s.z + 0.246, hw: backW * 0.98, thickF: 0.072, thickB: 0.024, round: 0.54, bolsterL: wL * 0.72, bolsterR: wR * 0.72, centerDip: 0.006, ao: 0.88, colScale: 1.06 },
-            { cx: cushCX, cy: s.y + 0.505, cz: s.z + 0.264, hw: backW * 0.99, thickF: 0.058, thickB: 0.024, round: 0.54, bolsterL: wL * 0.92, bolsterR: wR * 0.92, seamDepth: seam, ao: 0.80, colScale: 0.96 },
-            { cx: cushCX, cy: s.y + 0.585, cz: s.z + 0.280, hw: backW,        thickF: 0.068, thickB: 0.026, round: 0.52, bolsterL: wL,        bolsterR: wR,        centerDip: 0.010, ao: 0.92, colScale: 1.03 },
-            { cx: cushCX, cy: s.y + 0.665, cz: s.z + 0.296, hw: backW,        thickF: 0.058, thickB: 0.026, round: 0.52, bolsterL: wL * 0.98, bolsterR: wR * 0.98, seamDepth: seam, ao: 0.84, colScale: 0.96 },
-            { cx: cushCX, cy: s.y + 0.745, cz: s.z + 0.312, hw: backW * 0.99, thickF: 0.068, thickB: 0.026, round: 0.52, bolsterL: wL * 0.95, bolsterR: wR * 0.95, centerDip: 0.010, ao: 0.95, colScale: 1.04 },
-            { cx: cushCX, cy: s.y + 0.845, cz: s.z + 0.334, hw: backW * 0.95, thickF: 0.054, thickB: 0.026, round: 0.54, bolsterL: wL * 0.72, bolsterR: wR * 0.72, seamDepth: seam * 1.18, ao: 0.82, colScale: 0.95 },
-            { cx: cushCX, cy: headY - 0.075, cz: s.z + 0.346, hw: backW * 0.94, thickF: 0.068 + headBoost, thickB: 0.026, round: 0.54, bolsterL: wL * 0.78, bolsterR: wR * 0.78, centerDip: 0.012, ao: 0.96, colScale: 1.12 },
-            { cx: cushCX, cy: headY,         cz: s.z + 0.358, hw: backW * 0.96, thickF: 0.082 + headBoost, thickB: 0.028, round: 0.56, bolsterL: wL * 0.85, bolsterR: wR * 0.85, centerDip: 0.015, ao: 1.00, colScale: 1.16 },
-            { cx: cushCX, cy: headY + 0.078, cz: s.z + 0.376, hw: backW * 0.82, thickF: 0.052 + headBoost * 0.5, thickB: 0.024, round: 0.62, ao: 0.98, colScale: 1.12 }
-          ], 18, cushionRed, panMat, [0.0, 0.0, -1.0]);
+          addErgonomicSeatLoft(mb, [
+            { cx: cushCX, cy: 0.305, cz: 0.242, hw: backW * 0.94, thickF: 0.056, thickB: 0.022, round: 0.56, bolsterL: wL * 0.55, bolsterR: wR * 0.55, ao: 0.58, colScale: 0.94 },
+            { cx: cushCX, cy: 0.425, cz: 0.246, hw: backW * 0.98, thickF: 0.072, thickB: 0.024, round: 0.54, bolsterL: wL * 0.72, bolsterR: wR * 0.72, centerDip: 0.006, ao: 0.88, colScale: 1.06 },
+            { cx: cushCX, cy: 0.505, cz: 0.264, hw: backW * 0.99, thickF: 0.058, thickB: 0.024, round: 0.54, bolsterL: wL * 0.92, bolsterR: wR * 0.92, seamDepth: seam, ao: 0.80, colScale: 0.96 },
+            { cx: cushCX, cy: 0.585, cz: 0.280, hw: backW,        thickF: 0.068, thickB: 0.026, round: 0.52, bolsterL: wL,        bolsterR: wR,        centerDip: 0.010, ao: 0.92, colScale: 1.03 },
+            { cx: cushCX, cy: 0.665, cz: 0.296, hw: backW,        thickF: 0.058, thickB: 0.026, round: 0.52, bolsterL: wL * 0.98, bolsterR: wR * 0.98, seamDepth: seam, ao: 0.84, colScale: 0.96 },
+            { cx: cushCX, cy: 0.745, cz: 0.312, hw: backW * 0.99, thickF: 0.068, thickB: 0.026, round: 0.52, bolsterL: wL * 0.95, bolsterR: wR * 0.95, centerDip: 0.010, ao: 0.95, colScale: 1.04 },
+            { cx: cushCX, cy: 0.845, cz: 0.334, hw: backW * 0.95, thickF: 0.054, thickB: 0.026, round: 0.54, bolsterL: wL * 0.72, bolsterR: wR * 0.72, seamDepth: seam * 1.18, ao: 0.82, colScale: 0.95 },
+            { cx: cushCX, cy: headY - 0.075, cz: 0.346, hw: backW * 0.94, thickF: 0.068 + headBoost, thickB: 0.026, round: 0.54, bolsterL: wL * 0.78, bolsterR: wR * 0.78, centerDip: 0.012, ao: 0.96, colScale: 1.12 },
+            { cx: cushCX, cy: headY,         cz: 0.358, hw: backW * 0.96, thickF: 0.082 + headBoost, thickB: 0.028, round: 0.56, bolsterL: wL * 0.85, bolsterR: wR * 0.85, centerDip: 0.015, ao: 1.00, colScale: 1.16 },
+            { cx: cushCX, cy: headY + 0.078, cz: 0.376, hw: backW * 0.82, thickF: 0.052 + headBoost * 0.5, thickB: 0.024, round: 0.62, ao: 0.98, colScale: 1.12 }
+          ], 18, pal.cushion, panMat, [0.0, 0.0, -1.0]);
 
-          // Đệm đỡ gáy bổ sung nổi khối trên gối đầu (cho tỷ lệ đầu-cổ thật hơn và nhận viền sáng điện ảnh)
-          addRoundedCushion(mbChairs, cushCX, headY + 0.005, s.z + 0.305 - (s.isVIP ? 0.010 : 0.0), backW * 0.74, 0.072, 0.036 + headBoost * 0.45, 0.58, 10, 4, headCrimson, 1.0, 0.72, 1.0, -0.14);
+          addRoundedCushion(mb, cushCX, headY + 0.005, 0.305 - (isVIP ? 0.010 : 0.0), backW * 0.74, 0.072, 0.036 + headBoost * 0.45, 0.58, 10, 4, pal.head, 1.0, 0.72, 1.0, -0.14);
 
-          // Đường gân chỉ may viền nổi 3D màu đỏ tươi chạy ôm toàn bộ mép tựa lưng & tách biệt gối tựa đầu
           const backPipePts = [];
-          if (!s.isCouple) {
+          if (!isCouple) {
             backPipePts.push(
-              [cushCX - backW * 0.92, s.y + 0.33, s.z + 0.215],
-              [cushCX - backW * 0.96, s.y + 0.54, s.z + 0.242],
-              [cushCX - backW * 0.97, backY + 0.06, s.z + 0.282],
-              [cushCX - backW * 0.92, headY - 0.04, s.z + 0.312],
-              [cushCX - backW * 0.72, headY + 0.078, s.z + 0.342],
-              [cushCX,                headY + 0.095, s.z + 0.348],
-              [cushCX + backW * 0.72, headY + 0.078, s.z + 0.342],
-              [cushCX + backW * 0.92, headY - 0.04, s.z + 0.312],
-              [cushCX + backW * 0.97, backY + 0.06, s.z + 0.282],
-              [cushCX + backW * 0.96, s.y + 0.54, s.z + 0.242],
-              [cushCX + backW * 0.92, s.y + 0.33, s.z + 0.215]
+              [cushCX - backW * 0.92, 0.33, 0.215], [cushCX - backW * 0.96, 0.54, 0.242],
+              [cushCX - backW * 0.97, backY + 0.06, 0.282], [cushCX - backW * 0.92, headY - 0.04, 0.312],
+              [cushCX - backW * 0.72, headY + 0.078, 0.342], [cushCX, headY + 0.095, 0.348],
+              [cushCX + backW * 0.72, headY + 0.078, 0.342], [cushCX + backW * 0.92, headY - 0.04, 0.312],
+              [cushCX + backW * 0.97, backY + 0.06, 0.282], [cushCX + backW * 0.96, 0.54, 0.242],
+              [cushCX + backW * 0.92, 0.33, 0.215]
             );
-          } else if (s.pairSide === "L") {
+          } else if (kind === "coupleL") {
             backPipePts.push(
-              [cushCX - backW * 0.92, s.y + 0.33, s.z + 0.215],
-              [cushCX - backW * 0.96, s.y + 0.54, s.z + 0.242],
-              [cushCX - backW * 0.97, backY + 0.06, s.z + 0.282],
-              [cushCX - backW * 0.92, headY - 0.04, s.z + 0.312],
-              [cushCX - backW * 0.68, headY + 0.078, s.z + 0.342],
-              [pairCenterX,           headY + 0.095, s.z + 0.348]
+              [cushCX - backW * 0.92, 0.33, 0.215], [cushCX - backW * 0.96, 0.54, 0.242],
+              [cushCX - backW * 0.97, backY + 0.06, 0.282], [cushCX - backW * 0.92, headY - 0.04, 0.312],
+              [cushCX - backW * 0.68, headY + 0.078, 0.342], [pairCenterX, headY + 0.095, 0.348]
             );
           } else {
             backPipePts.push(
-              [pairCenterX,           headY + 0.095, s.z + 0.348],
-              [cushCX + backW * 0.68, headY + 0.078, s.z + 0.342],
-              [cushCX + backW * 0.92, headY - 0.04, s.z + 0.312],
-              [cushCX + backW * 0.97, backY + 0.06, s.z + 0.282],
-              [cushCX + backW * 0.96, s.y + 0.54, s.z + 0.242],
-              [cushCX + backW * 0.92, s.y + 0.33, s.z + 0.215]
+              [pairCenterX, headY + 0.095, 0.348], [cushCX + backW * 0.68, headY + 0.078, 0.342],
+              [cushCX + backW * 0.92, headY - 0.04, 0.312], [cushCX + backW * 0.97, backY + 0.06, 0.282],
+              [cushCX + backW * 0.96, 0.54, 0.242], [cushCX + backW * 0.92, 0.33, 0.215]
             );
           }
-          addPipingTube(mbChairs, backPipePts, 0.010, 6, pipingRed, 1.0, 0.96, true);
+          addPipingTube(mb, backPipePts, 0.010, 6, pal.pipe, 1.0, 0.96, true);
 
-          // Đường gân chỉ cổ ngăn cách lưng trên và gối đầu (dễ nhận ra khi nhìn cận cảnh, Sweetbox nối khít tâm đôi)
-          const neckL = (s.isCouple && s.pairSide === "R") ? pairCenterX : (cushCX - backW * 0.86);
-          const neckR = (s.isCouple && s.pairSide === "L") ? pairCenterX : (cushCX + backW * 0.86);
-          addPipingTube(mbChairs, [
-            [neckL,  s.y + 0.848, s.z + 0.282],
-            [cushCX, s.y + 0.846, s.z + 0.292],
-            [neckR,  s.y + 0.848, s.z + 0.282]
-          ], 0.0075, 5, pipingRed, 1.0, 0.88, true);
+          const neckL = kind === "coupleR" ? pairCenterX : (cushCX - backW * 0.86);
+          const neckR = kind === "coupleL" ? pairCenterX : (cushCX + backW * 0.86);
+          addPipingTube(mb, [[neckL, 0.848, 0.282], [cushCX, 0.846, 0.292], [neckR, 0.848, 0.282]], 0.0075, 5, pal.pipe, 1.0, 0.88, true);
+          return finalizeTplMesh(mb);
+        };
 
-          const cushionFloatEnd = mbChairs.col.length;
-          seatSlices[s.id] = { start: cushionFloatStart, len: cushionFloatEnd - cushionFloatStart };
-
-          // ===================================================================
-          // 6C. TAY VỊN LẬT / HỘP CONSOLE VIP / BẢNG NÚT BẤM ĐIỆN / HỘC ĐỂ LY / LY NƯỚC RẠP
-          // ===================================================================
-          const armCol = [0.036, 0.035, 0.044];
-          const buildArm = (ax, withCup, armInnerDir = 0) => {
-            if (s.isVIP || s.isCouple) {
-              // TAY VỊN HỘP CONSOLE SANG TRỌNG (VIP & SWEETBOX): Bệ hộp chạy xuống sàn + Nẹp Champagne + Đệm tì tay khâu viền
-              const consoleHW = s.isCouple ? 0.048 : 0.062;
-              addArchBox(mbChairs, ax, s.y + 0.215, s.z + 0.03, consoleHW * 0.82, 0.215, 0.255, shellBlack, 1.0, 0.14, 0.62, 0.06);
-              addArchBox(mbChairs, ax, s.y + 0.415, s.z + 0.02, consoleHW * 0.96, 0.012, 0.275, champagne, 2.0, 0.55, 0.96, 0.04);
-              addErgonomicSeatLoft(mbChairs, [
-                { cx: ax, cy: s.y + 0.445, cz: s.z + 0.28, hw: consoleHW * 0.98, thickF: 0.026, thickB: 0.018, round: 0.54, ao: 0.75 },
-                { cx: ax, cy: s.y + 0.452, cz: s.z + 0.08, hw: consoleHW * 1.04, thickF: 0.030, thickB: 0.020, round: 0.54, ao: 0.92 },
-                { cx: ax, cy: s.y + 0.446, cz: s.z - 0.14, hw: consoleHW * 1.02, thickF: 0.028, thickB: 0.018, round: 0.54, ao: 0.94 },
-                { cx: ax, cy: s.y + 0.436, cz: s.z - 0.275, hw: consoleHW * 0.95, thickF: 0.024, thickB: 0.016, round: 0.56, ao: 0.86 }
-              ], 10, armCol, 1.0, [0.0, 1.0, 0.0]);
-
-              if (s.isVIP) {
-                const ctrlSide = armInnerDir !== 0 ? armInnerDir : -1;
-                const pxCtrl = ax + ctrlSide * (consoleHW * 0.86);
-                addArchBox(mbChairs, pxCtrl, s.y + 0.378, s.z - 0.04, 0.008, 0.026, 0.056, [0.09, 0.095, 0.11], 2.0, 0.45, 0.92, 0.05);
-                [-0.022, 0.010].forEach((bzOff, bIdx) => {
-                  addCylinderAxis(mbChairs, pxCtrl, s.y + 0.382, s.z - 0.04 + bzOff, pxCtrl + ctrlSide * 0.010, s.y + 0.382, s.z - 0.04 + bzOff, 0.009, 0.008, 10, bIdx === 0 ? [0.72, 0.74, 0.79] : champagne, 2.0, 0.65, 0.98, false, true);
-                  addCylinderAxis(mbChairs, pxCtrl + ctrlSide * 0.006, s.y + 0.382, s.z - 0.04 + bzOff, pxCtrl + ctrlSide * 0.008, s.y + 0.382, s.z - 0.04 + bzOff, 0.011, 0.011, 10, [0.96, 0.76, 0.26], 3.0, 1.0, 1.0, false, true);
-                });
-                addArchBox(mbChairs, pxCtrl + ctrlSide * 0.005, s.y + 0.376, s.z - 0.082, 0.004, 0.005, 0.011, [0.22, 0.78, 0.96], 3.0, 1.0, 1.0, 0.02);
-              }
-            } else {
-              // TAY VỊN LẬT GHẾ THƯỜNG (A–C): Khớp bản lề đúc phía sau + Chốt xoay + Tay đỡ nghiêng + Đệm PU bọc mũi thuôn
-              addArchBox(mbChairs, ax, s.y + 0.36, s.z + 0.20, 0.024, 0.068, 0.044, steelDark, 2.0, 0.25, 0.72, 0.06);
-              addCylinderAxis(mbChairs, ax - 0.032, s.y + 0.405, s.z + 0.205, ax + 0.032, s.y + 0.405, s.z + 0.205, 0.013, 0.013, 8, steelBrushed, 2.0, 0.45, 0.92, true, true);
-              addArchBox(mbChairs, ax, s.y + 0.415, s.z + 0.03, 0.030, 0.016, 0.20, steelDark, 0, 0.25, 0.68, 0.04);
-              addErgonomicSeatLoft(mbChairs, [
-                { cx: ax, cy: s.y + 0.435, cz: s.z + 0.21, hw: 0.046, thickF: 0.020, thickB: 0.014, round: 0.56, ao: 0.68 },
-                { cx: ax, cy: s.y + 0.444, cz: s.z + 0.05, hw: 0.052, thickF: 0.022, thickB: 0.015, round: 0.56, ao: 0.90 },
-                { cx: ax, cy: s.y + 0.438, cz: s.z - 0.14, hw: 0.054, thickF: 0.022, thickB: 0.015, round: 0.56, ao: 0.92 },
-                { cx: ax, cy: s.y + 0.432, cz: s.z - 0.265, hw: 0.056, thickF: 0.020, thickB: 0.015, round: 0.60, ao: 0.85 }
-              ], 10, armCol, 1.0, [0.0, 1.0, 0.0]);
+        const buildArmTpl = (isVIP, isCouple, ctrlSide) => {
+          const mb = createMB();
+          const hasConsole = isVIP || isCouple;
+          if (hasConsole) {
+            const consoleHW = isCouple ? 0.048 : 0.062;
+            addArchBox(mb, 0, 0.215, 0.03, consoleHW * 0.82, 0.215, 0.255, shellBlack, 1.0, 0.14, 0.62, 0.06);
+            addArchBox(mb, 0, 0.415, 0.02, consoleHW * 0.96, 0.012, 0.275, champagne, 2.0, 0.55, 0.96, 0.04);
+            addErgonomicSeatLoft(mb, [
+              { cx: 0, cy: 0.445, cz:  0.28,  hw: consoleHW * 0.98, thickF: 0.026, thickB: 0.018, round: 0.54, ao: 0.75 },
+              { cx: 0, cy: 0.452, cz:  0.08,  hw: consoleHW * 1.04, thickF: 0.030, thickB: 0.020, round: 0.54, ao: 0.92 },
+              { cx: 0, cy: 0.446, cz: -0.14,  hw: consoleHW * 1.02, thickF: 0.028, thickB: 0.018, round: 0.54, ao: 0.94 },
+              { cx: 0, cy: 0.436, cz: -0.275, hw: consoleHW * 0.95, thickF: 0.024, thickB: 0.016, round: 0.56, ao: 0.86 }
+            ], 10, armCol, 1.0, [0.0, 1.0, 0.0]);
+            if (isVIP) {
+              const pxCtrl = ctrlSide * (consoleHW * 0.86);
+              addArchBox(mb, pxCtrl, 0.378, -0.04, 0.008, 0.026, 0.056, [0.09, 0.095, 0.11], 2.0, 0.45, 0.92, 0.05);
+              [-0.022, 0.010].forEach((bzOff, bIdx) => {
+                addCylinderAxis(mb, pxCtrl, 0.382, -0.04 + bzOff, pxCtrl + ctrlSide * 0.010, 0.382, -0.04 + bzOff, 0.009, 0.008, 10, bIdx === 0 ? [0.72, 0.74, 0.79] : champagne, 2.0, 0.65, 0.98, false, true);
+                addCylinderAxis(mb, pxCtrl + ctrlSide * 0.006, 0.382, -0.04 + bzOff, pxCtrl + ctrlSide * 0.008, 0.382, -0.04 + bzOff, 0.011, 0.011, 10, [0.96, 0.76, 0.26], 3.0, 1.0, 1.0, false, true);
+              });
+              addArchBox(mb, pxCtrl + ctrlSide * 0.005, 0.376, -0.082, 0.004, 0.005, 0.011, [0.22, 0.78, 0.96], 3.0, 1.0, 1.0, 0.02);
             }
+          } else {
+            addArchBox(mb, 0, 0.36, 0.20, 0.024, 0.068, 0.044, steelDark, 2.0, 0.25, 0.72, 0.06);
+            addCylinderAxis(mb, -0.032, 0.405, 0.205, 0.032, 0.405, 0.205, 0.013, 0.013, 8, steelBrushed, 2.0, 0.45, 0.92, true, true);
+            addArchBox(mb, 0, 0.415, 0.03, 0.030, 0.016, 0.20, steelDark, 0, 0.25, 0.68, 0.04);
+            addErgonomicSeatLoft(mb, [
+              { cx: 0, cy: 0.435, cz:  0.21,  hw: 0.046, thickF: 0.020, thickB: 0.014, round: 0.56, ao: 0.68 },
+              { cx: 0, cy: 0.444, cz:  0.05,  hw: 0.052, thickF: 0.022, thickB: 0.015, round: 0.56, ao: 0.90 },
+              { cx: 0, cy: 0.438, cz: -0.14,  hw: 0.054, thickF: 0.022, thickB: 0.015, round: 0.56, ao: 0.92 },
+              { cx: 0, cy: 0.432, cz: -0.265, hw: 0.056, thickF: 0.020, thickB: 0.015, round: 0.60, ao: 0.85 }
+            ], 10, armCol, 1.0, [0.0, 1.0, 0.0]);
+          }
+          const czCup = -0.215;
+          const rimCol = hasConsole ? champagne : steelBrushed;
+          const cupYBase = hasConsole ? 0.438 : 0.428;
+          addCylinder(mb, 0, cupYBase, czCup, 0.056, 0.048, 0.070, 14, [0.038, 0.038, 0.046], 0, 0.30, 0.82, false, true);
+          addCylinder(mb, 0, cupYBase + 0.035, czCup, 0.058, 0.058, 0.007, 14, rimCol, 2.0, 0.58, 0.98, false, false);
+          addCylinder(mb, 0, cupYBase + 0.018, czCup, 0.044, 0.042, 0.036, 14, [0.010, 0.010, 0.014], 0, 0.06, 0.12, true, true);
+          if (hasConsole) addCylinder(mb, 0, cupYBase + 0.031, czCup, 0.047, 0.047, 0.003, 14, [0.76, 0.54, 0.18], 3.0, 1.0, 1.0, false, false);
+          return finalizeTplMesh(mb);
+        };
 
-            // HỘC ĐỂ LY ĐÚC LIỀN ĐA TẦNG (Vành miệng trên, vành LED mảnh cho VIP/Sweetbox, lòng sâu chống đọng nước)
-            const czCup = s.z - 0.215;
-            const rimCol = (s.isVIP || s.isCouple) ? champagne : steelBrushed;
-            const cupYBase = (s.isVIP || s.isCouple) ? (s.y + 0.438) : (s.y + 0.428);
-            addCylinder(mbChairs, ax, cupYBase,        czCup, 0.056, 0.048, 0.070, 14, [0.038, 0.038, 0.046], 0, 0.30, 0.82, false, true);
-            addCylinder(mbChairs, ax, cupYBase + 0.035, czCup, 0.058, 0.058, 0.007, 14, rimCol, 2.0, 0.58, 0.98, false, false);
-            addCylinder(mbChairs, ax, cupYBase + 0.018, czCup, 0.044, 0.042, 0.036, 14, [0.010, 0.010, 0.014], 0, 0.06, 0.12, true, true);
-            if (s.isVIP || s.isCouple) {
-              addCylinder(mbChairs, ax, cupYBase + 0.031, czCup, 0.047, 0.047, 0.003, 14, [0.76, 0.54, 0.18], 3.0, 1.0, 1.0, false, false);
+        const buildCupTpl = (cupYBase) => {
+          const mb = createMB();
+          const czCup = -0.215;
+          addCylinder(mb, 0, cupYBase + 0.075, czCup, 0.042, 0.032, 0.125, 14, [0.68, 0.07, 0.12], 1.0, 0.38, 0.96, true, false);
+          addCylinder(mb, 0, cupYBase + 0.095, czCup, 0.040, 0.039, 0.018, 14, [0.92, 0.72, 0.22], 1.0, 0.55, 0.98, false, false);
+          addCylinder(mb, 0, cupYBase + 0.138, czCup, 0.045, 0.045, 0.010, 14, [0.90, 0.91, 0.94], 0, 0.78, 1.0, true, false);
+          addRoundedCushion(mb, 0, cupYBase + 0.145, czCup, 0.040, 0.014, 0.040, 0.84, 10, 3, [0.85, 0.87, 0.92], 2.0, 0.65, 0.98, 0);
+          addCylinder(mb, 0, cupYBase + 0.156, czCup, 0.008, 0.009, 0.010, 8, [0.88, 0.90, 0.94], 0, 0.70, 0.98, true, false);
+          addPipingTube(mb, [
+            [0, cupYBase + 0.158, czCup], [0, cupYBase + 0.198, czCup],
+            [0.012, cupYBase + 0.214, czCup + 0.018], [0.020, cupYBase + 0.218, czCup + 0.036]
+          ], 0.0038, 6, [0.94, 0.16, 0.20], 1.0, 0.95, true);
+          return finalizeTplMesh(mb);
+        };
+
+        // Xây khuôn mẫu duy nhất một lần (16 khuôn → nhân bản O(n) siêu tốc sang 48 ghế!)
+        const tplStdPre = buildStdOrVipPreTpl(false), tplStdCush = buildCushionTpl("std");
+        const tplVipPre = buildStdOrVipPreTpl(true),  tplVipCush = buildCushionTpl("vip");
+        const tplCplPair = buildCouplePairShellTpl();
+        const tplCplLPre = buildCoupleSidePreTpl(-1), tplCplLCush = buildCushionTpl("coupleL");
+        const tplCplRPre = buildCoupleSidePreTpl(1),  tplCplRCush = buildCushionTpl("coupleR");
+        const tplArmStd  = buildArmTpl(false, false, 0);
+        const tplArmVipL = buildArmTpl(true, false, 1),  tplArmVipR = buildArmTpl(true, false, -1);
+        const tplArmCpl  = buildArmTpl(false, true, 0);
+        const tplCupStd  = buildCupTpl(0.428), tplCupVip = buildCupTpl(0.438);
+
+        // Pass 1: Tính trước chính xác dung lượng cấp phát một lần duy nhất cho 48 ghế
+        const seatPlans = new Array(seats3D.length);
+        const rowChunkPlans = [];
+        let totalChairV = 0, totalChairI = 0, rowFIndexStart = 0;
+        let curRow = null, curRowV0 = 0, curRowI0 = 0;
+
+        for (let si = 0; si < seats3D.length; si++) {
+          const s = seats3D[si];
+          if (s.row !== curRow) {
+            if (curRow !== null) {
+              rowChunkPlans.push({ row: curRow, isCouple: curRow === "F", firstVert: curRowV0, vertCount: totalChairV - curRowV0, idxStart: curRowI0, idxCount: totalChairI - curRowI0 });
             }
+            curRow = s.row;
+            curRowV0 = totalChairV;
+            curRowI0 = totalChairI;
+          }
+          if (s.row === "F" && s.col === 1) rowFIndexStart = totalChairI;
 
-            if (withCup) {
-              addCylinder(mbChairs, ax, cupYBase + 0.075, czCup, 0.042, 0.032, 0.125, 14, [0.68, 0.07, 0.12], 1.0, 0.38, 0.96, true, false);
-              addCylinder(mbChairs, ax, cupYBase + 0.095, czCup, 0.040, 0.039, 0.018, 14, [0.92, 0.72, 0.22], 1.0, 0.55, 0.98, false, false);
-              addCylinder(mbChairs, ax, cupYBase + 0.138, czCup, 0.045, 0.045, 0.010, 14, [0.90, 0.91, 0.94], 0, 0.78, 1.0, true, false);
-              addRoundedCushion(mbChairs, ax, cupYBase + 0.145, czCup, 0.040, 0.014, 0.040, 0.84, 10, 3, [0.85, 0.87, 0.92], 2.0, 0.65, 0.98, 0);
-              addCylinder(mbChairs, ax, cupYBase + 0.156, czCup, 0.008, 0.009, 0.010, 8, [0.88, 0.90, 0.94], 0, 0.70, 0.98, true, false);
-              addPipingTube(mbChairs, [
-                [ax, cupYBase + 0.158, czCup],
-                [ax, cupYBase + 0.198, czCup],
-                [ax + 0.012, cupYBase + 0.214, czCup + 0.018],
-                [ax + 0.020, cupYBase + 0.218, czCup + 0.036]
-              ], 0.0038, 6, [0.94, 0.16, 0.20], 1.0, 0.95, true);
-            }
-          };
-
+          const pre = [], post = [];
+          let cush = null;
           if (s.isCouple) {
+            if (s.pairSide === "L") pre.push([tplCplPair, s.x, s.y, s.z]);
+            pre.push([s.pairSide === "L" ? tplCplLPre : tplCplRPre, s.x, s.y, s.z]);
+            cush = [s.pairSide === "L" ? tplCplLCush : tplCplRCush, s.x, s.y, s.z];
+            const outerSide = s.pairSide === "L" ? -1 : 1;
             const consoleAx = s.x + outerSide * 0.468;
-            buildArm(consoleAx, s.pairSide === "R", -outerSide);
+            post.push([tplArmCpl, consoleAx, s.y, s.z]);
+            if (s.pairSide === "R") post.push([tplCupVip, consoleAx, s.y, s.z]);
           } else {
+            pre.push([s.isVIP ? tplVipPre : tplStdPre, s.x, s.y, s.z]);
+            cush = [s.isVIP ? tplVipCush : tplStdCush, s.x, s.y, s.z];
             const hasLeftNeighbor = (s.col === 2 || s.col === 4 || s.col === 5 || s.col === 6 || s.col === 8);
-            if (!hasLeftNeighbor) {
-              buildArm(s.x - 0.54, false, 1);
-            }
-            buildArm(s.x + 0.54, (s.col % 2 === 0), -1);
+            if (!hasLeftNeighbor) post.push([s.isVIP ? tplArmVipL : tplArmStd, s.x - 0.54, s.y, s.z]);
+            post.push([s.isVIP ? tplArmVipR : tplArmStd, s.x + 0.54, s.y, s.z]);
+            if (s.col % 2 === 0) post.push([s.isVIP ? tplCupVip : tplCupStd, s.x + 0.54, s.y, s.z]);
           }
+
+          for (const [t] of pre)  { totalChairV += t.vCount; totalChairI += t.idx.length; }
+          const cushVStart = totalChairV;
+          totalChairV += cush[0].vCount; totalChairI += cush[0].idx.length;
+          for (const [t] of post) { totalChairV += t.vCount; totalChairI += t.idx.length; }
+          seatPlans[si] = { s, pre, cush, post, cushVStart };
         }
-        if (curChunkRow !== null) {
-          rowChunks.push({
-            row: curChunkRow,
-            isCouple: curChunkRow === "F",
-            firstVert: curChunkFirstVert,
-            vertCount: mbChairs.vCount - curChunkFirstVert,
-            idxLocal: mbChairs.idx.slice(curChunkIdxStart).map((ix) => ix - curChunkFirstVert)
-          });
+        if (curRow !== null) {
+          rowChunkPlans.push({ row: curRow, isCouple: curRow === "F", firstVert: curRowV0, vertCount: totalChairV - curRowV0, idxStart: curRowI0, idxCount: totalChairI - curRowI0 });
+        }
+
+        // Pass 2: Cấp phát TypedArray phẳng 1 lần & Stamp số học trực tiếp (Zero GC!)
+        const chairPos  = new Float32Array(totalChairV * 3);
+        const chairNorm = new Float32Array(totalChairV * 3);
+        const chairCol  = new Float32Array(totalChairV * 3);
+        const chairMat  = new Float32Array(totalChairV);
+        const chairAO   = new Float32Array(totalChairV);
+        const chairIdxAll = new Uint32Array(totalChairI);
+        const seatSlices = {};
+        let cvCur = 0, ciCur = 0;
+
+        const stampTpl = (tpl, dx, dy, dz) => {
+          const v0 = cvCur, vc = tpl.vCount, tPos = tpl.pos;
+          for (let v = 0, p3 = v0 * 3; v < vc; v++, p3 += 3) {
+            const t3 = v * 3;
+            chairPos[p3]     = tPos[t3]     + dx;
+            chairPos[p3 + 1] = tPos[t3 + 1] + dy;
+            chairPos[p3 + 2] = tPos[t3 + 2] + dz;
+          }
+          chairNorm.set(tpl.norm, v0 * 3);
+          chairCol.set(tpl.col, v0 * 3);
+          chairMat.set(tpl.mat, v0);
+          chairAO.set(tpl.ao, v0);
+          const tIdx = tpl.idx, ic = tIdx.length;
+          for (let k = 0; k < ic; k++) chairIdxAll[ciCur + k] = tIdx[k] + v0;
+          cvCur += vc;
+          ciCur += ic;
+        };
+
+        for (let si = 0; si < seatPlans.length; si++) {
+          const sp = seatPlans[si];
+          for (let i = 0; i < sp.pre.length; i++) { const [t, x, y, z] = sp.pre[i]; stampTpl(t, x, y, z); }
+          const [ct, cx, cy, cz] = sp.cush;
+          const cFloatStart = cvCur * 3;
+          stampTpl(ct, cx, cy, cz);
+          seatSlices[sp.s.id] = { start: cFloatStart, len: ct.vCount * 3 };
+          for (let i = 0; i < sp.post.length; i++) { const [t, x, y, z] = sp.post[i]; stampTpl(t, x, y, z); }
         }
 
         // =====================================================================
@@ -19637,26 +19676,28 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           addRoundedCushion(mbPopcorn, 0.145 + kx, 0.576 + ky, -0.14 + kz, kr, kr * 0.85, kr, 0.82, 6, 4, kc, 1.0, 0.58, 1.0, kIdx * 0.4, kIdx * 0.3);
         });
 
-        const avBodyVariants = [0, 1, 2, 3].map(buildSeatedHumanBodyTpl);
-        const avHeadVariants = [0, 1, 2, 3, 4].map(buildHumanHeadVariantTpl);
+        enforceOutwardWinding(mbSelfPov.pos, mbSelfPov.norm, mbSelfPov.idx);
+        enforceOutwardWinding(mbPopcorn.pos, mbPopcorn.norm, mbPopcorn.idx);
+        const avBodyVariants = [0, 1, 2, 3].map((i) => { const m = buildSeatedHumanBodyTpl(i); enforceOutwardWinding(m.pos, m.norm, m.idx); return m; });
+        const avHeadVariants = [0, 1, 2, 3, 4].map((i) => { const m = buildHumanHeadVariantTpl(i); enforceOutwardWinding(m.pos, m.norm, m.idx); return m; });
 
         sharedCache = {
-          mbBase:    { pos: new Float32Array(mbBase.pos),    norm: new Float32Array(mbBase.norm),    col: new Float32Array(mbBase.col),    mat: new Float32Array(mbBase.mat),    ao: new Float32Array(mbBase.ao),    idx: mbBase.idx },
-          mbL:       { pos: new Float32Array(mbL.pos),       norm: new Float32Array(mbL.norm),       col: new Float32Array(mbL.col),       mat: new Float32Array(mbL.mat),       ao: new Float32Array(mbL.ao),       idx: mbL.idx },
-          mbR:       { pos: new Float32Array(mbR.pos),       norm: new Float32Array(mbR.norm),       col: new Float32Array(mbR.col),       mat: new Float32Array(mbR.mat),       ao: new Float32Array(mbR.ao),       idx: mbR.idx },
-          mbRear:    { pos: new Float32Array(mbRear.pos),    norm: new Float32Array(mbRear.norm),    col: new Float32Array(mbRear.col),    mat: new Float32Array(mbRear.mat),    ao: new Float32Array(mbRear.ao),    idx: mbRear.idx },
-          mbCeil:    { pos: new Float32Array(mbCeil.pos),    norm: new Float32Array(mbCeil.norm),    col: new Float32Array(mbCeil.col),    mat: new Float32Array(mbCeil.mat),    ao: new Float32Array(mbCeil.ao),    idx: mbCeil.idx },
+          mbBase:    finalizeStaticMesh(mbBase),
+          mbL:       finalizeStaticMesh(mbL),
+          mbR:       finalizeStaticMesh(mbR),
+          mbRear:    finalizeStaticMesh(mbRear),
+          mbCeil:    finalizeStaticMesh(mbCeil),
           mbCurtain: { pos: new Float32Array(mbCurtain.pos), norm: new Float32Array(mbCurtain.norm), col: new Float32Array(mbCurtain.col), mat: new Float32Array(mbCurtain.mat), ao: new Float32Array(mbCurtain.ao), idx: mbCurtain.idx },
           chairs: {
-            pos: new Float32Array(mbChairs.pos),
-            norm: new Float32Array(mbChairs.norm),
-            baseCol: new Float32Array(mbChairs.col),
-            mat: new Float32Array(mbChairs.mat),
-            ao: new Float32Array(mbChairs.ao),
-            vCount: mbChairs.vCount,
-            idxAll: mbChairs.idx,
-            idxCoupleOnly: mbChairs.idx.slice(rowFIndexStart),
-            rowChunks,
+            pos: chairPos,
+            norm: chairNorm,
+            baseCol: chairCol,
+            mat: chairMat,
+            ao: chairAO,
+            vCount: totalChairV,
+            idxAll: chairIdxAll,
+            idxCoupleOnly: chairIdxAll.slice(rowFIndexStart),
+            rowChunks: rowChunkPlans,
             seatSlices
           },
           avBodyVariants,
@@ -19672,12 +19713,16 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
       // =======================================================================
       function createCinema3DInstance(cfg) {
         let gl = null, hctx = null, glCanvas = null, hudCanvas = null, idxType = 0;
+        let createVAO = null, bindVAO = null;
         let progRoom = null, progScreen = null, progBeam = null;
         let locRoom = null, locScreen = null, locBeam = null;
         let gpuBase = null, gpuL = null, gpuR = null, gpuRear = null, gpuCeil = null, gpuCurtain = null;
         let chairGPU = null, chairWorkingCol = null, avatarGPU = null;
         let scrBuffers = null, beamBuffers = null;
         let resizeObs = null;
+        const mProjScratch = new Float32Array(16);
+        const mViewScratch = new Float32Array(16);
+        const hudTmp = { x: 0, y: 0, w: 0 };
 
         let videoTexture = null, posterTexture = null;
         const posterOff = document.createElement("canvas");
@@ -19745,19 +19790,37 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           return idxType === gl.UNSIGNED_INT ? new Uint32Array(arr) : new Uint16Array(arr);
         }
 
+        function buildRoomVAO(gpu, customIdxBuf = null, vertOffset = 0) {
+          if (!createVAO || !locRoom) return null;
+          const vao = createVAO();
+          bindVAO(vao);
+          const off3 = vertOffset * 12, off1 = vertOffset * 4;
+          gl.bindBuffer(gl.ARRAY_BUFFER, gpu.bPos);  gl.enableVertexAttribArray(locRoom.aPos);  gl.vertexAttribPointer(locRoom.aPos, 3, gl.FLOAT, false, 0, off3);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gpu.bNorm); gl.enableVertexAttribArray(locRoom.aNorm); gl.vertexAttribPointer(locRoom.aNorm, 3, gl.FLOAT, false, 0, off3);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gpu.bCol);  gl.enableVertexAttribArray(locRoom.aCol);  gl.vertexAttribPointer(locRoom.aCol, 3, gl.FLOAT, false, 0, off3);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gpu.bMat);  gl.enableVertexAttribArray(locRoom.aMat);  gl.vertexAttribPointer(locRoom.aMat, 1, gl.FLOAT, false, 0, off1);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gpu.bAO);   gl.enableVertexAttribArray(locRoom.aAO);   gl.vertexAttribPointer(locRoom.aAO, 1, gl.FLOAT, false, 0, off1);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, customIdxBuf || gpu.bIdx);
+          bindVAO(null);
+          return vao;
+        }
+
         function uploadTypedStatic(src) {
           const mk = (typed, target, usage = gl.STATIC_DRAW) => {
             const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, typed, usage); return b;
           };
-          return {
+          const gpu = {
             bPos: mk(src.pos, gl.ARRAY_BUFFER),
             bNorm: mk(src.norm, gl.ARRAY_BUFFER),
             bCol: mk(src.col, gl.ARRAY_BUFFER),
             bMat: mk(src.mat, gl.ARRAY_BUFFER),
             bAO: mk(src.ao, gl.ARRAY_BUFFER),
             bIdx: mk(makeIdx(src.idx), gl.ELEMENT_ARRAY_BUFFER),
-            count: src.idx.length
+            count: src.idx.length,
+            vao: null
           };
+          gpu.vao = buildRoomVAO(gpu);
+          return gpu;
         }
 
         function wakeUp() {
@@ -19768,9 +19831,10 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           }
         }
 
-        // O(1) Cập nhật màu ghế đang chọn (trong phòng chiếu tắt đèn thì giữ nguyên ghế da đỏ-đen thực tế, chỉ highlight khi ở Orbit hoặc hộp thoại Đặt vé!)
+        // O(1) Cập nhật màu ghế đang chọn mà vẫn giữ nguyên chiều sâu khối 3D, rãnh chỉ & gân viền!
         function syncChairHighlightsO1() {
           if (!gl || !chairGPU || !chairWorkingCol) return;
+          if (bindVAO) bindVAO(null);
           const cache = getSharedCinemaCache();
           const slices = cache.chairs.seatSlices;
 
@@ -19787,10 +19851,13 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           const applyTint = (sid, rgb) => {
             const sl = slices[sid];
             if (!sl) return;
+            const base = cache.chairs.baseCol;
             for (let i = sl.start; i < sl.start + sl.len; i += 3) {
-              chairWorkingCol[i] = rgb[0];
-              chairWorkingCol[i + 1] = rgb[1];
-              chairWorkingCol[i + 2] = rgb[2];
+              const lum = base[i] * 0.30 + base[i + 1] * 0.59 + base[i + 2] * 0.11;
+              const lumRatio = Math.max(0.56, Math.min(1.42, lum / 0.145));
+              chairWorkingCol[i]     = Math.min(1.0, rgb[0] * lumRatio);
+              chairWorkingCol[i + 1] = Math.min(1.0, rgb[1] * lumRatio);
+              chairWorkingCol[i + 2] = Math.min(1.0, rgb[2] * lumRatio);
             }
             gl.bindBuffer(gl.ARRAY_BUFFER, chairGPU.bCol);
             gl.bufferSubData(gl.ARRAY_BUFFER, sl.start * 4, chairWorkingCol.subarray(sl.start, sl.start + sl.len));
@@ -19942,7 +20009,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             if (e.kind === "full") {
               const h = e.h;
               const outfit = e.isMine
-                ? [0.84, 0.82, 0.78]
+                ? [0.42, 0.40, 0.38]
                 : (e.occ?.isHost ? [0.68, 0.16, 0.20] : OUTFIT_PALETTE[(typeof e.occ?.forceStyle === "number" ? e.occ.forceStyle : h) % OUTFIT_PALETTE.length]);
               const skin = SKIN_PALETTE[(h >>> 5) % SKIN_PALETTE.length];
               const hair = HAIR_PALETTE[(h >>> 7) % HAIR_PALETTE.length];
@@ -19963,6 +20030,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             }
           }
 
+          if (bindVAO) bindVAO(null);
           gl.bindBuffer(gl.ARRAY_BUFFER, avatarGPU.bPos); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
           gl.bindBuffer(gl.ARRAY_BUFFER, avatarGPU.bNorm); gl.bufferData(gl.ARRAY_BUFFER, norm, gl.DYNAMIC_DRAW);
           gl.bindBuffer(gl.ARRAY_BUFFER, avatarGPU.bCol); gl.bufferData(gl.ARRAY_BUFFER, col, gl.DYNAMIC_DRAW);
@@ -20115,6 +20183,16 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           const isWL2 = (typeof WebGL2RenderingContext !== "undefined") && (gl instanceof WebGL2RenderingContext);
           const uintExt = isWL2 ? true : Boolean(gl.getExtension("OES_element_index_uint"));
           idxType = uintExt ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
+          if (isWL2 && typeof gl.createVertexArray === "function") {
+            createVAO = () => gl.createVertexArray();
+            bindVAO = (v) => gl.bindVertexArray(v);
+          } else {
+            const vaoExt = gl.getExtension("OES_vertex_array_object");
+            if (vaoExt) {
+              createVAO = () => vaoExt.createVertexArrayOES();
+              bindVAO = (v) => vaoExt.bindVertexArrayOES(v);
+            }
+          }
           try {
             const dbg = gl.getExtension("WEBGL_debug_renderer_info");
             const rStr = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : String(gl.getParameter(gl.RENDERER) || "");
@@ -20398,18 +20476,24 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
                   float clothRim = pow(1.0 - ndv, 2.65) * (0.45 + 0.55 * topFacing);
                   color += (localScrCol * baseAlbedo * 0.74 * clothRim * (0.55 + 0.55 * forwardScatter) * scrGate) * ao;
                 } else {
-                  // Da ghế thật phản quang kép (lớp sheen mềm rộng + điểm specular sắc nét ở gờ đệm)
+                  // Da ghế thật phản quang kép (lớp sheen mềm rộng + điểm specular sắc nét ở gờ đệm + phản quang đèn trần rạp)
                   float leatherRim = pow(1.0 - ndv, 2.75) * topFacing;
                   float leatherSpecWide = pow(ndh, 14.0) * 0.10;
                   float leatherSpecTight = pow(ndh, 46.0) * 0.16;
-                  color += (mix(baseAlbedo * 1.65, localScrCol * 0.65 + baseAlbedo, 0.55) * leatherRim * (0.36 * scrGate + 0.20 * uLights)
-                            + localScrCol * (leatherSpecWide + leatherSpecTight) * scrGate) * ao;
+                  vec3 Hceil = normalize(vec3(0.0, 1.0, -0.15) + V);
+                  float houseSpec = uLights > 0.01 ? pow(max(dot(N, Hceil), 0.0), 20.0) * 0.14 * uLights : 0.0;
+                  color += (mix(baseAlbedo * 1.65, localScrCol * 0.65 + baseAlbedo, 0.55) * leatherRim * (0.36 * scrGate + 0.22 * uLights)
+                            + localScrCol * (leatherSpecWide + leatherSpecTight) * scrGate
+                            + vec3(1.0, 0.88, 0.68) * houseSpec) * ao;
                 }
               }
 
               // Tia phản chiếu sắc nét trên kim loại phay xước, vải nỉ kén Sweetbox & tuyết nhung micro-sheen trên nếp rèm
               if (isMetal) {
-                color += (localScrCol * (pow(ndh, 48.0) * 0.92 + pow(ndh, 12.0) * 0.18) * scrGate + baseAlbedo * fresnel * 0.32 * scrGate);
+                vec3 HceilM = normalize(vec3(0.0, 1.0, -0.15) + V);
+                float ndhm = max(dot(N, HceilM), 0.0);
+                vec3 metalHouse = uLights > 0.01 ? vec3(1.0, 0.90, 0.72) * (pow(ndhm, 36.0) * 0.42 + pow(ndhm, 10.0) * 0.10) * uLights * ao : vec3(0.0);
+                color += (localScrCol * (pow(ndh, 48.0) * 0.92 + pow(ndh, 12.0) * 0.18) * scrGate + baseAlbedo * fresnel * 0.32 * scrGate + metalHouse);
               } else if (vMat >= 1.22 && vMat < 1.45) {
                 float cocoonRim = pow(1.0 - ndv, 2.35);
                 color += mix(baseAlbedo * 1.45, localScrCol * 0.42 + baseAlbedo, 0.45) * cocoonRim * 0.28 * ao * (0.25 + 0.75 * scrGate);
@@ -20569,15 +20653,24 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             bIdxCouple: useShortChunks ? null : mkB(makeIdx(cache.chairs.idxCoupleOnly), gl.ELEMENT_ARRAY_BUFFER),
             countAll: cache.chairs.idxAll.length,
             countCouple: cache.chairs.idxCoupleOnly.length,
-            shortChunks: useShortChunks ? cache.chairs.rowChunks.map((ch) => ({
-              isCouple: ch.isCouple,
-              firstVert: ch.firstVert,
-              bIdx: mkB(new Uint16Array(ch.idxLocal), gl.ELEMENT_ARRAY_BUFFER),
-              count: ch.idxLocal.length
-            })) : null
+            vaoAll: null,
+            vaoCouple: null,
+            shortChunks: useShortChunks ? cache.chairs.rowChunks.map((ch) => {
+              const localIdx = new Uint16Array(ch.idxCount);
+              const allIdx = cache.chairs.idxAll, fv = ch.firstVert, s0 = ch.idxStart;
+              for (let k = 0; k < ch.idxCount; k++) localIdx[k] = allIdx[s0 + k] - fv;
+              return { isCouple: ch.isCouple, firstVert: fv, bIdx: mkB(localIdx, gl.ELEMENT_ARRAY_BUFFER), count: ch.idxCount, vao: null };
+            }) : null
           };
+          if (chairGPU.shortChunks) {
+            for (const ch of chairGPU.shortChunks) ch.vao = buildRoomVAO(chairGPU, ch.bIdx, ch.firstVert);
+          } else {
+            chairGPU.vaoAll = buildRoomVAO(chairGPU, chairGPU.bIdxAll, 0);
+            chairGPU.vaoCouple = buildRoomVAO(chairGPU, chairGPU.bIdxCouple, 0);
+          }
 
-          avatarGPU = { bPos: gl.createBuffer(), bNorm: gl.createBuffer(), bCol: gl.createBuffer(), bMat: gl.createBuffer(), bAO: gl.createBuffer(), bIdx: gl.createBuffer(), count: 0 };
+          avatarGPU = { bPos: gl.createBuffer(), bNorm: gl.createBuffer(), bCol: gl.createBuffer(), bMat: gl.createBuffer(), bAO: gl.createBuffer(), bIdx: gl.createBuffer(), count: 0, vao: null };
+          avatarGPU.vao = buildRoomVAO(avatarGPU, avatarGPU.bIdx, 0);
 
           // Màn chiếu phẳng cong cực nhẹ chuẩn Multiplex hiện đại (chia lưới mịn 64 cột)
           const scrVerts = [], scrUVs = [], scrIdx = [];
@@ -20592,9 +20685,18 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           scrBuffers = {
             bPos: mkB(new Float32Array(scrVerts), gl.ARRAY_BUFFER),
             bUV: mkB(new Float32Array(scrUVs), gl.ARRAY_BUFFER),
-            bIdx: mkB(makeIdx(scrIdx), gl.ELEMENT_ARRAY_BUFFER),
-            count: scrIdx.length
+            bIdx: mk(makeIdx(scrIdx), gl.ELEMENT_ARRAY_BUFFER),
+            count: scrIdx.length,
+            vao: null
           };
+          if (createVAO) {
+            scrBuffers.vao = createVAO();
+            bindVAO(scrBuffers.vao);
+            gl.bindBuffer(gl.ARRAY_BUFFER, scrBuffers.bPos); gl.enableVertexAttribArray(locScreen.aPos); gl.vertexAttribPointer(locScreen.aPos, 3, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.ARRAY_BUFFER, scrBuffers.bUV); gl.enableVertexAttribArray(locScreen.aUV); gl.vertexAttribPointer(locScreen.aUV, 2, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, scrBuffers.bIdx);
+            bindVAO(null);
+          }
 
           posterTexture = gl.createTexture();
           gl.bindTexture(gl.TEXTURE_2D, posterTexture);
@@ -20650,10 +20752,15 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           gl.useProgram(progScreen);
           gl.uniformMatrix4fv(locScreen.uProj, false, idMat);
           gl.uniformMatrix4fv(locScreen.uView, false, idMat);
-          gl.bindBuffer(gl.ARRAY_BUFFER, scrBuffers.bPos); gl.enableVertexAttribArray(locScreen.aPos); gl.vertexAttribPointer(locScreen.aPos, 3, gl.FLOAT, false, 0, 0);
-          gl.bindBuffer(gl.ARRAY_BUFFER, scrBuffers.bUV); gl.enableVertexAttribArray(locScreen.aUV); gl.vertexAttribPointer(locScreen.aUV, 2, gl.FLOAT, false, 0, 0);
-          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, scrBuffers.bIdx);
+          if (scrBuffers.vao) {
+            bindVAO(scrBuffers.vao);
+          } else {
+            gl.bindBuffer(gl.ARRAY_BUFFER, scrBuffers.bPos); gl.enableVertexAttribArray(locScreen.aPos); gl.vertexAttribPointer(locScreen.aPos, 3, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.ARRAY_BUFFER, scrBuffers.bUV); gl.enableVertexAttribArray(locScreen.aUV); gl.vertexAttribPointer(locScreen.aUV, 2, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, scrBuffers.bIdx);
+          }
           gl.drawElements(gl.TRIANGLES, 6, idxType, 0);
+          if (bindVAO) bindVAO(null);
           return true;
         }
 
@@ -20714,7 +20821,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             const mx = e.offsetX, my = e.offsetY;
             let best = null, bestW = 1e9;
             for (const s of seats3D) {
-              if ((st.isCoupleOnly && s.row !== "F") || !s._hit) continue;
+              if ((st.isCoupleOnly && s.row !== "F") || !s._hit || !s._hit.active) continue;
               const d = Math.hypot(mx - s._hit.x, my - s._hit.y);
               if (d < s._hit.r && s._hit.w < bestW) { best = s; bestW = s._hit.w; }
             }
@@ -20760,23 +20867,28 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           }, { passive: false });
         }
 
-        function mat4Perspective(fovy, aspect, near, far) {
+        function mat4PerspectiveInto(fovy, aspect, near, far, out) {
           const f = 1.0 / Math.tan(fovy * 0.5), nf = 1 / (near - far);
-          return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,(2*far*near)*nf,0]);
+          out[0] = f / aspect; out[1] = 0; out[2] = 0; out[3] = 0;
+          out[4] = 0; out[5] = f; out[6] = 0; out[7] = 0;
+          out[8] = 0; out[9] = 0; out[10] = (far + near) * nf; out[11] = -1;
+          out[12] = 0; out[13] = 0; out[14] = (2 * far * near) * nf; out[15] = 0;
         }
-        function mat4LookAt(eye, center, up) {
-          let zx = eye[0]-center[0], zy = eye[1]-center[1], zz = eye[2]-center[2];
-          let l = Math.hypot(zx,zy,zz) || 1; zx/=l; zy/=l; zz/=l;
-          let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
-          l = Math.hypot(xx,xy,xz) || 1; xx/=l; xy/=l; xz/=l;
-          const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
-          return new Float32Array([
-            xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0,
-            -(xx*eye[0]+xy*eye[1]+xz*eye[2]), -(yx*eye[0]+yy*eye[1]+yz*eye[2]), -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
-          ]);
+        function mat4LookAtInto(eye, center, up, out) {
+          let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+          let l = Math.hypot(zx, zy, zz) || 1; zx /= l; zy /= l; zz /= l;
+          let xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+          l = Math.hypot(xx, xy, xz) || 1; xx /= l; xy /= l; xz /= l;
+          const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+          out[0] = xx; out[1] = yx; out[2] = zx; out[3] = 0;
+          out[4] = xy; out[5] = yy; out[6] = zy; out[7] = 0;
+          out[8] = xz; out[9] = yz; out[10] = zz; out[11] = 0;
+          out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+          out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+          out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+          out[15] = 1;
         }
-        function projectHUD(pt, mView, mProj) {
-          const x = pt[0], y = pt[1], z = pt[2];
+        function projectHUDInto(x, y, z, mView, mProj, out) {
           const vx = mView[0]*x + mView[4]*y + mView[8]*z + mView[12];
           const vy = mView[1]*x + mView[5]*y + mView[9]*z + mView[13];
           const vz = mView[2]*x + mView[6]*y + mView[10]*z + mView[14];
@@ -20784,13 +20896,23 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           const cx = mProj[0]*vx + mProj[4]*vy + mProj[8]*vz + mProj[12]*vw;
           const cy = mProj[1]*vx + mProj[5]*vy + mProj[9]*vz + mProj[13]*vw;
           const cw = mProj[3]*vx + mProj[7]*vy + mProj[11]*vz + mProj[15]*vw;
-          if (cw <= 0.2) return null;
-          return { x: (cx / cw * 0.5 + 0.5) * st.W, y: (0.5 - cy / cw * 0.5) * st.H, w: cw };
+          if (cw <= 0.2) return false;
+          out.x = (cx / cw * 0.5 + 0.5) * st.W;
+          out.y = (0.5 - cy / cw * 0.5) * st.H;
+          out.w = cw;
+          return true;
         }
 
-        function drawMesh(gpu, customIdxBuf = null, customCount = null, vertOffset = 0) {
+        function drawMesh(gpu, customIdxBuf = null, customCount = null, vertOffset = 0, customVao = null) {
           const cnt = customCount !== null ? customCount : gpu?.count;
           if (!gpu || !cnt) return;
+          const vao = customVao || (!customIdxBuf ? gpu.vao : null);
+          if (vao && bindVAO) {
+            bindVAO(vao);
+            gl.drawElements(gl.TRIANGLES, cnt, idxType, 0);
+            return;
+          }
+          if (bindVAO) bindVAO(null);
           const off3 = vertOffset * 12;
           const off1 = vertOffset * 4;
           gl.bindBuffer(gl.ARRAY_BUFFER, gpu.bPos); gl.enableVertexAttribArray(locRoom.aPos); gl.vertexAttribPointer(locRoom.aPos, 3, gl.FLOAT, false, 0, off3);
@@ -21043,12 +21165,15 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           const focusFitFov = 2.0 * Math.atan(Math.max(fitTanV, fitTanH));
           const effFov = seatFov + (focusFitFov - seatFov) * st.focusBlend;
 
-          const mProj = mat4Perspective(effFov, viewAspect, 0.16, 65.0);
-          const mView = mat4LookAt(st.camPos, st.camLook, [0, 1, 0]);
+          mat4PerspectiveInto(effFov, viewAspect, 0.16, 65.0, mProjScratch);
+          mat4LookAtInto(st.camPos, st.camLook, [0, 1, 0], mViewScratch);
+          const mProj = mProjScratch, mView = mViewScratch;
 
           gl.clearColor(0.004, 0.004, 0.006, 1.0);
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           gl.enable(gl.DEPTH_TEST);
+          gl.enable(gl.CULL_FACE);
+          gl.cullFace(gl.BACK);
           gl.disable(gl.BLEND);
 
           gl.useProgram(progRoom);
@@ -21071,22 +21196,24 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             if (chairGPU.shortChunks) {
               for (const ch of chairGPU.shortChunks) {
                 if (st.isCoupleOnly && !ch.isCouple) continue;
-                drawMesh(chairGPU, ch.bIdx, ch.count, ch.firstVert);
+                drawMesh(chairGPU, ch.bIdx, ch.count, ch.firstVert, ch.vao);
               }
             } else if (st.isCoupleOnly) {
-              drawMesh(chairGPU, chairGPU.bIdxCouple, chairGPU.countCouple);
+              drawMesh(chairGPU, chairGPU.bIdxCouple, chairGPU.countCouple, 0, chairGPU.vaoCouple);
             } else {
-              drawMesh(chairGPU, chairGPU.bIdxAll, chairGPU.countAll);
+              drawMesh(chairGPU, chairGPU.bIdxAll, chairGPU.countAll, 0, chairGPU.vaoAll);
             }
             drawMesh(avatarGPU);
           }
-          if (st.curtainOpen < 0.992) drawMesh(gpuCurtain);
 
           const isInside = st.mode !== "orbit";
           if (isInside || st.camPos[0] > -6.5) drawMesh(gpuL);
           if (isInside || st.camPos[0] <  6.5) drawMesh(gpuR);
           if (isInside || st.camPos[2] <  6.8) drawMesh(gpuRear);
           if (isInside || st.camPos[1] <  7.4) drawMesh(gpuCeil);
+
+          gl.disable(gl.CULL_FACE);
+          if (st.curtainOpen < 0.992) drawMesh(gpuCurtain);
 
           // Màn chiếu 3D Unlit SRGB (ẩn hoàn toàn khi rèm nhung đã đóng khít uCurtainOpen < 0.015)
           if (st.curtainOpen >= 0.015) {
@@ -21099,15 +21226,20 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             gl.uniform1f(locScreen.uPosterZoom, posterZoom * (1.0 - st.focusBlend) + 1.0 * st.focusBlend);
             gl.uniform1f(locScreen.uFocusBlend, st.focusBlend);
             gl.uniform1f(locScreen.uFocusHalfW, focusHalfW);
-            gl.bindBuffer(gl.ARRAY_BUFFER, scrBuffers.bPos); gl.enableVertexAttribArray(locScreen.aPos); gl.vertexAttribPointer(locScreen.aPos, 3, gl.FLOAT, false, 0, 0);
-            gl.bindBuffer(gl.ARRAY_BUFFER, scrBuffers.bUV); gl.enableVertexAttribArray(locScreen.aUV); gl.vertexAttribPointer(locScreen.aUV, 2, gl.FLOAT, false, 0, 0);
-            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, scrBuffers.bIdx);
+            if (scrBuffers.vao && bindVAO) {
+              bindVAO(scrBuffers.vao);
+            } else {
+              gl.bindBuffer(gl.ARRAY_BUFFER, scrBuffers.bPos); gl.enableVertexAttribArray(locScreen.aPos); gl.vertexAttribPointer(locScreen.aPos, 3, gl.FLOAT, false, 0, 0);
+              gl.bindBuffer(gl.ARRAY_BUFFER, scrBuffers.bUV); gl.enableVertexAttribArray(locScreen.aUV); gl.vertexAttribPointer(locScreen.aUV, 2, gl.FLOAT, false, 0, 0);
+              gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, scrBuffers.bIdx);
+            }
             gl.drawElements(gl.TRIANGLES, scrBuffers.count, idxType, 0);
           }
 
           // Luồng tia máy chiếu Volumetric mảnh nhẹ
           const beamVis = Math.max(0.0, (1.0 - st.lightsLevel * 0.85) * (0.15 + 0.85 * st.curtainOpen));
           if (beamVis > 0.02 && st.mode !== "focus") {
+            if (bindVAO) bindVAO(null);
             gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false);
             gl.useProgram(progBeam);
             gl.uniformMatrix4fv(locBeam.uProj, false, mProj);
@@ -21132,6 +21264,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
             gl.drawArrays(gl.POINTS, 0, DUST_COUNT);
             gl.depthMask(true); gl.disable(gl.BLEND);
           }
+          if (bindVAO) bindVAO(null);
 
           // ===================================================================
           // LỚP HUD 2D KHÔNG GIAN 3D: NHÃN KHÁN GIẢ THẬT CÙNG PHÒNG, MIC SÓNG ÂM, CHAT & EMOJI BAY
@@ -21139,20 +21272,24 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           hctx.clearRect(0, 0, st.W, st.H);
           if (st.mode === "orbit") {
             for (const s of seats3D) {
-              const hp = projectHUD([s.x, s.y + 0.52, s.z + 0.10], mView, mProj);
-              s._hit = hp ? { x: hp.x, y: hp.y, w: hp.w, r: Math.max(8, 195 / hp.w) } : null;
+              if (!s._hit) s._hit = { active: false, x: 0, y: 0, w: 0, r: 0 };
+              if (projectHUDInto(s.x, s.y + 0.52, s.z + 0.10, mView, mProj, hudTmp)) {
+                s._hit.active = true; s._hit.x = hudTmp.x; s._hit.y = hudTmp.y; s._hit.w = hudTmp.w; s._hit.r = Math.max(8, 195 / hudTmp.w);
+              } else {
+                s._hit.active = false;
+              }
             }
             hctx.font = "700 10px ui-monospace, monospace"; hctx.textAlign = "center";
             ROWS_3D.forEach((row, rIdx) => {
               if (st.isCoupleOnly && row !== "F") return;
-              const p = projectHUD([-3.02, 0.34 + rIdx * 0.49, -4.20 + rIdx * 1.94], mView, mProj);
-              if (p && p.w < 30) {
+              if (projectHUDInto(-3.02, 0.34 + rIdx * 0.49, -4.20 + rIdx * 1.94, mView, mProj, hudTmp) && hudTmp.w < 30) {
                 hctx.fillStyle = row === "F" ? "#fde047" : (row === "D" || row === "E") ? "#fda4af" : "rgba(255,255,255,0.68)";
-                hctx.fillText(row, p.x, p.y);
+                hctx.fillText(row, hudTmp.x, hudTmp.y);
               }
             });
-            const mp = projectHUD([mySeat.x, mySeat.y + 1.36, mySeat.z + 0.18], mView, mProj);
-            if (mp) renderViewerBadge2D(mp.x, mp.y, `Ghế ${mySeat.id} (Bạn)`, { isMine: true });
+            if (projectHUDInto(mySeat.x, mySeat.y + 1.36, mySeat.z + 0.18, mView, mProj, hudTmp)) {
+              renderViewerBadge2D(hudTmp.x, hudTmp.y, `Ghế ${mySeat.id} (Bạn)`, { isMine: true });
+            }
           }
 
           if (cfg.useLiveVideo && st.mode !== "focus" && state.currentRoomId) {
@@ -21185,31 +21322,28 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
               const isTyping = Boolean(typer && typer.isTyping && (nowEpoch - (typer.updatedAt || 0) < 4000));
               const isPriority = hasChat || isSpeaking || isTyping || occ.isHost || sid === st.hoveredSeatId;
 
-              // Khi phòng đông (14–50 người) ở góc ngồi ghế, chỉ hiện nhãn tĩnh của hàng xóm gần (< 4.2m) để không rối mắt & không tụt FPS
               if (crowdLarge && !isPriority && st.mode === "seat" && st.nameplateMode !== "always") {
                 const dxM = sObj.x - mySeat.x, dzM = sObj.z - mySeat.z;
                 if (dxM * dxM + dzM * dzM > 17.6) continue;
               }
 
-              const hp = projectHUD([sObj.x, sObj.y + 1.32, sObj.z + 0.18], mView, mProj);
-              if (!hp || hp.w > 26 || hp.x < -60 || hp.x > st.W + 60 || hp.y < -30 || hp.y > st.H + 30) continue;
+              if (!projectHUDInto(sObj.x, sObj.y + 1.32, sObj.z + 0.18, mView, mProj, hudTmp) || hudTmp.w > 26 || hudTmp.x < -60 || hudTmp.x > st.W + 60 || hudTmp.y < -30 || hudTmp.y > st.H + 30) continue;
 
               if (hasChat) {
-                renderViewerBadge2D(hp.x, hp.y, `${occ.name} (${sid}): ${bVal.text}`, { isChat: true, alpha: 1.0, tSec: t });
+                renderViewerBadge2D(hudTmp.x, hudTmp.y, `${occ.name} (${sid}): ${bVal.text}`, { isChat: true, alpha: 1.0, tSec: t });
               } else if (isSpeaking) {
-                renderViewerBadge2D(hp.x, hp.y, `🎙️ ${occ.name} • ${sid}`, { isSpeaking: true, alpha: 1.0, tSec: t });
+                renderViewerBadge2D(hudTmp.x, hudTmp.y, `🎙️ ${occ.name} • ${sid}`, { isSpeaking: true, alpha: 1.0, tSec: t });
               } else if (isTyping) {
-                renderViewerBadge2D(hp.x, hp.y, `💬 ${occ.name} •••`, { isChat: true, alpha: 0.92, tSec: t });
+                renderViewerBadge2D(hudTmp.x, hudTmp.y, `💬 ${occ.name} •••`, { isChat: true, alpha: 0.92, tSec: t });
               } else if (st.nameplateAlpha > 0.02) {
-                // Chống đè nhãn tên khi 50 khán giả ngồi kín phòng ở chế độ Toàn cảnh 3D
                 if (crowdLarge && !isPriority) {
-                  const cellKey = `${Math.round(hp.x / 108)},${Math.round(hp.y / 26)}`;
+                  const cellKey = `${Math.round(hudTmp.x / 108)},${Math.round(hudTmp.y / 26)}`;
                   if (takenCells.has(cellKey)) continue;
                   takenCells.add(cellKey);
                 }
                 const crown = occ.isHost ? "👑 " : "";
                 const snackIco = occ.snack ? ` ${occ.snack.slice(0, 2)}` : "";
-                renderViewerBadge2D(hp.x, hp.y, `${crown}${occ.name} • ${sid}${snackIco}`, { alpha: st.nameplateAlpha, tSec: t });
+                renderViewerBadge2D(hudTmp.x, hudTmp.y, `${crown}${occ.name} • ${sid}${snackIco}`, { alpha: st.nameplateAlpha, tSec: t });
               }
             }
 
@@ -21225,12 +21359,11 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
                 if (!sObj) continue;
                 const riseY = sObj.y + 1.28 + age * 1.70;
                 const swayX = sObj.x + Math.sin(age * 6.5 + fe.seed) * 0.18;
-                const ep = projectHUD([swayX, riseY, sObj.z + 0.15], mView, mProj);
-                if (!ep || ep.w > 28) continue;
-                const sz = Math.max(13, Math.min(26, 170 / ep.w));
+                if (!projectHUDInto(swayX, riseY, sObj.z + 0.15, mView, mProj, hudTmp) || hudTmp.w > 28) continue;
+                const sz = Math.max(13, Math.min(26, 170 / hudTmp.w));
                 hctx.globalAlpha = age < 0.15 ? (age / 0.15) : (1.0 - Math.pow(age, 1.6));
                 hctx.font = `${Math.round(sz)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-                hctx.fillText(fe.emoji, ep.x, ep.y);
+                hctx.fillText(fe.emoji, hudTmp.x, hudTmp.y);
               }
               hctx.restore();
             }
@@ -21239,8 +21372,9 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
               if (!occ.name) continue;
               const sObj = seatById[sid];
               if (!sObj) continue;
-              const hp = projectHUD([sObj.x, sObj.y + 1.32, sObj.z + 0.18], mView, mProj);
-              if (hp && hp.w < 24) renderViewerBadge2D(hp.x, hp.y, `${occ.name} (${sid})`, { alpha: 0.85 });
+              if (projectHUDInto(sObj.x, sObj.y + 1.32, sObj.z + 0.18, mView, mProj, hudTmp) && hudTmp.w < 24) {
+                renderViewerBadge2D(hudTmp.x, hudTmp.y, `${occ.name} (${sid})`, { alpha: 0.85 });
+              }
             }
           }
 
