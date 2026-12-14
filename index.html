@@ -20828,7 +20828,7 @@ body.theater-dimmed:not(.stream-room-active) #room-view #theater-center-auditori
           scrBuffers = {
             bPos: mkB(new Float32Array(scrVerts), gl.ARRAY_BUFFER),
             bUV: mkB(new Float32Array(scrUVs), gl.ARRAY_BUFFER),
-            bIdx: mk(makeIdx(scrIdx), gl.ELEMENT_ARRAY_BUFFER),
+            bIdx: mkB(makeIdx(scrIdx), gl.ELEMENT_ARRAY_BUFFER),
             count: scrIdx.length,
             vao: null
           };
